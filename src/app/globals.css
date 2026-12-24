@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+/* Design tokens from "RPM screens v2". Each one is also a Tailwind colour, e.g. bg-navy. */
+@theme {
+  --color-navy: #0a2540;
+  --color-navy-hover: #163a63;
+  --color-link: #0b5cad;
+  --color-accent: #2b7fc4;
+  --color-sky: #8fd3ff;
+  --color-sky-hover: #b5e2ff;
+  --color-on-navy: #c9d6e6;
+  --color-muted: #4a5d73;
+  --color-surface: #f6f8fb;
+  --color-line: #e3e9f0;
+  --color-line-soft: #eef2f6;
+  --color-field: #cfd8e2;
+  --color-dash: #9fb0c3;
+  --color-band: #d8ecfb;
+  --color-urgent: #c2184f;
+  --color-urgent-hover: #9e1240;
+  --color-urgent-dark: #8a0f37;
+  --color-urgent-soft: #fff1f5;
+  --color-urgent-line: #f6c9d7;
+  --color-review: #ffd66b;
+  --color-review-soft: #fff8e1;
+  --color-review-line: #e0b100;
+  --color-gap: #dfe6ee;
+  --color-ok: #1a7f4b;
+  --color-ok-dark: #145c37;
+  --color-ok-soft: #e7f6ee;
+  --color-info-soft: #e6f4ff;
+  --color-info-dark: #0b4f8a;
+}
+
+@theme inline {
+  --font-sans: var(--font-hanken), system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    background: var(--color-surface);
+    color: var(--color-navy);
+  }
+
+  a {
+    color: var(--color-link);
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
