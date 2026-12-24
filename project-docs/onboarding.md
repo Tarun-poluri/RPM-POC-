@@ -15,10 +15,8 @@ TypeScript strict, Tailwind v4, Redux Toolkit. Node 22.
 - `src/components/{ui,hoc,<module>}`; module-only pieces in `<module>/ui`. Nurse and doctor share `staff/`.
 - Route constants: `src/utils/constant.ts`. Sample data: `src/utils/mock-data/`, passed to screens as props.
 
-## Data layer (present, not used by any screen yet)
-- Axios: `src/utils/axios-config/`, wrappers in `src/store/server-api-action/`.
-- GraphQL: `src/utils/graphql/` (`graphql-request`, server actions). Auth slice: `src/store/`.
-- Which one a new feature uses is not decided: ASK.
+## Data layer
+New features use Supabase (see `CLAUDE.md`). The template Axios and GraphQL code is unused.
 
 ## Auth and routing
 - Not enforced. `src/proxy.ts` body is commented out and its matcher is only `/`.

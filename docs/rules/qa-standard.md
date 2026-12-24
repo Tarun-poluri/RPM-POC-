@@ -1,41 +1,39 @@
-# QA Standard — ADLC Graft (RPM)
+# QA Standard — ADLC Auto-Local (RPM POC)
 
-The fixed checklist QA verifies on **every change**. It is the **floor, not the ceiling**:
-QA checks every item here that is relevant to what the change touches **and** keeps hunting for anything
-else that broke. In Graft the priority is twofold: the new feature/fix works, AND nothing that already
-worked is broken (regression).
-
-**Stack-agnostic note:** some items below name a specific framework/stack (Next.js `error.tsx`,
-Supabase RLS, Drizzle, `revalidatePath`, PKCE, etc.). Apply those **only when the project actually uses
-that stack**. Otherwise translate the *intent* to whatever the project uses (REST/GraphQL/other) — the
-principle holds; the mechanism differs.
+The fixed checklist QA verifies on **every** project. It is the **floor, not the ceiling**:
+QA must check every item here **and** keep hunting for anything else that is broken.
 
 ---
 
 ## How QA uses this document
 
-Graft QA (Stage 5) runs **two jobs together**, scoped to what the change touches plus a regression pass:
+QA (Stage 06) runs **two jobs together**:
 
-1. **Rubric pass (the floor).** Verify every relevant item in this document on the areas the change touches.
-2. **Open-ended bug hunt (the ceiling).** Beyond this list, look for anything the change may have broken —
-   crashes, console errors, broken flows in impacted areas.
+1. **Rubric pass (the floor).** Verify every item in this document. This is the guaranteed baseline —
+   the known essentials that must never be missed.
+2. **Open-ended bug hunt (the ceiling).** Beyond this list, freely explore the app — code review +
+   real browser click-through — looking for crashes, hangs, broken logic, console errors, or anything
+   that feels wrong. The rubric does NOT limit the hunt; QA still tests like a skeptical human tester.
 
-Two lenses:
-- **Code-review lens** — read the changed code + the existing patterns it sits in; confirm it follows the
-  project's conventions and doesn't break neighbouring code.
-- **Browser lens (Playwright)** — run the app (using the run command detected at onboarding) and drive it
-  end-to-end: the new feature/fix works, AND the existing Playwright specs still pass (regression).
+Two lenses are used for both jobs:
+- **Code-review lens** — read the built code for consistency/completeness (e.g. do ALL forms share the
+  loading pattern; is every required env var documented). Catches gaps a click can't see.
+- **Browser lens** — drive the running app (gstack `/qa` if available, else the Playwright fallback) to
+  confirm things actually work at runtime (features return results, forms submit, nav works).
 
-Rule for handling findings (Graft is interactive — ASK, don't assume):
-- **Fix** safe, unambiguous gaps (a missing loading state, a clear bug in the new code). → `[fixed]`
-- **ASK the developer** for anything unsure — an ambiguous convention, two viable approaches, unclear intent,
-  or a fix that might affect existing behaviour. STOP and ask; do NOT guess a default. → `[ask]`
-- **Flag only** (do NOT touch) for DESTRUCTIVE / IRREVERSIBLE / SECURITY-SENSITIVE things beyond the task's
-  scope (deleting data, weakening auth, wide refactors). → `[flagged]`
+Rule for handling findings (non-blocking):
+- **Fix** safe, unambiguous gaps (e.g. add a missing loading state, add the shared confirm dialog). → `[fixed]`
+- **Solve + document the assumption** for judgment calls that are SAFE/reversible/cosmetic (placement,
+  wording, which standard control). Implement a sensible default, isolate the commit, and record it under
+  **"Assumptions made (review these)"** so you can change or revert it. → `[assumed]`
+- **Flag only** (do NOT guess) for DESTRUCTIVE / IRREVERSIBLE / SECURITY-SENSITIVE judgment calls
+  (deleting an entity, exposing data, weakening auth/RLS). → `[flagged]`
+- Never pause. A human reviews the Assumptions + Flagged sections later.
 
-Output: a **coverage report** (format at the bottom) — rubric results on the touched areas, the Playwright
-new-spec + regression results, plus anything found, asked, or flagged.
+Output: a **coverage report** (format at the bottom) showing every rubric item as pass / gap / fail per
+screen, plus a list of anything found during the open hunt.
 
+---
 
 ## How to add a new rule (this is how the rubric improves)
 
@@ -44,7 +42,7 @@ When you find a bug — in any project — capture the **lesson**, not the incid
 1. Ask: *"What is the general version of this bug?"*
 2. Write it as a **checkable standard** (something QA can verify true/false).
 3. Add **one line** under the right category below.
-4. Save it in the Graft overlay's `docs/rules/qa-standard.md` → every future Graft run checks it.
+4. Commit it to the template repo → every future project inherits it.
 
 **Bug → rule examples:**
 - Bug: "Date picker allowed a future date of birth." → Rule: *"Date inputs reject impossible values (no future DOB; no end-date before start-date)."*
@@ -55,7 +53,7 @@ When you find a bug — in any project — capture the **lesson**, not the incid
 - Good: *"All money values display with correct currency formatting."*
 - Too narrow: *"The invoice total shows a $ sign."* (only helps that one page)
 
-You can add rules yourself (edit this file) or ask the agent: *"Add a Graft rubric rule so this never repeats: [describe the bug]."* Rules stay READ-ONLY during a run — the agent fixes code and reports; humans curate the rubric between runs.
+You can add rules yourself (edit this file) or ask the agent: *"Add a rubric rule so this never repeats: [describe the bug]."*
 
 ---
 
@@ -71,7 +69,7 @@ You can add rules yourself (edit this file) or ask the agent: *"Add a Graft rubr
 ### 2. Core affordances (standard app controls)
 - [ ] **Logout** exists and is reachable (default: sidebar or header or user menu), and uses the shared confirm dialog (see 2b.1). *(a real escape: no logout affordance existed)*
 - [ ] Login works, and the logged-in state is clear (who am I, my role).
-- [ ] A locked-out user can recover: the phone or email code can be re-sent, and any password sign-in has a working "Forgot password" flow.
+- [ ] A locked-out user can recover: phone and email codes can be re-sent, and staff password sign-in has a working "Forgot password" flow.
 - [ ] Every screen named in the PRD is reachable from the navigation.
 
 ### 2b. Confirmations on risky actions
@@ -87,8 +85,10 @@ You can add rules yourself (edit this file) or ask the agent: *"Add a Graft rubr
 
 ### 4. Config & environment
 - [ ] **Every environment variable the code reads is documented** in the required-env list and present in `.env.local`. *(a real escape: an AI key was used in code but never listed, so it was missing at runtime)*
-- [ ] Any env var needed at runtime is also set on the deploy target, not just local.
+- [ ] Any env var needed at runtime is also pushed to the deploy target (Vercel), not just local.
 - [ ] The app does not crash or blank-screen when an optional integration key is absent — it degrades with a visible notice.
+- [ ] **Any Supabase Auth email link (invite, password reset, magic link) resolves to the deployed app URL, not `localhost`** — verify the project's Redirect URLs allow-list includes the production domain (e.g. `https://*.vercel.app/**` on a shared multi-tenant project) before relying on `redirectTo`, and confirm by actually generating a link and inspecting where it points. *(a real escape: invite emails linked to `localhost:3000` in production because the shared Supabase project's Redirect URLs allow-list didn't include the deploy domain)*
+- [ ] **On a shared multi-tenant backend (one Supabase project reused across POCs), no project hardcodes its own branding into a shared, project-agnostic asset** (e.g. an Auth email template). Project identity (app name, accent color, initial/logo) is passed as per-call metadata — e.g. `data: { app_name, app_accent_color }` on `inviteUserByEmail` — and the shared template reads it via `{{ .Data.* }}` with a neutral fallback, so every project renders correctly without editing the shared template. *(a proactive standard, set before any cross-project branding conflict actually occurred, so no project ever has to touch the shared template)*
 
 ### 5. Forms & input validation
 - [ ] Required fields are enforced with clear messages.
@@ -110,13 +110,14 @@ You can add rules yourself (edit this file) or ask the agent: *"Add a Graft rubr
 - [ ] **Empty** state (no data yet) is handled with a helpful message, not a blank/broken screen.
 - [ ] **Loading** state is shown while data is fetched.
 - [ ] **Error** state (fetch failed) is shown, not a crash or infinite spinner.
-- [ ] **Populated** state renders correctly. Until an API exists, sample data from `src/utils/mock-data` passed as props is expected; once wired, no sample data remains.
+- [ ] **Populated** state renders correctly with real data (no mock data).
 
 ### 7. Auth & session
 - [ ] Protected routes are not accessible when logged out (redirect to login).
 - [ ] Session persists across page refresh on authenticated routes.
 - [ ] Role-based access works (e.g. admin-only screens blocked for non-admins).
-- [ ] Every way of creating a user (sign-up, staff invite, seed) sets the role where `src/proxy.ts` reads it.
+- [ ] **Every code path that creates a new authenticated user (self-serve signup, admin invite, seed script) sets the role in the SAME field the route-guard middleware actually reads it from** — if middleware checks `app_metadata.role` (JWT-based, no DB call), a signup/invite path that only sets `user_metadata.role` (or a DB profile row) leaves that user permanently unable to reach their own role's protected routes despite a fully valid session. Verify by creating a user through EVERY such path, not just the seed script, and logging in as each. *(a real escape: the seed script correctly set `app_metadata.role` via a dedicated admin call, but the app's own real enrollment/invite endpoint never did — every user created through the actual product UI could authenticate but was bounced back to login from every protected route)*
+- [ ] **Any page that completes a Supabase Auth flow via a redirect link (invite, password recovery, magic link) actually establishes a working session on that page** — test the real link end-to-end (not just that Supabase accepted it), then confirm the resulting session survives a follow-up request. If the browser client uses PKCE flow (default with `@supabase/ssr` for SSR cookie sessions), it only auto-detects a `?code=` param; admin-generated invite/recovery links redirect with session tokens in the URL **hash fragment** instead, which PKCE-mode `detectSessionInUrl` never reads — the page must explicitly parse the hash and call `setSession()` as a fallback. *(a real escape: an invite/reset-confirm page showed "invalid or expired" for links Supabase had just issued as fully valid, because the hash tokens were silently never read)*
 - [ ] **The post-login redirect to the authenticated home route is verified with a real sign-in for every account/role, watching the URL actually change — and given enough time to do so, not just a quick glance.** A client-side router transition (e.g. Next.js `router.push`) does not update the URL until the destination route finishes rendering server-side; if that route has no `loading.tsx` (see item 8) and its data fetching is slow (e.g. N+1 queries — see item 12), the redirect can look "stuck" for several seconds while it is actually still working. Diagnose a slow-looking redirect as a **slow destination page**, not a broken router — check the destination route's own render time and query pattern before concluding the navigation call itself is unreliable, and prefer fixing the real bottleneck (add `loading.tsx`, fix the N+1) over swapping in a hard page reload, which papers over the slowness without fixing it and gives up client-side navigation everywhere it's used. *(a real escape: the post-login redirect appeared to silently fail — verified only with a short wait — and was wrongly diagnosed as `router.push` intermittently not committing; the actual cause was the destination route missing a `loading.tsx` boundary combined with N+1 queries making its render take 8-12s, which a longer wait window and query-pattern check would have caught immediately)*
 
 ### 8. Navigation & routing
@@ -138,7 +139,7 @@ You can add rules yourself (edit this file) or ask the agent: *"Add a Graft rubr
 - [ ] Unique constraints (e.g. duplicate email) are handled with a clear message, not a raw DB error.
 
 ### 10. Security basics
-- [ ] The server restricts data to the right role and patient (test as a user who should not see it).
+- [ ] Row-Level Security policies actually restrict data to the right users (test as a non-owner).
 - [ ] No secret keys or service-role keys exposed to the client bundle.
 - [ ] Server-only operations aren't callable from the client without auth.
 
@@ -146,6 +147,8 @@ You can add rules yourself (edit this file) or ask the agent: *"Add a Graft rubr
 - [ ] Layout works at mobile width (no overflow, unusable controls, or cut-off content).
 - [ ] Interactive elements are keyboard-reachable; inputs have labels.
 - [ ] Text has reasonable contrast; nothing critical is color-only.
+- [ ] New UI reuses the project's existing components; no duplicate component is created when one exists.
+- [ ] No new theme values are introduced — colors, fonts, spacing and radii come from the project's existing tokens.
 
 ### 12. Query performance (server-rendered / DB-reading pages)
 - [ ] **No N+1 queries** — a page never re-runs the same per-item lookup (e.g. one query per row in a loop) for a list of records; batch it into a single query keyed by ID (e.g. `inArray` + group in memory) instead. Time the page with a realistic-sized list, not just 1-2 rows, since N+1 cost scales with data volume.
@@ -153,36 +156,18 @@ You can add rules yourself (edit this file) or ask the agent: *"Add a Graft rubr
 
 ---
 
-### 12b. Design-system reuse (no new themes, no duplicate components)
-- [ ] **New UI reuses the project's existing components** — no duplicate component is created when one exists that could be reused or extended (a new component only when the developer approved it). *(seeded: Graft created its own components instead of using the project's)*
-- [ ] **No new theme values are introduced** — colors, fonts, sizes, spacing, radii and shadows all come from the project's existing tokens/classes; no raw hex, arbitrary px, or inline styles. *(seeded: Graft created its own theme instead of using the project's)*
-- [ ] No UI library, CSS framework, or styling approach is added that the project doesn't already use.
-- [ ] The new/changed screen is visually consistent with an existing comparable screen (same buttons, inputs, spacing, typography, states).
+### RPM patient safety & privacy
+- [ ] Every patient screen shows "Not an emergency service - call 112/108" (BR-58).
+- [ ] A red-flag answer shows the call screen and opens an Urgent alert (BR-61).
+- [ ] No wording diagnoses, detects or predicts (BR-57, BR-100).
+- [ ] Messages show only the patient code (BR-37); nudges carry no clinical content (BR-38).
+- [ ] A nurse of another care team gets nothing back; admins see no clinical data (BR-81, BR-83).
+- [ ] Only doctors change thresholds, with a reason, audited (BR-66).
+- [ ] Watch data alone never raises an Urgent alert (BR-10).
+- [ ] Alert states are shown with text or an icon, not colour alone.
+- [ ] No patient data in URLs, console output, logs or browser storage (BR-91).
 
-### 13. Graft regression & change safety (brownfield)
-- [ ] The new feature/bug-fix has a **Playwright spec that passes** — and for a bug, a spec that **failed before** the fix and passes after.
-- [ ] **All existing Playwright/tests still pass** — the change introduced no regression.
-- [ ] **Every acceptance criterion is covered by at least one test case**, and none is marked met without a passing test behind it.
-- [ ] **No existing test was edited, deleted, skipped, or loosened to make it pass** — any change to an existing test was approved by the developer and is listed in the change report.
-- [ ] Existing features in the **impacted area** still work when exercised in the browser (not just the new one).
-- [ ] The change introduces **no new console errors/warnings** in the areas it touches.
-- [ ] The change **follows the project's existing conventions** (data layer, components, naming, styling) — it reads like it was always part of the app.
-- [ ] Any **new env var / config** the change introduces is documented where the project documents env, and noted in the change report.
-- [ ] The change stays **within the task's scope** — no unrelated files rewritten, no opportunistic refactors, no dependency bumps unless the task asked for them.
-
-### 14. RPM patient safety & privacy
-- [ ] Every patient screen shows the emergency notice (112/108) or the call-now action.
-- [ ] A "much worse" answer always leads to the call-now screen.
-- [ ] No wording diagnoses or advises treatment; readings are flagged for clinician review.
-- [ ] Messages and notifications show the patient code, never a name.
-- [ ] Clinic admin and platform admin screens show no readings or symptoms.
-- [ ] Only doctors can change patient limits, and each change records who made it.
-- [ ] Urgent / Review / OK states are shown with text or an icon, not colour alone.
-- [ ] No patient data in URLs, console output or browser storage.
-
----
-
-## Coverage report format (QA writes this to `graft-docs/tasks/<slug>/change-report.md`)
+## Coverage report format (QA writes this to `project-docs/qa/stage-06-qa-report.md`)
 
 **A. Rubric results** — one row per item, marked per screen (or globally where the item is app-wide):
 
@@ -195,14 +180,15 @@ You can add rules yourself (edit this file) or ask the agent: *"Add a Graft rubr
 | 4.1 | Env vars documented + present | global | ⛔ | AI key used in code, missing from required list & .env.local |
 | ... | ... | ... | ✅/⚠️/⛔ | ... |
 
-**B. Open bug-hunt / regression findings** — anything found beyond the rubric:
-- [fixed] short description + what was changed
-- [ask] short description + the question put to the developer + their answer
-- [flagged] short description + why it needs a human decision
+**B. Open bug-hunt findings** — anything found beyond the rubric:
+- [fixed] short description of bug + what was changed
+- [assumed] short description + the default chosen (also listed in C)
+- [flagged] short description + why it needs a human/design decision
 
-**C. Asks (answered during the run)** — every `[ask]`: the question + the developer's decision.
+**C. Assumptions made (review these)** — every `[assumed]` judgment call:
+- what QA did · the assumption · how to change it  (each in its own `adlc(qa-assumption):` commit)
 
-**D. Summary line** — counts: `X passed · Y fixed · A asked · Z flagged`.
+**D. Summary line** — counts: `X passed · Y auto-fixed · A assumed (review) · Z flagged for review`.
 
 ---
 

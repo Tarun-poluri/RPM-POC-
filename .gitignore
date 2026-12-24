@@ -48,3 +48,6 @@ package-lock.json
 # playwright
 /test-results/
 /playwright-report/
+
+# local env: only the example is committed
+!.env.local.example
