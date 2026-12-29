@@ -36,22 +36,23 @@
 
 When the project has **multiple roles** (e.g. Customer, Admin):
 
-- **Remove** `src/app/(private)/` directory
-- **Create a folder per role** directly under `src/app/`:
+- Keep signed-in pages inside the `src/app/(private)/` route group (it does not change URLs)
+- **Create a folder per role** under `src/app/(private)/`:
 
 ```
 src/app/
 ├── (public)/               ← unauthenticated pages (login, etc.)
 │   └── login/
 │       └── page.tsx
-├── customer/               ← all Customer pages
-│   ├── layout.tsx          ← Customer layout (Header/Sidebar/Footer for customer)
-│   └── dashboard/
-│       └── page.tsx
-└── admin/                  ← all Admin pages
-    ├── layout.tsx          ← Admin layout (Header/Sidebar/Footer for admin)
-    └── dashboard/
-        └── page.tsx
+└── (private)/              ← signed-in pages
+    ├── customer/           ← all Customer pages
+    │   ├── layout.tsx      ← Customer layout (Header/Sidebar/Footer for customer)
+    │   └── dashboard/
+    │       └── page.tsx
+    └── admin/              ← all Admin pages
+        ├── layout.tsx      ← Admin layout (Header/Sidebar/Footer for admin)
+        └── dashboard/
+            └── page.tsx
 ```
 
 - Each role folder has its **own `layout.tsx`** — different roles can have different Header/Sidebar/Footer

@@ -10,7 +10,7 @@ TypeScript strict, Tailwind v4, Redux Toolkit. Node 22.
 - Env: `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_GRAPHQL_API_URL` (`src/utils/config.ts`). Screens run without them.
 
 ## Structure
-- `src/app/(public)/` start page, patient and staff sign-in. One folder per role: `patient/`, `nurse/`,
+- `src/app/(public)/` start page, patient and staff sign-in. Under `src/app/(private)/`, one folder per role: `patient/`, `nurse/`,
   `doctor/`, `clinic-admin/`, `platform-admin/`, each with its own layout.
 - `src/components/{ui,hoc,<module>}`; module-only pieces in `<module>/ui`. Nurse and doctor share `staff/`.
 - Route constants: `src/utils/constant.ts`. Sample data: `src/utils/mock-data/`, passed to screens as props.
