@@ -10,4 +10,4 @@
 
 One `specs/phase-<n>.md` each: Outcome · In scope · Out of scope · Data · Tasks (ordered, with file paths) ·
 Edge cases · Done check (PRD story and BR numbers, and the tests that prove them).
-Finish with a consistency check: every week-8 feature, screen and table is covered.
+Finish with a consistency check: every POC feature, screen and table is covered.

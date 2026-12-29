@@ -1,13 +1,20 @@
 # PRD — RPM Dashboard POC (COPD remote patient monitoring)
 
-Version: 0.2 (draft) · Date: 21 December 2026 · Client sign-off: 
+Version: 0.3 (draft) · Date: 29 December 2026 · Client sign-off: 
 
 Source: grilling session of 16 December 2026, confirmed by the product owner. The full decision record is in the project as `claude/rpm-poc-decision-record.md`. Version 0.2 adds the product owner's decisions from the screen reviews of 17–21 December 2026. The screens are in the design canvas "RPM screens v2 · simple".
+
+### Changes in v0.3
+- **Patient sign-up is separate from sign-in.** A new patient signs up once and goes through setup. A returning patient signs in and lands on Home (FEAT-11, Flows 1 and 17a, BR-101).
+- **Consent is asked once, at sign-up.** Signing in never asks again. Profile shows the notice to read (FEAT-13, BR-102).
+- **Patients can connect and disconnect Garmin at any time**, during setup and afterwards from Home, Check-in and Profile (FEAT-01, FEAT-18, Flow 10a, BR-103).
+- **The 8-week plan is removed:** the week-8 deliverables, week numbers and week-based due dates. The cut line keeps the same scope under "POC (must have)".
+- **New open questions** in OQ-36.
 
 ### Changes in v0.2
 - **English only.** Hindi is dropped from every screen, message, nudge and the printed guide (BR-62, BR-70). OQ-23 is partly answered.
 - **Patients sign in with a phone code** (confirmed). Staff keep email, password and a login code.
-- **Patients enter their own details and health information** in a 4-step setup after their first sign-in: Consent, Your details, Your health, Link watch. New FEAT-17 and BR-99.
+- **Patients enter their own details and health information** in a 4-step setup after their first sign-in (from v0.3, after sign-up): Consent, Your details, Your health, Link watch. New FEAT-17 and BR-99.
 - **What patients see after sign-in:** Home, My progress and Profile. New FEAT-18 and BR-100. OQ-19 is answered; follow-ups are in OQ-35.
 - **Staff sign-up by invitation** from the clinic admin, and a role home after sign-in (FEAT-11, FEAT-12). To confirm in OQ-34.
 - **Flows rewritten to match the simpler v2 screens:** Flow 1 updated; Flows 15–17 added.
@@ -26,60 +33,52 @@ Many patients already wear fitness watches that record some of these signs. Pati
 ### 1.2 Business goals of the POC
 
 1. **Prove the care-team workflow end to end:** watch readings and patient check-ins → checked against limits → alert at the right level → escalation → acknowledge → resolve → audit trail.
-2. **Be pilot-ready at the end of week 8**, so that a 5–10 patient COPD pilot can start as soon as a clinical partner commits and signs off the default thresholds.
+2. **Be pilot-ready at the end of the POC**, so that a 5–10 patient COPD pilot can start as soon as a clinical partner commits and signs off the default thresholds.
 3. **Produce the evidence a clinical partner will ask for first:** time to acknowledge, and the false-alarm rate for each rule.
 4. **Keep the system of record in India** and meet India's DPDP rules from the start.
 5. **Build as medical device software from day 1**, so that the work can be reused for a later regulatory filing.
 
-The POC does **not** aim to prove that Indian watch brands (boAt, Noise, Fire-Boltt) work. That is a later goal, and the brands are tested once, in days 1–5.
+The POC does **not** aim to prove that Indian watch brands (boAt, Noise, Fire-Boltt) work. That is a later goal, and the brands are tested once, early in the POC.
 
-### 1.3 Week-8 deliverables
-
-1. About 20 simulated COPD patients going through the full flow.
-2. 2–3 team members wearing Garmin watches, with real data arriving through the ROOK sandbox. Watches are on by the end of week 3 at the latest, or week 2 if they arrive in week 1.
-3. The Indian-brand test report (days 1–5): which data types (steps, heart rate, SpO2, sleep) arrive from one model each of boAt, Noise and Fire-Boltt.
-4. The clinician sign-off pack: default thresholds, escalation rules, the red-flag symptom list, check-in wording and the quiet-patient warning.
-5. Draft consent and pilot plan, written in ethics-study format.
-
-### 1.4 Delivery phases (cut line)
+### 1.3 Delivery phases (cut line)
 
 | Phase | What it includes |
 |---|---|
-| **Week 8 (must have)** | ROOK receiver; alert engine with the three alert levels, escalation, acknowledge and resolve; nurse/doctor dashboard; patient check-in web app; simulator with scenario tests; staff email + password + MFA login; patient login code (test numbers); access rules on every table, and the audit log; simple consent screens; team Garmin data; Indian-brand test report |
-| **Before the pilot (after week 8)** | Break-glass screens; full deletion and grievance flow; live DLT SMS and WhatsApp templates; voice call for the on-call step; backup and restore drill; final pilot paperwork (including the onboarding kit, loan form and day-3 call) |
+| **POC (must have)** | ROOK receiver; alert engine with the three alert levels, escalation, acknowledge and resolve; nurse/doctor dashboard; patient check-in web app; simulator with scenario tests; staff email + password + MFA login; patient login code (test numbers); access rules on every table, and the audit log; simple consent screens; team Garmin data; Indian-brand test report |
+| **Before the pilot (after the POC)** | Break-glass screens; full deletion and grievance flow; live DLT SMS and WhatsApp templates; voice call for the on-call step; backup and restore drill; final pilot paperwork (including the onboarding kit, loan form and day-3 call) |
 | **To confirm** | Items not named in the cut line (see OQ-15): medicines log; manual vitals other than SpO2; the doctor's per-patient threshold screen; the on-call rota screen; clinic admin screens for staff and teams, staff invitations and staff deactivation; system health (heartbeat alarm, failed-messages page); patient details and health screens (FEAT-17); patient Home, My progress and Profile (FEAT-18) |
 
 Phase for each feature:
 
 | Feature | Phase |
 |---|---|
-| FEAT-01 Watch connection and data intake | Week 8 |
-| FEAT-02 Alert rules and levels | Week 8 |
-| FEAT-03 Personal baseline | Week 8 |
-| FEAT-04 Escalation and notifications | Week 8 with test numbers; live DLT SMS, WhatsApp templates and voice call before the pilot |
-| FEAT-05 Acknowledge, handover and resolve | Week 8 |
-| FEAT-06 Dashboard and patient page | Week 8 |
-| FEAT-07 Daily check-in | Week 8; wording signed off in the clinician sign-off pack before the pilot |
-| FEAT-08 Manual vitals and medicines | Manual SpO2: week 8. Other vitals and medicines log: to confirm |
-| FEAT-09 Thresholds | Versioned clinic defaults: week 8. Doctor's per-patient screen: to confirm |
-| FEAT-10 Patient onboarding and watch loan | Creating a patient and linking Garmin: week 8. Pilot kit, loan form, day-3 call and end-of-pilot steps: before the pilot |
-| FEAT-11 Login and sessions | Week 8 |
-| FEAT-12 Care teams, access and audit | Access rules and audit log: week 8. Break-glass screens: before the pilot. Staff and team screens, and deactivation: to confirm |
-| FEAT-13 Consent and privacy | Simple consent screens: week 8. Full deletion and grievance flow: before the pilot |
-| FEAT-14 On-call rota | Test account: week 8. Rota screen: to confirm |
-| FEAT-15 Simulator and scenario tests | Week 8 |
+| FEAT-01 Watch connection and data intake | POC |
+| FEAT-02 Alert rules and levels | POC |
+| FEAT-03 Personal baseline | POC |
+| FEAT-04 Escalation and notifications | POC with test numbers; live DLT SMS, WhatsApp templates and voice call before the pilot |
+| FEAT-05 Acknowledge, handover and resolve | POC |
+| FEAT-06 Dashboard and patient page | POC |
+| FEAT-07 Daily check-in | POC; wording signed off in the clinician sign-off pack before the pilot |
+| FEAT-08 Manual vitals and medicines | Manual SpO2: POC. Other vitals and medicines log: to confirm |
+| FEAT-09 Thresholds | Versioned clinic defaults: POC. Doctor's per-patient screen: to confirm |
+| FEAT-10 Patient onboarding and watch loan | Creating a patient and linking Garmin: POC. Pilot kit, loan form, day-3 call and end-of-pilot steps: before the pilot |
+| FEAT-11 Login and sessions | POC |
+| FEAT-12 Care teams, access and audit | Access rules and audit log: POC. Break-glass screens: before the pilot. Staff and team screens, and deactivation: to confirm |
+| FEAT-13 Consent and privacy | Simple consent screens: POC. Full deletion and grievance flow: before the pilot |
+| FEAT-14 On-call rota | Test account: POC. Rota screen: to confirm |
+| FEAT-15 Simulator and scenario tests | POC |
 | FEAT-16 System health and failed messages | To confirm |
 | FEAT-17 Patient details and health information | To confirm (OQ-15) |
 | FEAT-18 Patient Home, My progress and Profile | To confirm (OQ-15) |
 
-### 1.5 Pilot success targets (draft, for the clinical partner to agree)
+### 1.4 Pilot success targets (draft, for the clinical partner to agree)
 
 - Urgent alerts acknowledged within 10 minutes in 90% of cases.
 - False alarms under 30% for each rule.
 
-### 1.6 Key risks
+### 1.5 Key risks
 
-1. **Scope:** a lot for 2–3 developers in 8 weeks. The cut line above controls it.
+1. **Scope:** a lot for 2–3 developers. The cut line above controls it.
 2. **No clinical partner yet:** thresholds, night cover and ethics approval all depend on one.
 3. **Regulatory timing:** if CDSCO permission is needed on top of ethics approval, the pilot could slip by months.
 4. **Quiet patients:** Urgent alerts depend on patients checking in. No alerts does not mean the patient is well.
@@ -115,7 +114,8 @@ Phase for each feature:
 | **On-call rota** | The schedule of which nurse or doctor is on call at a given time |
 | **Break-glass access** | Time-limited, approved access to clinical data for a platform admin |
 | **Outside-services list** | The list of every outside service that receives data, what it receives and why |
-| **Setup** | The patient's 4 steps after their first sign-in, done at the clinic with the nurse: Consent, Your details, Your health, Link watch |
+| **Sign-up** | The patient's one-time first entry with a login code, which starts setup |
+| **Setup** | The patient's 4 steps after sign-up, done at the clinic with the nurse: Consent, Your details, Your health, Link watch |
 | **Usual range** | The words patient screens use for the patient's baseline |
 | **Home, My progress, Profile** | The patient screens after sign-in, next to Check-in |
 | **Today** | The nurse's and doctor's home screen: the dashboard of open alerts and the nurse task list |
@@ -125,7 +125,7 @@ Phase for each feature:
 
 | Role | Can | Cannot |
 |---|---|---|
-| **Patient** | Log in with a phone login code; complete setup; enter and update their own details and health information; do check-ins; enter manual vitals; see only their own data on Home and My progress; give and withdraw consent; ask for deletion; link their own Garmin account; choose their daily nudge time | See any other patient; see staff screens; change thresholds |
+| **Patient** | Sign up once, then sign in with a phone login code; complete setup; enter and update their own details and health information; do check-ins; enter manual vitals; see only their own data on Home and My progress; give and withdraw consent; ask for deletion; connect and disconnect their own Garmin account at any time; choose their daily nudge time | See any other patient; see staff screens; change thresholds |
 | **Family member** (no account) | Help the patient do a check-in on the patient's phone, with the "filled in by family member" tick; be recorded as the patient's helper (name, relationship, phone) so the nurse can call them | Have their own login. There are no caregiver accounts in the POC |
 | **Nurse** | See their care team's patients; acknowledge, hand over and resolve alerts; add notes; work the nurse task list; onboard patients; start the Garmin link; mark days "exclude from baseline" | See patients of other care teams; change thresholds; approve break-glass |
 | **Doctor** | Everything a nurse can do, plus change a patient's thresholds (with a reason, audited) and enter a starting baseline (audited) | See patients of other care teams; approve break-glass |
@@ -139,7 +139,7 @@ Phase for each feature:
 
 ### FEAT-01 Watch connection and data intake
 
-Phase: week 8.
+Phase: POC.
 
 1. As a nurse, I want to start a patient's Garmin link from the patient page, so that the patient can approve data sharing during onboarding.
 2. As a patient, I want to sign in to my own Garmin account and approve access myself, so that my watch data reaches my care team only with my permission.
@@ -157,10 +157,11 @@ Phase: week 8.
 14. As a doctor, I want data from a brand that only sends steps to be used only for activity trends, never for heart rate or SpO2 alerts, so that alerts rest only on data that supports them.
 15. As a team member wearing a test Garmin, I want my real data to flow through the same path as a patient's, so that the team can see real sync delays, gaps and false alarms before the pilot.
 16. As the product owner, I want real ROOK payloads captured from team members' watches, so that the simulator sends exactly what ROOK sends.
+17. As a patient, I want to connect or disconnect my Garmin account from the app at any time, so that I decide when my watch data is shared. (BR-103)
 
 ### FEAT-02 Alert rules and levels
 
-Phase: week 8.
+Phase: POC.
 
 1. As a nurse, I want an **Urgent** alert when a patient reports a red-flag symptom in a check-in, so that I can act straight away.
 2. As a nurse, I want an **Urgent** alert when a patient enters a manual SpO2 below the critical limit, so that a dangerous reading is never missed.
@@ -183,7 +184,7 @@ Phase: week 8.
 
 ### FEAT-03 Personal baseline
 
-Phase: week 8.
+Phase: POC.
 
 1. As a doctor, I want each patient's baseline built from their Garmin daily summary values (resting heart rate, overnight SpO2, sleep, breathing rate), not single readings, so that it reflects their normal days.
 2. As a nurse, I want a new patient to show "Baseline building: X of 14" for their first two weeks, so that I know baseline rules aren't active yet.
@@ -202,7 +203,7 @@ Phase: week 8.
 
 ### FEAT-04 Escalation and notifications
 
-Phase: week 8 using test numbers. Live DLT SMS, live WhatsApp templates and the voice call for the on-call step come before the pilot.
+Phase: POC, using test numbers. Live DLT SMS, live WhatsApp templates and the voice call for the on-call step come before the pilot.
 
 1. As a nurse, I want to be notified the moment an **Urgent** alert opens, on WhatsApp, SMS, email and in-app, so that I see it wherever I am.
 2. As a doctor, I want to be notified if an **Urgent** alert hasn't been acknowledged after 10 minutes, so that a missed alert still gets handled.
@@ -221,11 +222,11 @@ Phase: week 8 using test numbers. Live DLT SMS, live WhatsApp templates and the 
 15. As a clinic admin, I want those short demo steps blocked from being used on any real care team, so that a demo setting can never reach real patients.
 16. As a patient, I want nudges (check-in, watch sync) to contain no clinical content, so that nothing private shows on my lock screen.
 17. As the product owner, I want all WhatsApp messages sent from a dedicated business number that is never used in the normal WhatsApp app, so that the account stays in good standing.
-18. As the product owner, I want the 8-week build to use test phone numbers and a WhatsApp test number, so that the build doesn't wait for DLT registration or Meta business verification.
+18. As the product owner, I want the POC build to use test phone numbers and a WhatsApp test number, so that the build doesn't wait for DLT registration or Meta business verification.
 
 ### FEAT-05 Acknowledge, handover and resolve
 
-Phase: week 8.
+Phase: POC.
 
 1. As a nurse, I want to acknowledge an alert in the app, so that the escalation clock stops and others know I'm handling it.
 2. As a nurse, I want to acknowledge an alert with the WhatsApp Acknowledge button, so that I can stop the clock without logging in at that moment.
@@ -244,7 +245,7 @@ Phase: week 8.
 
 ### FEAT-06 Dashboard and patient page
 
-Phase: week 8.
+Phase: POC.
 
 1. As a nurse, I want a list of my care team's open alerts, sorted by level, so that I handle Urgent alerts first.
 2. As a nurse, I want new alerts to appear on the dashboard with a banner without reloading, so that I see them as they happen.
@@ -263,7 +264,7 @@ Phase: week 8.
 
 ### FEAT-07 Daily check-in
 
-Phase: week 8. The wording is signed off in the clinician sign-off pack before the pilot.
+Phase: POC. The wording is signed off in the clinician sign-off pack before the pilot.
 
 1. As a patient, I want a WhatsApp nudge at a time I choose each day, with a link to my check-in, so that I remember to do it.
 2. As a patient, I want the link to open my check-in without a login code each day, so that it takes as little effort as possible.
@@ -286,7 +287,7 @@ Phase: week 8. The wording is signed off in the clinician sign-off pack before t
 
 ### FEAT-08 Manual vitals and medicines
 
-Phase: manual SpO2 in week 8. Other manual vitals and the medicines log are to be confirmed (OQ-15, OQ-16, OQ-17).
+Phase: manual SpO2 in the POC. Other manual vitals and the medicines log are to be confirmed (OQ-15, OQ-16, OQ-17).
 
 1. As a patient, I want to enter a manual SpO2 reading, so that I can report a measured value from my own oximeter.
 2. As a nurse, I want a manual SpO2 below the critical limit to open an **Urgent** alert, so that a dangerous measured value is acted on.
@@ -297,7 +298,7 @@ Phase: manual SpO2 in week 8. Other manual vitals and the medicines log are to b
 
 ### FEAT-09 Thresholds
 
-Phase: versioned clinic defaults in week 8. The doctor's per-patient threshold screen is to be confirmed (OQ-15).
+Phase: versioned clinic defaults in the POC. The doctor's per-patient threshold screen is to be confirmed (OQ-15).
 
 1. As a clinician, I want one set of clinic default COPD thresholds that I sign off before the pilot, so that every patient starts from agreed values.
 2. As a doctor, I want to override a threshold for one patient, giving a reason, so that the limits fit that patient.
@@ -308,13 +309,13 @@ Phase: versioned clinic defaults in week 8. The doctor's per-patient threshold s
 
 ### FEAT-10 Patient onboarding and watch loan
 
-Phase: creating patients, patient codes and Garmin linking in week 8 (needed for team members). The pilot kit, loan form, day-3 call and end-of-pilot steps come before the pilot.
+Phase: creating patients, patient codes and Garmin linking in the POC (needed for team members). The pilot kit, loan form, day-3 call and end-of-pilot steps come before the pilot.
 
 1. As a nurse, I want to create a patient and have a patient code assigned, so that the patient can be identified without their name in messages.
 2. As a nurse, I want an onboarding checklist for an in-person visit of about 40 minutes, so that every setup is done the same way.
 3. As a nurse, I want the checklist to cover the following, so that nothing is missed:
    - consent screens
-   - the patient's first sign-in with a login code
+   - the patient's sign-up with a login code
    - the patient checking their details and filling in their health information (FEAT-17)
    - creating the patient's own Garmin account
    - pairing the watch
@@ -333,29 +334,30 @@ Phase: creating patients, patient codes and Garmin linking in week 8 (needed for
 11. As a clinic admin, I want watches cleaned and reset between users, so that the next patient gets a clean device.
 12. As a patient finishing the pilot, I want ROOK access revoked, the watch collected, and the choice of keeping or deleting my Garmin account, so that my participation ends cleanly.
 13. As a nurse, I want to enter the patient's basic details when I add them (name, mobile, date of birth, care team, doctor, reminder time, loaned watch), so that the patient only has to check them.
-14. As a nurse, I want a sign-in link sent to the patient's WhatsApp when I add them, so that they can sign in on their own phone during the visit.
-15. As a nurse, I want the checklist to show, as it happens, the steps the patient finishes on their phone (signed in, consent, details and health, Garmin linked, first data), so that I don't have to keep asking.
+14. As a nurse, I want a sign-up link sent to the patient's WhatsApp when I add them, so that they can sign up on their own phone during the visit.
+15. As a nurse, I want the checklist to show, as it happens, the steps the patient finishes on their phone (signed up, consent, details and health, Garmin linked, first data), so that I don't have to keep asking.
 16. As a nurse, I want "Finish setup" available only once every checklist item is done, so that no patient goes home half set up.
 
 ### FEAT-11 Login and sessions
 
-Phase: week 8.
+Phase: POC.
 
 1. As a patient, I want to log in with a code sent to my phone, so that I don't need a password.
 2. As a patient, I want my login code sent on WhatsApp first and by SMS if that fails, so that it reaches me reliably. (Live from the pilot; test numbers before that.)
 3. As a patient, I want a fresh login code required before I change consent, delete my data or change my phone number, so that someone else using my phone can't do those things.
 4. As a nurse or doctor, I want to log in with email, password and a login code (MFA), so that patient data is protected.
 5. As a clinic admin, I want staff sessions to end after 30 minutes idle, so that an unattended screen doesn't expose patient data.
-6. As a developer, I want simulated patients and team members to log in with test phone numbers and fixed codes during the 8 weeks, so that the build doesn't depend on DLT.
+6. As a developer, I want simulated patients and team members to log in with test phone numbers and fixed codes during the POC, so that the build doesn't depend on DLT.
 7. As a patient on a new phone, I want to log in again with a code, so that my account moves with me safely.
-8. As a patient signing in for the first time, I want to go straight into setup, so that I finish it during the clinic visit.
+8. As a new patient, I want a sign-up screen that takes me straight into setup, so that I finish it during the clinic visit.
 9. As a staff member invited by a clinic admin, I want to accept the invitation by setting my name, my mobile number for alerts and a password, then my login code, so that my account is ready to receive alerts. (Invitation rules: OQ-34.)
 10. As a staff member, I want to be told that the WhatsApp Acknowledge button works only from my registered mobile number, so that I register the phone I carry.
 11. As a staff member, I want to land on my role's home after signing in (nurse and doctor: Today; clinic admin: Team; platform admin: System status), so that I start where my work is.
+12. As a returning patient, I want signing in to take me to Home without repeating consent or setup, so that I get to my check-in quickly. (BR-101)
 
 ### FEAT-12 Care teams, access and audit
 
-Phase: access rules and audit log in week 8. Break-glass screens come before the pilot. Staff and team screens, and staff deactivation, are to be confirmed (OQ-15).
+Phase: access rules and audit log in the POC. Break-glass screens come before the pilot. Staff and team screens, and staff deactivation, are to be confirmed (OQ-15).
 
 1. As a clinic admin, I want to organise staff into care teams within the clinic, so that each team sees only its own patients.
 2. As a clinic admin, I want each patient to belong to exactly one care team, so that responsibility is always clear.
@@ -377,7 +379,7 @@ Phase: access rules and audit log in week 8. Break-glass screens come before the
 
 ### FEAT-13 Consent and privacy
 
-Phase: simple consent screens in week 8. The full deletion and grievance flow comes before the pilot.
+Phase: simple consent screens in the POC. The full deletion and grievance flow comes before the pilot.
 
 1. As a patient, I want a clear notice of what is collected, why, and which outside services receive what, so that I can decide whether to take part.
 2. As a patient, I want to give separate consent for monitoring and for sharing with my care team, so that I agree to each use on its own.
@@ -392,10 +394,12 @@ Phase: simple consent screens in week 8. The full deletion and grievance flow co
 11. As the product owner, I want the system of record (database, backups, audit log, files, and every server that handles patient data) kept in India, so that we meet the "data stays in India" commitment.
 12. As a patient, I want Profile to show the date I gave each consent, with Withdraw consent, Ask to delete my data and the grievance contact, so that I can find these controls easily.
 13. As a patient, I want to give consent before I enter any personal or health details, so that nothing is collected before I agree. (BR-99)
+14. As a patient, I want to be asked for consent once, when I sign up, so that I'm not asked again each time I sign in. (BR-102)
+15. As a patient, I want to read the consent notice again from Profile without being asked to agree again, so that I can check what I agreed to.
 
 ### FEAT-14 On-call rota
 
-Phase: the test account in week 8. The rota screen is to be confirmed (OQ-15).
+Phase: the test account in the POC. The rota screen is to be confirmed (OQ-15).
 
 1. As a clinic admin, I want to set who is on call and when, so that Urgent alerts at the 30-minute step reach the right person.
 2. As a nurse or doctor, I want to be able to be on the rota whatever my role, so that cover can be shared.
@@ -406,7 +410,7 @@ Phase: the test account in week 8. The rota screen is to be confirmed (OQ-15).
 
 ### FEAT-15 Simulator and scenario tests
 
-Phase: week 8.
+Phase: POC.
 
 1. As the product owner, I want about 20 simulated COPD patients, so that the full workflow can be shown and tested without real patients.
 2. As a developer, I want the simulator to send the same kind of messages ROOK sends, built from real captured ROOK payloads, so that simulated data follows the same path as real data.
@@ -479,7 +483,7 @@ Phase: to confirm (OQ-15). Decided by the product owner on 17 December 2026: pat
 8. As a patient, I want to be told that watch readings vary and that my care team looks at patterns over several days, so that one odd night doesn't worry me.
 9. As a patient, I want to be told not to wait for my readings to change if I feel worse, so that I call for help when I need it.
 10. As a patient, I want a Profile screen with my details, health information, family member, reminder time, watch status, consents and Sign out, so that I can manage everything in one place.
-11. As a patient, I want to link my watch again from Profile, so that I can fix a broken link with my nurse's help.
+11. As a patient, I want to connect or disconnect my watch from Home, Check-in or Profile, so that I can fix a broken link or stop sharing whenever I choose. (BR-103)
 12. As a patient, I want the same four places on every screen after sign-in (Home, Check-in, My progress, Profile), so that I never get lost.
 13. As a clinician, I want the wording on these screens signed off, so that what patients read is safe. (OQ-08.)
 
@@ -489,8 +493,8 @@ Phase: to confirm (OQ-15). Decided by the product owner on 17 December 2026: pat
 
 ### Flow 1 — Onboarding a patient (in person, about 40 minutes)
 1. The nurse confirms the patient's phone runs Garmin Connect. If it doesn't, the patient is not eligible (BR-67).
-2. On the Add patient screen, the nurse enters the patient's basic details: name, mobile, date of birth, care team, doctor, reminder time and the loaned watch. A patient code is assigned, and a sign-in link is sent to the patient's WhatsApp.
-3. On their own phone, the patient signs in with a login code and goes straight into setup.
+2. On the Add patient screen, the nurse enters the patient's basic details: name, mobile, date of birth, care team, doctor, reminder time and the loaned watch. A patient code is assigned, and a sign-up link is sent to the patient's WhatsApp.
+3. On their own phone, the patient signs up with a login code, using the mobile number the nurse entered, and goes straight into setup.
 4. **Setup 1 of 4, Consent:** the patient reads the notice and gives the two consents: monitoring, and sharing with the care team (BR-99).
 5. **Setup 2 of 4, Your details:** the patient checks what the nurse entered, confirms the reminder time, and can add a family member who helps them.
 6. **Setup 3 of 4, Your health:** with the nurse's help, the patient answers the health questions and checks the medicines list.
@@ -563,6 +567,12 @@ Phase: to confirm (OQ-15). Decided by the product owner on 17 December 2026: pat
 2. The dashboard shows "Not linked" for the patient, not just a data gap.
 3. The nurse contacts the patient and, if they agree, starts the Garmin link again.
 
+### Flow 10a — Patient disconnects and reconnects Garmin
+1. The patient sees the watch status on Home, Check-in or Profile.
+2. To stop sharing, the patient taps Disconnect Garmin. The link status becomes "Not linked" for the patient and on the dashboard, and no new watch data is received.
+3. Check-ins work as before.
+4. To start again, the patient taps Connect Garmin and approves access, and the status shows "Linked".
+
 ### Flow 11 — Consent withdrawal and deletion (full flow before the pilot)
 1. The patient opens their consent settings and enters a fresh login code.
 2. The patient withdraws a consent, or asks for deletion.
@@ -587,7 +597,7 @@ Phase: to confirm (OQ-15). Decided by the product owner on 17 December 2026: pat
 3. The patient decides whether to keep or delete their Garmin account.
 
 ### Flow 15 — Patient checks how they are doing
-1. The patient opens the app (still signed in, 30-day session) and lands on Home.
+1. The patient opens the app (still signed in, 30-day session, or after signing in again) and lands on Home, with no consent or setup steps.
 2. Home shows whether today's check-in is done, when the watch last synced, and this week's summary.
 3. The patient opens My progress and sees 14 days of check-ins and their watch readings against their usual range, in plain words (BR-100).
 4. Every screen reminds them not to wait for their readings if they feel worse, and to call their nurse or 112/108.
@@ -597,6 +607,10 @@ Phase: to confirm (OQ-15). Decided by the product owner on 17 December 2026: pat
 2. The staff member opens the invitation and sets their name, their mobile number for alerts, and a password.
 3. They set up their login code (MFA), which every staff account needs.
 4. They land on their role's home.
+
+### Flow 17a — Patient returns after signing out
+1. The patient opens Sign in and enters their mobile number and login code.
+2. The patient lands on Home. If the watch is not connected, Home and Check-in offer Connect Garmin.
 
 ### Flow 17 — Staff daily sign-in
 1. The staff member enters their work email and password.
@@ -689,7 +703,7 @@ Phase: to confirm (OQ-15). Decided by the product owner on 17 December 2026: pat
 | BR-77 | Staff log in with email, password and MFA. | FEAT-11 |
 | BR-78 | Staff sessions end after 30 minutes idle. | FEAT-11 |
 | BR-79 | Patient login codes are sent on WhatsApp first and by SMS if that fails (live from the pilot). | FEAT-11 |
-| BR-80 | During the 8 weeks, logins use test phone numbers with fixed codes. | FEAT-11 |
+| BR-80 | During the POC, logins use test phone numbers with fixed codes. | FEAT-11 |
 | BR-81 | Nurses and doctors see only patients of their own care team. | FEAT-12 |
 | BR-82 | Each patient belongs to exactly one care team. | FEAT-12 |
 | BR-83 | Clinic admins and platform admins see patient codes only, never clinical data. The one exception is a platform admin with an approved break-glass grant. | FEAT-12 |
@@ -710,6 +724,9 @@ Phase: to confirm (OQ-15). Decided by the product owner on 17 December 2026: pat
 | BR-98 | If no engine heartbeat is recorded for 2 minutes, the dev team is alerted. | FEAT-16 |
 | BR-99 | A patient gives both consents before entering their details or health information. | FEAT-13, FEAT-17 |
 | BR-100 | Patient screens describe the patient's own readings only against their usual range, in plain words, and never give a diagnosis or clinical judgement. | FEAT-18 |
+| BR-101 | A patient signs up once, using the mobile number their clinic has. Later visits use sign-in, which goes to Home and never to setup. | FEAT-11 |
+| BR-102 | Consent is asked once, at sign-up, and not again at sign-in. Reading the notice from Profile does not ask for it again. | FEAT-13 |
+| BR-103 | A patient can connect or disconnect their Garmin account at any time. Disconnecting sets the link status to "Not linked" (as in BR-04) and stops new watch data. It does not withdraw consent. | FEAT-01, FEAT-18 |
 
 ---
 
@@ -867,9 +884,9 @@ Phase: to confirm (OQ-15). Decided by the product owner on 17 December 2026: pat
   - deletion on request
   - a grievance contact
 - **Data location:** the system of record stays in India (BR-92). Outside services are named in the consent notice (BR-93).
-- **Medical device software (CDSCO):** the product is treated as medical device software from day 1. An Indian regulatory adviser answers by week 3 on the risk class, whether the pilot needs CDSCO permission, and what must be in place before enrolment. The build plan is reviewed at the end of week 3 if the answer changes scope.
+- **Medical device software (CDSCO):** the product is treated as medical device software from day 1. An Indian regulatory adviser answers on the risk class, whether the pilot needs CDSCO permission, and what must be in place before enrolment. The build plan is reviewed if the answer changes scope.
 - **Ethics:** the pilot runs as a research study through the clinical partner's ethics committee. The pilot plan and consent drafts are written in that format.
-- **Design records,** kept from week 1:
+- **Design records,** kept from the start:
   - risk register
   - requirement-to-test traceability for each alert rule
   - version-controlled thresholds
@@ -889,19 +906,19 @@ Phase: to confirm (OQ-15). Decided by the product owner on 17 December 2026: pat
   - ROOK App (about $499 a month) is needed only if an Indian brand passes the test.
   - The production contract has a 12-month minimum and is not signed before a partner commits.
 - **Messaging provider:** one Indian provider for WhatsApp and SMS (MSG91 or Gupshup), with India hosting and a signed data-processing agreement.
-- **Watches:** about ₹2.2 lakh for 12 (10 for patients plus 2 spares). 2 Venu Sq 2 and 1 vívosmart 5 are bought for the team in week 1.
+- **Watches:** about ₹2.2 lakh for 12 (10 for patients plus 2 spares). 2 Venu Sq 2 and 1 vívosmart 5 are bought for the team.
 - **Regulatory adviser fees:** open (OQ-03).
 
 ---
 
 ## 8. Out of scope
 
-- The pilot itself. The 8 weeks end pilot-ready.
-- The "before the pilot" items in section 1.4. They are needed before the pilot, not by week 8.
+- The pilot itself. The POC ends pilot-ready.
+- The "before the pilot" items in section 1.3. They are needed before the pilot, not for the POC.
 - Native mobile apps (iOS or Android).
 - Conditions other than COPD.
 - Medical devices such as BP cuffs, glucose meters and smart scales, and integrations with them. A patient can type in a reading from their own fingertip oximeter (manual entry only).
-- Using boAt, Noise or Fire-Boltt data for heart rate or SpO2 alerts. These brands are tested once, in days 1–5.
+- Using boAt, Noise or Fire-Boltt data for heart rate or SpO2 alerts. These brands are tested once, early in the POC.
 - ROOK App and QR-code linking, unless an Indian brand passes the test.
 - Caregiver or family accounts.
 - Check-ins inside WhatsApp, and acknowledging alerts by replying to an SMS.
@@ -918,41 +935,42 @@ Phase: to confirm (OQ-15). Decided by the product owner on 17 December 2026: pat
 
 | ID | Question | Who answers | By when |
 |---|---|---|---|
-| OQ-01 | Which company is registered for DLT and Meta business verification? | Product owner (client) | Week 1 |
-| OQ-02 | Who is the regulatory owner (holds regulatory decisions and the adviser contract)? | Product owner (client) | Week 1 |
-| OQ-03 | What is the budget for the regulatory adviser? | Product owner | Week 1 |
-| OQ-04 | What is the risk class? Does the pilot need CDSCO permission? What must be in place before enrolment? | Regulatory adviser | Week 3 |
-| OQ-05 | ROOK: Does the sandbox allow 2–3 real users for 3+ weeks (user cap, time limit)? Where is data stored? How long is it kept? Can it be deleted after delivery? Will ROOK sign a data-processing agreement? Does Garmin work on ROOK Core without ROOK App? | ROOK (asked by the product owner with the tech lead) | Week 2 |
-| OQ-06 | Which clinic or pulmonologist will be the clinical partner? | Product owner / business | Before the pilot (search starts week 1) |
+| OQ-01 | Which company is registered for DLT and Meta business verification? | Product owner (client) | — |
+| OQ-02 | Who is the regulatory owner (holds regulatory decisions and the adviser contract)? | Product owner (client) | — |
+| OQ-03 | What is the budget for the regulatory adviser? | Product owner | — |
+| OQ-04 | What is the risk class? Does the pilot need CDSCO permission? What must be in place before enrolment? | Regulatory adviser | — |
+| OQ-05 | ROOK: Does the sandbox allow 2–3 real users for 3+ weeks (user cap, time limit)? Where is data stored? How long is it kept? Can it be deleted after delivery? Will ROOK sign a data-processing agreement? Does Garmin work on ROOK Core without ROOK App? | ROOK (asked by the product owner with the tech lead) | — |
+| OQ-06 | Which clinic or pulmonologist will be the clinical partner? | Product owner / business | Before the pilot (search starts now) |
 | OQ-07 | Who covers Urgent alerts at night in the pilot, and what happens if nobody is on the rota? | Clinical partner | Before the pilot |
-| OQ-08 | Clinician sign-off pack values: fixed limits per measurement; Review windows; what counts as a valid day or night; the "far from baseline" rule and size; critical manual SpO2; red-flag symptoms and which check-in answers count as red flags; how recent a symptom must be to back low watch SpO2 for Urgent; check-in wording; patient health questions; wording on patient Home and My progress; quiet-patient warning text | Dev team drafts; clinician signs | Draft by week 8; signed before the pilot |
+| OQ-08 | Clinician sign-off pack values: fixed limits per measurement; Review windows; what counts as a valid day or night; the "far from baseline" rule and size; critical manual SpO2; red-flag symptoms and which check-in answers count as red flags; how recent a symptom must be to back low watch SpO2 for Urgent; check-in wording; patient health questions; wording on patient Home and My progress; quiet-patient warning text | Dev team drafts; clinician signs | Signed before the pilot |
 | OQ-09 | Does the clinical partner agree the pilot success targets (90% of Urgent alerts acknowledged within 10 minutes; under 30% false alarms per rule)? | Clinical partner | Before the pilot |
 | OQ-10 | MSG91 or Gupshup? | Tech lead / product owner | Before DLT registration starts |
-| OQ-11 | Which Garmin model is used for the pilot? | Dev team, from team data | Week 8 |
-| OQ-12 | Who exactly is notified at each step: every nurse or doctor in the care team, or a named nurse and doctor per patient? Do people notified at earlier steps stay able to acknowledge? What if a staff member has no registered phone number? | Product owner, with the clinical partner | Week 2 |
-| OQ-13 | Channels: for Urgent alerts, do WhatsApp, SMS, email and in-app all go at once, or is SMS only a fallback (as for other staff alerts)? For Review, is the one extra message WhatsApp or email? How are nudges sent to a patient without WhatsApp? | Product owner | Week 2 |
-| OQ-14 | Does the 11 am rule also apply to a Review alert raised the same morning (for example at 10:55 am)? Which public-holiday calendar applies, and who keeps it up to date? | Product owner, with the clinical partner | Week 3 |
-| OQ-15 | Which phase do these unplaced items belong to: medicines log; manual vitals other than SpO2; the doctor's per-patient threshold screen; the on-call rota screen; clinic admin screens for staff and teams, staff invitations and staff deactivation; system health (heartbeat alarm, failed-messages page); patient details and health screens (FEAT-17); patient Home, My progress and Profile (FEAT-18)? | Product owner | Week 1 |
-| OQ-16 | Medicines log: what does the patient record (name, dose, time, extra rescue inhaler use), and does any of it affect alerts? | Product owner, with the clinician | Week 3 |
-| OQ-17 | Manual vitals: which ones besides SpO2? What are the allowed value ranges, and what happens to an implausible entry? | Clinician (in the clinician sign-off pack) | Week 3 draft |
-| OQ-18 | Corrections and undo: Can a patient edit or withdraw a submitted check-in or manual value? Can staff undo an acknowledgement, reopen a resolved alert, or remove an "exclude from baseline" mark? What happens to open alerts owned by a staff member who is deactivated? | Product owner | Week 3 |
+| OQ-11 | Which Garmin model is used for the pilot? | Dev team, from team data | — |
+| OQ-12 | Who exactly is notified at each step: every nurse or doctor in the care team, or a named nurse and doctor per patient? Do people notified at earlier steps stay able to acknowledge? What if a staff member has no registered phone number? | Product owner, with the clinical partner | — |
+| OQ-13 | Channels: for Urgent alerts, do WhatsApp, SMS, email and in-app all go at once, or is SMS only a fallback (as for other staff alerts)? For Review, is the one extra message WhatsApp or email? How are nudges sent to a patient without WhatsApp? | Product owner | — |
+| OQ-14 | Does the 11 am rule also apply to a Review alert raised the same morning (for example at 10:55 am)? Which public-holiday calendar applies, and who keeps it up to date? | Product owner, with the clinical partner | — |
+| OQ-15 | Which phase do these unplaced items belong to: medicines log; manual vitals other than SpO2; the doctor's per-patient threshold screen; the on-call rota screen; clinic admin screens for staff and teams, staff invitations and staff deactivation; system health (heartbeat alarm, failed-messages page); patient details and health screens (FEAT-17); patient Home, My progress and Profile (FEAT-18)? | Product owner | — |
+| OQ-16 | Medicines log: what does the patient record (name, dose, time, extra rescue inhaler use), and does any of it affect alerts? | Product owner, with the clinician | — |
+| OQ-17 | Manual vitals: which ones besides SpO2? What are the allowed value ranges, and what happens to an implausible entry? | Clinician (in the clinician sign-off pack) | — |
+| OQ-18 | Corrections and undo: Can a patient edit or withdraw a submitted check-in or manual value? Can staff undo an acknowledgement, reopen a resolved alert, or remove an "exclude from baseline" mark? What happens to open alerts owned by a staff member who is deactivated? | Product owner | — |
 | OQ-19 | ~~What does a patient see in the app besides the check-in?~~ **Answered in v0.2:** Home, My progress and Profile (FEAT-18). Follow-ups are in OQ-35. | Product owner | Answered 17 Dec 2026 |
 | OQ-20 | Who sets and changes the clinic default thresholds, and how does a new signed-off version go live? Does a threshold change affect alerts that are already open? | Product owner, with the clinician | Before the pilot |
 | OQ-21 | When a patient withdraws consent or asks for deletion mid-pilot, what happens to open alerts and further data collection? | Product owner, with the regulatory adviser | Before the pilot |
 | OQ-22 | Can monitoring and nudges be paused (for example during a hospital stay or travel), beyond marking days "exclude from baseline"? | Clinical partner | Before the pilot |
-| OQ-23 | Staff screens: which devices (desktop, phone) must be supported? (Language answered in v0.2: English only.) | Product owner | Week 2 |
+| OQ-23 | Staff screens: which devices (desktop, phone) must be supported? (Language answered in v0.2: English only.) | Product owner | — |
 | OQ-24 | How long is data kept after the pilot ends? | Product owner, with the regulatory adviser | Before the pilot |
-| OQ-25 | Who builds what across the 8 weeks? | Tech lead | Week 1 |
-| OQ-26 | What is the total budget? | Product owner | Week 1 |
-| OQ-27 | What reply does a staff member get on WhatsApp when their Acknowledge tap is not accepted (unregistered number, alert already owned, alert already resolved)? | Product owner | Week 3 |
-| OQ-28 | What is the exact layout of the nurse/doctor dashboard? | Product owner, with the clinician | Week 2 |
+| OQ-25 | Who builds what? | Tech lead | — |
+| OQ-26 | What is the total budget? | Product owner | — |
+| OQ-27 | What reply does a staff member get on WhatsApp when their Acknowledge tap is not accepted (unregistered number, alert already owned, alert already resolved)? | Product owner | — |
+| OQ-28 | What is the exact layout of the nurse/doctor dashboard? | Product owner, with the clinician | — |
 | OQ-29 | If the first watch data doesn't arrive during the onboarding visit, what does the nurse do (wait, reschedule, enrol anyway)? | Clinical partner | Before the pilot |
-| OQ-30 | Reminders and counting: Is the 12-hour sync nudge repeated? Is there a second check-in reminder if the patient hasn't checked in? Do 60-minute reminders for unresolved Urgent alerts repeat? How is a day with several check-ins shown and counted? | Product owner | Week 3 |
-| OQ-31 | What are the expected results for the "late or out-of-order data" scenario, for example when late data shows a breach that has already ended? | Product owner, with the clinician | Week 4 |
-| OQ-32 | When an active baseline drops below 10 valid days out of 14 (long data gaps), does it switch back to "Baseline building"? | Clinician | Week 3 |
-| OQ-33 | How does a staff member recover access after losing their MFA device? | Product owner | Week 4 |
-| OQ-34 | Details shown in the v2 screens that are not decided yet: Is staff sign-up by invitation only, and does an invitation expire? When does an on-call shift start and end (the screens show 09:00 to 09:00)? Does a doctor have to review health information a patient enters? Can a patient skip health questions, and what if setup isn't finished during the visit? What checks apply to date of birth and phone numbers, and can two patients share a mobile number? | Product owner, with the clinical partner | Week 3 |
-| OQ-35 | Patient screens: Should patients see their watch SpO2 and other readings, or only their check-ins? What do Home and My progress show before the usual range exists (first 14 days) or before any watch data arrives? Do patients see their own alerts? | Product owner, with the clinician | Week 3 |
+| OQ-30 | Reminders and counting: Is the 12-hour sync nudge repeated? Is there a second check-in reminder if the patient hasn't checked in? Do 60-minute reminders for unresolved Urgent alerts repeat? How is a day with several check-ins shown and counted? | Product owner | — |
+| OQ-31 | What are the expected results for the "late or out-of-order data" scenario, for example when late data shows a breach that has already ended? | Product owner, with the clinician | — |
+| OQ-32 | When an active baseline drops below 10 valid days out of 14 (long data gaps), does it switch back to "Baseline building"? | Clinician | — |
+| OQ-33 | How does a staff member recover access after losing their MFA device? | Product owner | — |
+| OQ-34 | Details shown in the v2 screens that are not decided yet: Is staff sign-up by invitation only, and does an invitation expire? When does an on-call shift start and end (the screens show 09:00 to 09:00)? Does a doctor have to review health information a patient enters? Can a patient skip health questions, and what if setup isn't finished during the visit? What checks apply to date of birth and phone numbers, and can two patients share a mobile number? | Product owner, with the clinical partner | — |
+| OQ-35 | Patient screens: Should patients see their watch SpO2 and other readings, or only their check-ins? What do Home and My progress show before the usual range exists (first 14 days) or before any watch data arrives? Do patients see their own alerts? | Product owner, with the clinician | — |
+| OQ-36 | Sign-up and Garmin: what happens if a number the clinic doesn't have tries to sign up, or a signed-up number uses Sign up again? Is consent asked again if the notice changes or after it is withdrawn? Should Disconnect Garmin ask for confirmation, and is the care team told? Can setup finish without linking the watch? | Product owner, with the clinical partner | Before the pilot |
 
 ---
 
@@ -977,7 +995,7 @@ These technical decisions came up in the grilling. They belong in the SDD and TS
 - **Atomic actions:** acknowledge (first wins), handover and escalation steps are SQL functions with row locks.
 - **Heartbeat:** a heartbeat row each tick. No heartbeat for 2 minutes alerts the dev team.
 - **Secret keys:** the Supabase service key is used only in Edge Functions, never in the browser or Next.js client code.
-- **Patient login:** Supabase Send SMS hook to the Indian messaging provider. It tries a WhatsApp login template first, then falls back to SMS. Supabase test phone numbers with fixed codes are used during the 8 weeks.
+- **Patient login:** Supabase Send SMS hook to the Indian messaging provider. It tries a WhatsApp login template first, then falls back to SMS. Supabase test phone numbers with fixed codes are used during the POC.
 - **Messaging:** MSG91 or Gupshup for WhatsApp and DLT SMS, with a WhatsApp utility template that has an Acknowledge quick-reply button. Email goes through AWS SES in Mumbai.
 - **ROOK:**
   - Garmin is linked through ROOK's per-source authorizer endpoint, which returns an authorization URL, and ROOK's authorized-sources check.
