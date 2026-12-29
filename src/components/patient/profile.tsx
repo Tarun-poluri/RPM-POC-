@@ -1,30 +1,60 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Button, ButtonLink } from "@/components/ui/button";
+import ErrorNotice from "@/components/ui/error-notice";
 import Card from "@/components/ui/card";
 import { SelectField } from "@/components/ui/form-field";
-import { PATIENT_PATH, PUBLIC_PATH } from "@/utils/constant";
-import type { Patient } from "@/utils/mock-data/patient";
+import { saveReminder } from "@/store/actions/patient-action";
+import { forSuccess } from "@/utils/common-service";
+import { PATIENT_PATH, REMINDER_OPTIONS } from "@/utils/constant";
+import { formatDay } from "@/utils/format";
 import PatientPage from "./ui/patient-page";
 import ProfileRow from "./ui/profile-row";
+import SignOutButton from "./ui/sign-out-button";
 import WatchCard from "./ui/watch-card";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { setProfile } from "@/store/reducers/patient-reducer";
+import { newest } from "@/utils/newest";
+import type { ProfileProps } from "@/types/components/patient-type";
 
-interface ProfileProps {
-  patient: Patient;
-  reminderTimes: string[];
-}
+export default function Profile({ initialData }: ProfileProps) {
+  const dispatch = useAppDispatch();
+  const stored = useAppSelector((state) => state.patient.profile);
+  const profile = newest(stored, initialData);
+  useEffect(() => {
+    dispatch(setProfile(profile));
+  }, [dispatch, profile]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const { family, consentedOn } = profile;
+  const reminder = REMINDER_OPTIONS.find((option) => option.value === profile.reminderTime);
 
-export default function Profile({ patient, reminderTimes }: ProfileProps) {
-  const { family } = patient;
+  const changeReminder = async (label: string) => {
+    const option = REMINDER_OPTIONS.find((item) => item.label === label)!;
+    setIsLoading(true);
+    setErrorMessage("");
+    try {
+      const res = await dispatch(saveReminder(option.value));
+      if (!res.success) return setErrorMessage(res.message);
+      forSuccess(res.message);
+    } catch (error) {
+      setErrorMessage((error as Error).message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return (
-    <PatientPage title="Profile" footnote="Sample data">
+    <PatientPage title="Profile">
       <Card className="flex items-center gap-4">
         <span className="flex size-14 flex-none items-center justify-center rounded-full bg-info-soft text-xl font-bold">
-          {patient.initials}
+          {profile.initials}
         </span>
         <div className="min-w-0">
-          <p className="text-xl font-bold">{patient.name}</p>
+          <p className="text-xl font-bold">{profile.name}</p>
           <p className="mt-0.5 text-[15px] text-muted">
-            Patient code {patient.code} · {patient.careTeam}
+            Patient code {profile.code} · {profile.careTeam}
           </p>
         </div>
       </Card>
@@ -32,44 +62,46 @@ export default function Profile({ patient, reminderTimes }: ProfileProps) {
         <ProfileRow
           href={PATIENT_PATH.DETAILS}
           title="Your details"
-          detail={`${patient.dateOfBirth} · ${patient.city} · ${patient.phone}`}
+          detail={[profile.dateOfBirth && formatDay(profile.dateOfBirth), profile.city, profile.phone]
+            .filter(Boolean)
+            .join(" · ")}
         />
         <ProfileRow
           href={PATIENT_PATH.HEALTH}
           title="Your health"
-          detail={`COPD · ${patient.medicines.length} medicines · your doctor checks changes`}
+          detail={`${profile.medicines.length} medicines · ${profile.health ? "answers saved" : "not answered yet"}`}
         />
         <ProfileRow
           href={PATIENT_PATH.DETAILS}
           title="Family member who helps you"
-          detail={`${family.name} (${family.relationship.toLowerCase()}) · ${family.phone}`}
+          detail={family ? `${family.name} (${family.relationship}) · ${family.phone}` : "Not added"}
         />
       </Card>
-      <Card title="Settings" className="flex flex-col gap-[18px]">
+      <Card title="Settings">
         <SelectField
           label="Daily reminder time"
-          options={reminderTimes}
-          hint="Your check-in link arrives on WhatsApp at this time."
+          options={REMINDER_OPTIONS.map((option) => option.label)}
+          value={reminder?.label}
+          disabled={isLoading}
+          onChange={(event) => changeReminder(event.target.value)}
         />
       </Card>
-      <WatchCard />
+      <ErrorNotice message={errorMessage} />
+      <WatchCard watch={profile.watch} fetchedAt={profile.fetchedAt} />
       <Card title="Consent and your data" className="flex flex-col gap-3.5">
-        <ul className="list-disc pl-5 leading-relaxed">
-          <li>Monitoring: agreed on 2 Dec 2026</li>
-          <li>Sharing with your care team: agreed on 2 Dec 2026</li>
-        </ul>
+        <p className="leading-relaxed">
+          {consentedOn
+            ? `Monitoring and sharing with your care team: agreed on ${formatDay(consentedOn)}.`
+            : "You have not given consent yet."}
+        </p>
         <Link href={PATIENT_PATH.CONSENT_NOTICE} className="font-semibold">
           What we collect and why
         </Link>
-        <div className="flex flex-wrap gap-2.5">
-          <Button variant="ghost" size="sm">Withdraw consent</Button>
-          <Button variant="ghost" size="sm">Ask to delete my data</Button>
-        </div>
-        <p className="text-sm text-muted">Both ask for a new login code first. Complaints: [GRIEVANCE CONTACT].</p>
+        <p className="text-sm text-muted">
+          To withdraw consent or ask for your data to be deleted, speak to your nurse.
+        </p>
       </Card>
-      <ButtonLink href={PUBLIC_PATH.LOGIN} variant="ghost" size="lg">
-        Sign out
-      </ButtonLink>
+      <SignOutButton />
     </PatientPage>
   );
 }

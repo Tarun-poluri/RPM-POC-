@@ -1,6 +1,7 @@
 import StaffShell from "@/components/hoc/staff-shell";
 import { DOCTOR_PATH } from "@/utils/constant";
 import { DOCTOR } from "@/utils/mock-data/staff";
+import type { ChildrenProps } from "@/types/components/common-type";
 
 const NAV = [
   { label: "Today", href: DOCTOR_PATH.HOME },
@@ -8,10 +9,10 @@ const NAV = [
   { label: "Add patient", href: DOCTOR_PATH.ADD_PATIENT },
 ];
 
-const DoctorLayout = ({ children }: Readonly<{ children: React.ReactNode }>) => (
-  <StaffShell nav={NAV} user={DOCTOR} live>
-    {children}
-  </StaffShell>
-);
-
-export default DoctorLayout;
+export default function DoctorLayout({ children }: ChildrenProps) {
+  return (
+    <StaffShell nav={NAV} user={DOCTOR} live>
+      {children}
+    </StaffShell>
+  );
+}

@@ -1,7 +1,4 @@
-interface BrandProps {
-  /** Word after "RPM", e.g. "Care". */
-  product: string;
-}
+import type { BrandProps } from "@/types/components/ui-type";
 
 export default function Brand({ product }: BrandProps) {
   return (

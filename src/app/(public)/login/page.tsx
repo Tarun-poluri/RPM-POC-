@@ -1,5 +1,5 @@
 import PatientSignIn from "@/components/auth/patient-sign-in";
 
-const LoginPage = () => <PatientSignIn />;
-
-export default LoginPage;
+export default function LoginPage() {
+  return <PatientSignIn />;
+}

@@ -1,11 +1,6 @@
 import ChoiceRow from "@/components/ui/choice-row";
 import { TextAreaField } from "@/components/ui/form-field";
-
-interface ResolveFieldsProps {
-  outcomes: string[];
-  selected: string;
-  note: string;
-}
+import type { ResolveFieldsProps } from "@/types/components/staff-type";
 
 /** Outcome radios and note, used when resolving an alert. */
 export default function ResolveFields({ outcomes, selected, note }: ResolveFieldsProps) {

@@ -1,12 +1,6 @@
 import Link from "next/link";
 import { ButtonLink } from "@/components/ui/button";
-
-interface StepActionsProps {
-  nextHref: string;
-  nextLabel: string;
-  backHref?: string;
-  backLabel?: string;
-}
+import type { StepActionsProps } from "@/types/components/patient-type";
 
 export default function StepActions({
   nextHref,

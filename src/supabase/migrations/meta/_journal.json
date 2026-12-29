@@ -1,0 +1,41 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1798537260916,
+      "tag": "0000_patients",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798537266164,
+      "tag": "0001_patients_rls",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798538085036,
+      "tag": "0002_patient_module",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798538091672,
+      "tag": "0003_patient_module_rls",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798539852820,
+      "tag": "0004_minor_ted_forrester",
+      "breakpoints": true
+    }
+  ]
+}

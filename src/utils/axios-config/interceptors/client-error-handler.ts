@@ -1,33 +1,16 @@
 "use client";
-import * as commonService from "../../common-service" 
 
-interface ErrorType {
-	message: string
-	status: number
-	success: boolean
-}
+import type { ApiResult } from "@/types/api-type";
+import { forError } from "@/utils/common-service";
+import { ERROR_MESSAGE, PATIENT_PATH, PUBLIC_PATH } from "@/utils/constant";
 
-export default function clientErrorHandler (error: ErrorType) {
-	const message  = error?.message ? error.message : 'Seems like something went wrong!' ;
-	switch (error.status) {
-		case 400:
-			commonService.forError(message);
-			break;
-		case 401:
-			commonService.forError(message);
-			break;
-		case 500:
-			commonService.forError(message);
-			break;
-		case 504:
-			commonService.forError('Sorry, could not access the external resource to refine the data for your request, please try again later!');
-			break;
-		case 700:
-			commonService.forError(message);
-			break;
-		default:
-			commonService.forError(message ? message : 'something went wrong');
-			break;
-	}
-	return error;
+/** Shows a failed call to the user. A lost session on a patient page goes to sign-in. */
+export default function clientErrorHandler(error: ApiResult<unknown>) {
+  const message = error.message || error.data?.message || ERROR_MESSAGE.UNKNOWN;
+  forError(message);
+  const patientRoot = PATIENT_PATH.HOME.slice(0, PATIENT_PATH.HOME.lastIndexOf("/"));
+  if (error.status === 401 && window.location.pathname.startsWith(patientRoot)) {
+    window.location.assign(PUBLIC_PATH.LOGIN);
+  }
+  return message;
 }

@@ -1,54 +1,93 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { ButtonLink, TextButton } from "@/components/ui/button";
+import ErrorNotice from "@/components/ui/error-notice";
+import { Button, TextButton } from "@/components/ui/button";
 import Card from "@/components/ui/card";
 import ChoiceRow from "@/components/ui/choice-row";
-import { InlineInput } from "@/components/ui/form-field";
+import { InlineInput, TextAreaField } from "@/components/ui/form-field";
 import Notice from "@/components/ui/notice";
 import OptionCard from "@/components/ui/option-card";
-import { PATIENT_PATH } from "@/utils/constant";
+import { useValidator } from "@/hooks/use-validator";
+import { sendCheckin } from "@/store/actions/patient-action";
+import { useAppDispatch } from "@/store/hooks";
+import type { CheckinInput } from "@/types/patient-type";
+import { forSuccess } from "@/utils/common-service";
+import { BREATHING_OPTIONS, PATIENT_PATH } from "@/utils/constant";
+import { formatDay } from "@/utils/format";
 import FieldGroup from "./ui/field-group";
 import PatientPage from "./ui/patient-page";
 import WatchCard from "./ui/watch-card";
+import type { Answers, CheckInProps } from "@/types/components/patient-type";
 
-const BREATHING = [
-  { value: "same", label: "Same as usual" },
-  { value: "worse", label: "Worse than usual" },
-  { value: "much", label: "Much worse" },
-];
 const YES_NO_QUESTIONS = [
-  { name: "phlegm", question: "Has your phlegm changed colour or amount?" },
-  { name: "inhaler", question: "Are you using your rescue inhaler more than usual?" },
+  { name: "phlegmChanged", question: "Has your phlegm changed colour or amount?" },
+  { name: "inhalerMore", question: "Are you using your rescue inhaler more than usual?" },
   { name: "fever", question: "Do you have a fever?" },
-];
+] as const;
 
-export default function CheckIn() {
-  const [breathing, setBreathing] = useState("same");
-  const isMuchWorse = breathing === "much";
+export default function CheckIn({ initialData }: CheckInProps) {
+  const router = useRouter();
+  const dispatch = useAppDispatch();
+  const { message, isValid } = useValidator();
+  const [isLoading, setIsLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [breathing, setBreathing] = useState<CheckinInput["breathing"] | "">("");
+  const [answers, setAnswers] = useState<Answers>({});
+  const [spo2, setSpo2] = useState("");
+  const [byFamily, setByFamily] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
+  const isMuchWorse = breathing === "much_worse";
+  const today = formatDay(new Date(initialData.fetchedAt).toISOString());
+
+  const send = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!isValid()) return;
+    // The validator has checked that every question is answered.
+    const input = {
+      ...(answers as Required<Answers>),
+      breathing: breathing as CheckinInput["breathing"],
+      spo2: spo2 ? Number(spo2) : null,
+      byFamily,
+      note: note ?? "",
+    };
+    setIsLoading(true);
+    setErrorMessage("");
+    try {
+      const res = await dispatch(sendCheckin(input));
+      if (!res.success) return setErrorMessage(res.message);
+      forSuccess(res.message);
+      router.push(res.data?.urgent ? PATIENT_PATH.CALL_NOW : PATIENT_PATH.SAVED);
+    } catch (error) {
+      setErrorMessage((error as Error).message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   return (
     <PatientPage
       title="Today's check-in"
-      subtitle="Thursday 17 December · 4 questions"
-      footnote="Sample answers · wording to be signed off by a clinician"
+      subtitle={`${today} · 4 questions`}
+      footnote="Wording to be signed off by a clinician"
     >
-      <WatchCard />
+      <WatchCard watch={initialData.watch} fetchedAt={initialData.fetchedAt} />
       <Card>
-        <form className="flex flex-col gap-[26px]">
+        <form className="flex flex-col gap-[26px]" onSubmit={send} noValidate>
           <FieldGroup legend="1. How is your breathing compared with usual?">
-            {BREATHING.map((option) => (
+            {BREATHING_OPTIONS.map((option) => (
               <OptionCard
                 key={option.value}
                 type="radio"
                 name="breathing"
-                value={option.value}
                 label={option.label}
-                danger={option.value === "much"}
+                danger={option.value === "much_worse"}
                 checked={breathing === option.value}
                 onChange={() => setBreathing(option.value)}
               />
             ))}
+            {message("breathing answer", breathing, "required")}
             {isMuchWorse && (
               <Notice tone="danger" role="status">
                 <b>This is a warning sign. When you send, we&apos;ll show you who to call now.</b>
@@ -58,9 +97,18 @@ export default function CheckIn() {
           {YES_NO_QUESTIONS.map((item, index) => (
             <FieldGroup key={item.name} legend={`${index + 2}. ${item.question}`}>
               <div className="grid grid-cols-2 gap-2.5">
-                <OptionCard type="radio" name={item.name} label="No" defaultChecked />
-                <OptionCard type="radio" name={item.name} label="Yes" />
+                {[false, true].map((value) => (
+                  <OptionCard
+                    key={String(value)}
+                    type="radio"
+                    name={item.name}
+                    label={value ? "Yes" : "No"}
+                    checked={answers[item.name] === value}
+                    onChange={() => setAnswers({ ...answers, [item.name]: value })}
+                  />
+                ))}
               </div>
+              {message(`answer ${index + 2}`, answers[item.name]?.toString() ?? "", "required")}
             </FieldGroup>
           ))}
           <div className="flex flex-col items-start gap-3.5 border-t border-line-soft pt-5">
@@ -69,15 +117,35 @@ export default function CheckIn() {
                 SpO2 from your own oximeter <span className="font-normal text-muted">(optional)</span>
               </span>
               <span className="flex items-center gap-2 text-lg">
-                <InlineInput inputMode="numeric" defaultValue="95" className="w-[90px]! text-center" />%
+                <InlineInput
+                  inputMode="numeric"
+                  maxLength={3}
+                  value={spo2}
+                  onChange={(event) => setSpo2(event.target.value.replace(/\D/g, ""))}
+                  className="w-[90px]! text-center"
+                />
+                %
               </span>
             </label>
-            <ChoiceRow type="checkbox" label="A family member filled this in" />
-            <TextButton>Add a note (optional)</TextButton>
+            {message("SpO2", spo2, "numeric|min:50,num|max:100,num")}
+            <ChoiceRow
+              type="checkbox"
+              label="A family member filled this in"
+              checked={byFamily}
+              onChange={(event) => setByFamily(event.target.checked)}
+            />
+            {note === null ? (
+              <TextButton onClick={() => setNote("")}>Add a note (optional)</TextButton>
+            ) : (
+              <div className="w-full">
+                <TextAreaField label="Note" maxLength={500} value={note} onChange={(event) => setNote(event.target.value)} />
+              </div>
+            )}
           </div>
-          <ButtonLink href={isMuchWorse ? PATIENT_PATH.CALL_NOW : PATIENT_PATH.SAVED} size="lg">
+          <ErrorNotice message={errorMessage} />
+          <Button type="submit" size="lg" disabled={isLoading}>
             Send check-in
-          </ButtonLink>
+          </Button>
         </form>
       </Card>
     </PatientPage>

@@ -1,12 +1,4 @@
-import type { Trend } from "@/types/ui-type";
-
-interface TrendChartProps extends Pick<Trend, "points" | "band" | "description"> {
-  /** Width of the coordinate box the points are drawn in. */
-  width?: number;
-  height?: number;
-  /** Rendered height in pixels. */
-  displayHeight?: number;
-}
+import type { TrendChartProps } from "@/types/components/ui-type";
 
 /** Sparkline over a shaded "usual range" band. */
 export default function TrendChart({

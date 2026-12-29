@@ -2,8 +2,9 @@
 import { store } from "@/store/store";
 import { Provider } from "react-redux";
 import { ToastContainer } from "react-toastify";
+import type { ChildrenProps } from "@/types/components/common-type";
 
-const Layout = ({ children }: { children: React.ReactNode }) => {
+export default function MainLayout({ children }: ChildrenProps) {
 
   return (
     <>
@@ -14,5 +15,3 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
     </>
   )
 }
-
-export default Layout;

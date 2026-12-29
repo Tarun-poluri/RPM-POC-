@@ -5,11 +5,7 @@ import Chip from "@/components/ui/chip";
 import PageHeader from "@/components/ui/page-header";
 import StatTile from "@/components/ui/stat-tile";
 import { NURSE_PATH } from "@/utils/constant";
-import type { QueueGroup } from "@/utils/mock-data/staff";
-
-interface NurseTodayProps {
-  queue: QueueGroup[];
-}
+import type { NurseTodayProps } from "@/types/components/nurse-type";
 
 export default function NurseToday({ queue }: NurseTodayProps) {
   return (

@@ -3,12 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/utils/class-names";
-import type { NavItem } from "@/types/ui-type";
-
-interface AppNavProps {
-  label: string;
-  items: NavItem[];
-}
+import type { AppNavProps } from "@/types/components/ui-type";
 
 /** Highlights the item with the longest path matching the current URL. */
 export default function AppNav({ label, items }: AppNavProps) {

@@ -4,11 +4,7 @@ import Card from "@/components/ui/card";
 import Chip from "@/components/ui/chip";
 import PageHeader from "@/components/ui/page-header";
 import { PUBLIC_PATH } from "@/utils/constant";
-import type { RoleFlow } from "@/utils/mock-data/start";
-
-interface StartProps {
-  flows: RoleFlow[];
-}
+import type { StartProps } from "@/types/components/start-type";
 
 export default function Start({ flows }: StartProps) {
   return (

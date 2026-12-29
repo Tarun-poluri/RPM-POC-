@@ -1,9 +1,11 @@
 import { Button, TextButton } from "@/components/ui/button";
 import Card from "@/components/ui/card";
 import Chip from "@/components/ui/chip";
-import DataTable, { type Column } from "@/components/ui/data-table";
+import DataTable from "@/components/ui/data-table";
+import type { Column } from "@/types/components/ui-type";
 import PageHeader from "@/components/ui/page-header";
 import type { Scenario } from "@/utils/mock-data/admin";
+import type { TestsProps } from "@/types/components/platform-admin-type";
 
 const COLUMNS: Column<Scenario>[] = [
   {
@@ -34,10 +36,6 @@ const COLUMNS: Column<Scenario>[] = [
     render: (scenario) => <TextButton>{scenario.failure ? "Details" : "Run"}</TextButton>,
   },
 ];
-
-interface TestsProps {
-  scenarios: Scenario[];
-}
 
 export default function Tests({ scenarios }: TestsProps) {
   const passed = scenarios.filter((scenario) => !scenario.failure).length;

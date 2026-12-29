@@ -1,8 +1,4 @@
-import type { KeyValue } from "@/types/ui-type";
-
-interface KeyValueListProps {
-  items: KeyValue[];
-}
+import type { KeyValueListProps } from "@/types/components/ui-type";
 
 /** Label on the left, value on the right, divided rows. */
 export default function KeyValueList({ items }: KeyValueListProps) {

@@ -3,7 +3,8 @@
 import { useState } from "react";
 import AlertLayout from "@/components/staff/ui/alert-layout";
 import ResolveFields from "@/components/staff/ui/resolve-fields";
-import Timeline, { type TimelineEvent } from "@/components/staff/ui/timeline";
+import Timeline from "@/components/staff/ui/timeline";
+import type { TimelineEvent } from "@/types/components/staff-type";
 import { Button, ButtonLink, TextButton } from "@/components/ui/button";
 import Card from "@/components/ui/card";
 import Chip from "@/components/ui/chip";
@@ -11,14 +12,7 @@ import KeyValueList from "@/components/ui/key-value-list";
 import Notice from "@/components/ui/notice";
 import TrendChart from "@/components/ui/trend-chart";
 import { NURSE_PATH } from "@/utils/constant";
-import type { URGENT_ALERT } from "@/utils/mock-data/staff";
-import type { Trend } from "@/types/ui-type";
-
-interface NurseAlertProps {
-  alert: typeof URGENT_ALERT;
-  trends: Trend[];
-  outcomes: string[];
-}
+import type { NurseAlertProps } from "@/types/components/nurse-type";
 
 export default function NurseAlert({ alert, trends, outcomes }: NurseAlertProps) {
   const [isAcknowledged, setIsAcknowledged] = useState(false);

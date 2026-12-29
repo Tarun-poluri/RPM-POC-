@@ -1,12 +1,14 @@
 import { Button } from "@/components/ui/button";
 import Card from "@/components/ui/card";
 import Chip from "@/components/ui/chip";
-import DataTable, { type Column } from "@/components/ui/data-table";
+import DataTable from "@/components/ui/data-table";
+import type { Column } from "@/types/components/ui-type";
 import { SelectField, TextAreaField, TextField } from "@/components/ui/form-field";
 import Notice from "@/components/ui/notice";
 import PageHeader from "@/components/ui/page-header";
-import type { FailedMessage, Service } from "@/utils/mock-data/admin";
+import type { FailedMessage } from "@/utils/mock-data/admin";
 import ServiceCard from "./ui/service-card";
+import type { StatusProps } from "@/types/components/platform-admin-type";
 
 const COLUMNS: Column<FailedMessage>[] = [
   { header: "Time", width: "12%", render: (message) => message.time },
@@ -24,11 +26,6 @@ const COLUMNS: Column<FailedMessage>[] = [
   { header: "Problem", width: "32%", render: (message) => message.problem },
   { header: "Action", width: "14%", hideHeader: true, render: () => <Button variant="ghost" size="sm">Retry</Button> },
 ];
-
-interface StatusProps {
-  services: Service[];
-  failures: FailedMessage[];
-}
 
 export default function Status({ services, failures }: StatusProps) {
   const issues = services.filter((service) => service.needsLook).length;

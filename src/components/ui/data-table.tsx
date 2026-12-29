@@ -1,22 +1,5 @@
 import { cn } from "@/utils/class-names";
-
-export type Column<Row> = {
-  header: string;
-  /** Column width, e.g. "20%". */
-  width: string;
-  /** Keeps the header for screen readers only. */
-  hideHeader?: boolean;
-  render: (row: Row) => React.ReactNode;
-};
-
-interface DataTableProps<Row> {
-  columns: Column<Row>[];
-  rows: Row[];
-  rowKey: (row: Row) => string;
-  rowClassName?: (row: Row) => string | undefined;
-  /** Width in pixels below which the table scrolls sideways. */
-  minWidth: number;
-}
+import type { DataTableProps } from "@/types/components/ui-type";
 
 export default function DataTable<Row>({
   columns,

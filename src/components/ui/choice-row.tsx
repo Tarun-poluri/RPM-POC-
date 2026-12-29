@@ -1,11 +1,5 @@
 import { cn } from "@/utils/class-names";
-
-interface ChoiceRowProps extends React.InputHTMLAttributes<HTMLInputElement> {
-  type: "radio" | "checkbox";
-  label: string;
-  description?: string;
-  className?: string;
-}
+import type { ChoiceRowProps } from "@/types/components/ui-type";
 
 /** Plain one-line radio or checkbox. */
 export default function ChoiceRow({ label, description, className, ...props }: ChoiceRowProps) {

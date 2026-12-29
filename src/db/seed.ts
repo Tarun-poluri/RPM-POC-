@@ -1,0 +1,59 @@
+import { and, eq, isNull } from "drizzle-orm";
+import { client, db } from "./index";
+import { careTeams, medicines, patients, watchDaily } from "./schema";
+
+/** Invented people and readings on the Supabase test phone numbers. Safe to run again. */
+const PATIENTS = [
+  { code: "P-0036", phone: "919000000001", fullName: "Lakshmi Iyer", dateOfBirth: "1958-03-14", city: "Chennai" },
+  { code: "P-0037", phone: "919000000002", fullName: "Ramesh Kumar", dateOfBirth: "1955-07-02", city: "Pune" },
+];
+const MEDICINES = [
+  { name: "Tiotropium inhaler", schedule: "Once a day" },
+  { name: "Salbutamol inhaler (rescue)", schedule: "When needed" },
+];
+const DAYS = 28;
+
+/** A small repeatable wobble, so charts are not flat lines. */
+const wobble = (day: number, spread: number) => ((day * 7) % (spread * 2 + 1)) - spread;
+
+async function seed() {
+  const team = { name: "Pulmonary A (demo)", clinicName: "Demo Clinic", clinicPhone: "[CLINIC NUMBER]" };
+
+  await db.insert(careTeams).values(team).onConflictDoUpdate({ target: careTeams.name, set: team });
+  const [{ id: careTeamId }] = await db.select().from(careTeams).where(eq(careTeams.name, team.name));
+
+  for (const [index, person] of PATIENTS.entries()) {
+    await db.insert(patients).values({ ...person, careTeamId }).onConflictDoNothing();
+    // Fill blanks only, so details a patient has changed are kept.
+    await db
+      .update(patients)
+      .set({ dateOfBirth: person.dateOfBirth, city: person.city })
+      .where(and(eq(patients.phone, person.phone), isNull(patients.dateOfBirth)));
+    const [{ id }] = await db.select().from(patients).where(eq(patients.phone, person.phone));
+
+    const has = await db.select().from(medicines).where(eq(medicines.patientId, id)).limit(1);
+    if (!has.length) await db.insert(medicines).values(MEDICINES.map((item) => ({ ...item, patientId: id })));
+
+    const readings = Array.from({ length: DAYS }, (_, offset) => {
+      const day = new Date(Date.now() - (offset + 1) * 86_400_000);
+      return {
+        patientId: id,
+        day: day.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }),
+        restingHr: 80 + index * 3 + wobble(offset, 3),
+        spo2Overnight: 93 - index + wobble(offset, 1),
+        breathingRate: 16 + wobble(offset, 1),
+        sleepMinutes: offset === 0 ? 310 : 420 + wobble(offset, 30),
+        steps: 3200 + wobble(offset, 400) - index * 500,
+      };
+    });
+    await db.insert(watchDaily).values(readings).onConflictDoNothing();
+  }
+
+  console.log(`Seeded ${PATIENTS.length} demo patients.`);
+  await client.end();
+}
+
+seed().catch((error: Error) => {
+  console.error("Seed failed:", error.message, (error.cause as Error | undefined)?.message ?? "");
+  process.exit(1);
+});

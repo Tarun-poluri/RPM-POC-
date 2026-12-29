@@ -1,13 +1,5 @@
 import { cn } from "@/utils/class-names";
-
-interface PatientPageProps {
-  children: React.ReactNode;
-  title?: string;
-  subtitle?: React.ReactNode;
-  /** Small print under the content. */
-  footnote?: string;
-  className?: string;
-}
+import type { PatientPageProps } from "@/types/components/patient-type";
 
 /** Single narrow column used by every patient screen. */
 export default function PatientPage({

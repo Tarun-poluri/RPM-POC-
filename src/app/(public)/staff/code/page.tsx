@@ -1,5 +1,5 @@
 import StaffCode from "@/components/auth/staff-code";
 
-const StaffCodePage = () => <StaffCode />;
-
-export default StaffCodePage;
+export default function StaffCodePage() {
+  return <StaffCode />;
+}

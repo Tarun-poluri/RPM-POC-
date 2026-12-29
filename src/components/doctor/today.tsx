@@ -3,13 +3,7 @@ import Card from "@/components/ui/card";
 import Chip from "@/components/ui/chip";
 import PageHeader from "@/components/ui/page-header";
 import StatTile from "@/components/ui/stat-tile";
-import type { QueueItem } from "@/utils/mock-data/staff";
-
-interface DoctorTodayProps {
-  needsYou: QueueItem[];
-  reviews: QueueItem[];
-  stats: { label: string; value: string; note?: string }[];
-}
+import type { DoctorTodayProps } from "@/types/components/doctor-type";
 
 export default function DoctorToday({ needsYou, reviews, stats }: DoctorTodayProps) {
   const sections = [

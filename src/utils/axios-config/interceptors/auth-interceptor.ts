@@ -1,18 +1,16 @@
-// "use server";
-import { InternalAxiosRequestConfig } from "axios";
-import { cookies } from "next/headers";
+import type { InternalAxiosRequestConfig } from "axios";
 
+/**
+ * The session lives in httpOnly cookies. The browser sends them by itself; during a server
+ * render they are copied from the incoming request.
+ */
 const authInterceptor = async (config: InternalAxiosRequestConfig) => {
-    const nextCookies = await cookies()
-    const token = nextCookies.get("token")?.value;
-    const refresh_token = nextCookies.get("refresh_token")?.value;
-    if (token) {
-        if(config?.url === '/refresh') {
-            config.headers['Authorization'] = `Bearer ${refresh_token}`;
-        } else {
-            config.headers['Authorization'] = `Bearer ${token}`;
-        }
-    }
-    return config;
-}
+  if (typeof window === "undefined") {
+    // Imported here so that `next/headers` stays out of the browser bundle.
+    const { cookies } = await import("next/headers");
+    config.headers.set("cookie", (await cookies()).toString());
+  }
+  return config;
+};
+
 export default authInterceptor;

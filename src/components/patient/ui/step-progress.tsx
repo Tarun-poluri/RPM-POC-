@@ -1,10 +1,5 @@
 import { cn } from "@/utils/class-names";
-
-interface StepProgressProps {
-  step: number;
-  total: number;
-  label: string;
-}
+import type { StepProgressProps } from "@/types/components/patient-type";
 
 export default function StepProgress({ step, total, label }: StepProgressProps) {
   return (

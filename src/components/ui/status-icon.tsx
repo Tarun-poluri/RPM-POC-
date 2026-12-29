@@ -1,9 +1,4 @@
-interface StatusIconProps {
-  status: "success" | "warning";
-  /** Accessible name. Omit for decorative icons. */
-  label?: string;
-  size?: number;
-}
+import type { StatusIconProps } from "@/types/components/ui-type";
 
 export default function StatusIcon({ status, label, size = 24 }: StatusIconProps) {
   const isSuccess = status === "success";

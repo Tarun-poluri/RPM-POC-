@@ -1,6 +1,10 @@
 import Watch from "@/components/patient/watch";
-import { PATIENT } from "@/utils/mock-data/patient";
+import { get } from "@/store/server-api-action/server-apis";
+import type { PatientProfile } from "@/types/patient-type";
+import { PATIENT_DATA_API } from "@/utils/constant";
+import { serverData } from "@/utils/server-data";
 
-const WatchPage = () => <Watch email={PATIENT.email} />;
-
-export default WatchPage;
+export default async function PatientWatchPage() {
+  const res = await get<PatientProfile>(PATIENT_DATA_API.PROFILE);
+  return <Watch initialData={serverData(res)} />;
+}

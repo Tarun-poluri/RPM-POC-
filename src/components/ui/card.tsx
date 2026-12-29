@@ -1,15 +1,5 @@
 import { cn } from "@/utils/class-names";
-
-interface CardProps {
-  children: React.ReactNode;
-  /** Optional heading shown at the top. */
-  title?: React.ReactNode;
-  /** Content aligned to the right of the title. */
-  aside?: React.ReactNode;
-  /** Removes padding so tables and rows can reach the edges. */
-  flush?: boolean;
-  className?: string;
-}
+import type { CardProps } from "@/types/components/ui-type";
 
 export default function Card({ children, title, aside, flush, className }: CardProps) {
   return (

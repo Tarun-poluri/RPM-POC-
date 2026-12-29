@@ -1,14 +1,5 @@
 import { cn } from "@/utils/class-names";
-
-interface OptionCardProps extends React.InputHTMLAttributes<HTMLInputElement> {
-  type: "radio" | "checkbox";
-  label: React.ReactNode;
-  /** Second line under the label. */
-  description?: string;
-  /** Highlights in red when selected. */
-  danger?: boolean;
-  compact?: boolean;
-}
+import type { OptionCardProps } from "@/types/components/ui-type";
 
 /** Large tappable radio or checkbox. The selected style follows the input state. */
 export default function OptionCard({

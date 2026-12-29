@@ -1,12 +1,5 @@
 import { cn } from "@/utils/class-names";
-
-interface PageHeaderProps {
-  title: string;
-  subtitle?: React.ReactNode;
-  /** Button or status shown on the right. */
-  action?: React.ReactNode;
-  className?: string;
-}
+import type { PageHeaderProps } from "@/types/components/ui-type";
 
 export default function PageHeader({ title, subtitle, action, className }: PageHeaderProps) {
   return (

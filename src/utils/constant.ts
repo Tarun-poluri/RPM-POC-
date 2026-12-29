@@ -55,3 +55,74 @@ export const CLINIC_PHONE = "[CLINIC NUMBER]";
 
 export const pagePerOptions = [5, 10, 25];
 export const limit = 10;
+
+/** Prefix for every database table and enum. */
+export const APP_PREFIX = "rpm";
+
+/** Endpoint paths, relative to `/api`. */
+export const PATIENT_API = {
+  SEND_CODE: "/api/patient/auth/send-code",
+  VERIFY_CODE: "/api/patient/auth/verify-code",
+  SIGN_OUT: "/api/patient/auth/sign-out",
+};
+
+export const MOBILE_PATTERN = /^[6-9]\d{9}$/;
+export const CODE_PATTERN = /^\d{6}$/;
+
+export const PATIENT_DATA_API = {
+  PROFILE: "/api/patient/profile",
+  DETAILS: "/api/patient/details",
+  REMINDER: "/api/patient/reminder",
+  CONSENTS: "/api/patient/consents",
+  HEALTH: "/api/patient/health",
+  MEDICINES: "/api/patient/medicines",
+  WATCH: "/api/patient/watch",
+  SETUP: "/api/patient/setup",
+  HOME: "/api/patient/home",
+  PROGRESS: "/api/patient/progress",
+  CHECKINS: "/api/patient/checkins",
+  LATEST_CHECKIN: "/api/patient/checkins/latest",
+};
+
+/** Choices offered on the patient forms. `value` is what is stored. */
+export const REMINDER_OPTIONS = [
+  { value: "08:00", label: "8:00 am" },
+  { value: "09:00", label: "9:00 am" },
+  { value: "12:00", label: "12:00 pm" },
+  { value: "19:00", label: "7:00 pm" },
+];
+export const GENDER_OPTIONS = [
+  { value: "female", label: "Female" },
+  { value: "male", label: "Male" },
+  { value: "other", label: "Other" },
+  { value: "undisclosed", label: "Prefer not to say" },
+];
+export const BREATHLESSNESS_OPTIONS = [
+  "Only with hard exercise",
+  "When hurrying or walking uphill",
+  "I walk slower than people my age",
+  "I stop after about 100 metres",
+  "Too breathless to leave the house",
+];
+export const CONDITION_OPTIONS = ["Heart disease", "High blood pressure", "Diabetes", "Asthma", "None of these"];
+export const OXYGEN_OPTIONS = [
+  { value: "no", label: "No" },
+  { value: "some_hours", label: "Some hours" },
+  { value: "most_of_day", label: "Most of the day" },
+];
+export const SMOKING_OPTIONS = [
+  { value: "never", label: "Never" },
+  { value: "stopped", label: "Stopped" },
+  { value: "current", label: "Still smoke" },
+];
+export const BREATHING_OPTIONS = [
+  { value: "same", label: "Same as usual" },
+  { value: "worse", label: "Worse than usual" },
+  { value: "much_worse", label: "Much worse" },
+] as const;
+export const NOTICE_VERSION = "2026-12";
+
+export const ERROR_MESSAGE = {
+  OFFLINE: "No connection. Please try again.",
+  UNKNOWN: "Something went wrong. Please try again.",
+};

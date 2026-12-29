@@ -9,8 +9,17 @@ This is a POC built from the PRD with `/adlc-run` (`ADLC-GETTING-STARTED.md`).
 
 - PRD: `project-docs/requirements/PRD.md` (source of truth). Design: `design-prompt.md`.
 - Backend: Supabase (Mumbai) for Postgres, Auth, RLS, Realtime and Edge Functions; Drizzle for schema,
-  migrations, seed and trusted server jobs. Signed-in requests use the Supabase client so RLS applies.
-  This replaces the Axios/GraphQL data layer for new features.
+  migrations, seed and trusted server jobs. The browser never calls Supabase.
+  Screens call action files (`src/store/actions/`), which call endpoints (`src/app/api/**/route.ts`). Business
+  logic lives in `src/server/`, which uses the Supabase client with the user's session so RLS applies.
+  Server pages read data through GET endpoints before rendering; screens write through actions that store the
+  reply in Redux and report it with a toast. Public env values are declared in `next.config.ts`.
+  API calls go through `src/store/server-api-action/` and `src/utils/axios-config/`; schema and policies are in
+  `src/db/schema.ts`, migrations in `src/supabase/migrations/`. Components and pages use `export default function`.
+  Each action is one thunk with `try`/`catch` that dispatches to a reducer. Loading and error stay in component
+  `useState` (never in reducers), with `try`/`catch`/`finally` around the dispatch. Component prop types go in
+  `src/types/components/`.
+  This replaces the external Axios/GraphQL backend for new features.
 - Real data only once a feature is wired. Forms use only `simple-react-validator`.
 - Table and enum prefix: `APP_PREFIX` in `src/utils/constant.ts`.
 - Project rules above (`AGENTS.md`, standards, layout, components) still apply.

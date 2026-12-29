@@ -1,24 +1,19 @@
 import { TextButton } from "@/components/ui/button";
 import Card from "@/components/ui/card";
 import Chip from "@/components/ui/chip";
-import DataTable, { type Column } from "@/components/ui/data-table";
+import DataTable from "@/components/ui/data-table";
+import type { Column } from "@/types/components/ui-type";
 import { InlineSelect } from "@/components/ui/form-field";
 import KeyValueList from "@/components/ui/key-value-list";
 import PageHeader from "@/components/ui/page-header";
 import type { Shift } from "@/utils/mock-data/admin";
-import type { KeyValue } from "@/types/ui-type";
+import type { OnCallProps } from "@/types/components/clinic-admin-type";
 
 const URGENT_STEPS = [
   { time: "0 min", who: "Nurse who owns the patient" },
   { time: "10 min", who: "Patient's doctor" },
   { time: "30 min", who: "Doctor on call" },
 ];
-
-interface OnCallProps {
-  shifts: Shift[];
-  doctors: string[];
-  holidays: KeyValue[];
-}
 
 export default function OnCall({ shifts, doctors, holidays }: OnCallProps) {
   const columns: Column<Shift>[] = [

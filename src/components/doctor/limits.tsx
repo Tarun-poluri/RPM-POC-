@@ -1,17 +1,12 @@
 import Link from "next/link";
 import { ButtonLink } from "@/components/ui/button";
 import Card from "@/components/ui/card";
-import DataTable, { type Column } from "@/components/ui/data-table";
+import DataTable from "@/components/ui/data-table";
+import type { Column } from "@/types/components/ui-type";
 import { InlineInput, InlineSelect, TextAreaField } from "@/components/ui/form-field";
 import PageHeader from "@/components/ui/page-header";
 import { DOCTOR_PATH } from "@/utils/constant";
-
-type LimitRow = {
-  measure: string;
-  source: string;
-  clinicDefault: string;
-  custom?: { above: number; days: number };
-};
+import type { LimitRow } from "@/types/components/doctor-type";
 
 const LIMITS: LimitRow[] = [
   { measure: "Overnight SpO2", source: "From the watch", clinicDefault: "[X]% below usual for [N] nights" },

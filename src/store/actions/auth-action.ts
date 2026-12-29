@@ -1,43 +1,37 @@
 "use client";
-import { AppDispatch } from "../store";
+
+import type { PatientAuthMode } from "@/types/api-type";
+import { apiFailure } from "@/utils/api-failure";
+import { PATIENT_API } from "@/utils/constant";
+import * as patientReducer from "../reducers/patient-reducer";
 import * as API from "../server-api-action/client-apis";
-import * as authReducer from "../reducers/auth-reducer";
-import { forSuccess } from "@/utils/common-service";
-import Cookies from "js-cookie";
+import type { AppDispatch } from "../store";
 
-
-export const refreshToken = async (dispatch: AppDispatch) => {
-  const res: any = await API.get("/api/auth/refresh");
-
-  if (res?.accessToken) {
-    Cookies.set('token', res.accessToken)
-    dispatch(authReducer.refreshToken(res.accessToken));
+export const sendCode = (mobile: string, mode: PatientAuthMode) => async () => {debugger
+  try {
+    const res = await API.post<null>(PATIENT_API.SEND_CODE, { mobile, mode });
     return res.data;
-  } else if (res === "token has expired") {
-    dispatch({ type: "auth/logout" });
-  } else {
-    dispatch({ type: "auth/logout" });
+  } catch (error) {debugger
+    return apiFailure(error);
   }
-  return {
-    access_token: "asdasdd",
-  };
 };
 
-export const login = (formData: any) => async (dispatch: AppDispatch) => {
-    try {
-      const rawFormData = {
-        username: formData.get('username'),
-        password: formData.get('password')
-      }
-      const res = await API.post("/login", rawFormData);
-      if (res.success) {
-        dispatch(
-          authReducer.login({ user: {}, access_token: res.data.token, refresh_token: "" })
-        );
-        forSuccess("Login successfully.");
-      }
-      return res;
-    } catch (err) {
-        console.log(err);
-    }
+export const verifyCode = (mobile: string, code: string) => async () => {
+  try {
+    const res = await API.post<{ next: string }>(PATIENT_API.VERIFY_CODE, { mobile, code });
+    return res.data;
+  } catch (error) {
+    return apiFailure(error);
+  }
+};
+
+/** Also empties the store, so the next person on this device sees nothing of this one. */
+export const signOut = () => async (dispatch: AppDispatch) => {
+  try {
+    const res = await API.post<null>(PATIENT_API.SIGN_OUT);
+    dispatch(patientReducer.clearPatient());
+    return res.data;
+  } catch (error) {
+    return apiFailure(error);
+  }
 };

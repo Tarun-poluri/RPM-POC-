@@ -1,11 +1,6 @@
 import { cn } from "@/utils/class-names";
 import type { Tone } from "@/types/ui-type";
-
-interface ChipProps {
-  tone: Tone;
-  children: React.ReactNode;
-  className?: string;
-}
+import type { ChipProps } from "@/types/components/ui-type";
 
 const TONES: Record<Tone, string> = {
   urgent: "bg-urgent text-white",

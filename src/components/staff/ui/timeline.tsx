@@ -1,14 +1,5 @@
 import { cn } from "@/utils/class-names";
-
-export type TimelineEvent = {
-  time: string;
-  text: string;
-  tone: "urgent" | "review" | "ok";
-};
-
-interface TimelineProps {
-  events: TimelineEvent[];
-}
+import type { TimelineProps } from "@/types/components/staff-type";
 
 const DOTS = { urgent: "bg-urgent", review: "bg-review", ok: "bg-ok" };
 

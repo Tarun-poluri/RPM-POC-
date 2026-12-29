@@ -2,18 +2,14 @@ import Link from "next/link";
 import { ButtonLink } from "@/components/ui/button";
 import Card from "@/components/ui/card";
 import Chip from "@/components/ui/chip";
-import DataTable, { type Column } from "@/components/ui/data-table";
+import DataTable from "@/components/ui/data-table";
+import type { Column } from "@/types/components/ui-type";
 import { InlineInput } from "@/components/ui/form-field";
 import PageHeader from "@/components/ui/page-header";
 import type { PatientRow } from "@/utils/mock-data/staff";
+import type { PatientsProps } from "@/types/components/staff-type";
 
 const FILTERS = ["All · 24", "Open alerts · 3", "Tasks · 3", "Setting up · 2"];
-
-interface PatientsProps {
-  rows: PatientRow[];
-  alertHref: string;
-  addPatientHref: string;
-}
 
 export default function Patients({ rows, alertHref, addPatientHref }: PatientsProps) {
   const hrefFor = (row: PatientRow) => (row.isSettingUp ? addPatientHref : alertHref);

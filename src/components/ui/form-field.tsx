@@ -1,13 +1,9 @@
 import { useId } from "react";
 import { cn } from "@/utils/class-names";
+import type { FieldProps, InlineSelectProps } from "@/types/components/ui-type";
 
 const CONTROL =
   "block min-h-[50px] w-full rounded-xl border-[1.5px] border-field bg-white px-3.5 text-[17px] text-navy [&[readonly]]:bg-surface focus:border-accent focus:outline-3 focus:outline-sky";
-
-interface FieldProps {
-  label: React.ReactNode;
-  hint?: React.ReactNode;
-}
 
 function FieldShell({
   id,
@@ -90,7 +86,7 @@ export function InlineSelect({
   invalid,
   className,
   ...props
-}: { options: string[]; invalid?: boolean } & React.SelectHTMLAttributes<HTMLSelectElement>) {
+}: InlineSelectProps) {
   return (
     <select
       className={cn(CONTROL, "min-h-[42px]! text-[15px]!", invalid && "border-urgent", className)}

@@ -1,0 +1,72 @@
+import "server-only";
+import type { DetailsInput, HealthAnswers } from "@/types/patient-type";
+import { NOTICE_VERSION } from "@/utils/constant";
+import { AppError } from "@/server/errors/app-error";
+import { requirePatient, unwrap } from "./context";
+
+export async function giveConsent() {
+  const { supabase, patient } = await requirePatient();
+  const existing = unwrap(
+    await supabase.from("rpm_consents").select("kind").eq("patient_id", patient.id).is("withdrawn_at", null),
+  ) as { kind: string }[];
+  const missing = ["monitoring", "care_team_sharing"].filter((kind) => !existing.some((row) => row.kind === kind));
+  if (!missing.length) return;
+  unwrap(
+    await supabase
+      .from("rpm_consents")
+      .insert(missing.map((kind) => ({ patient_id: patient.id, kind, notice_version: NOTICE_VERSION }))),
+  );
+}
+
+export async function saveDetails(input: DetailsInput) {
+  const { supabase, patient } = await requirePatient();
+  unwrap(
+    await supabase
+      .from("rpm_patients")
+      .update({
+        full_name: input.name,
+        date_of_birth: input.dateOfBirth,
+        gender: input.gender,
+        city: input.city,
+        reminder_time: input.reminderTime,
+      })
+      .eq("id", patient.id),
+  );
+  if (input.family) {
+    unwrap(await supabase.from("rpm_family_members").upsert({ patient_id: patient.id, ...input.family }));
+  } else {
+    unwrap(await supabase.from("rpm_family_members").delete().eq("patient_id", patient.id));
+  }
+}
+
+export async function saveReminder(reminderTime: string) {
+  const { supabase, patient } = await requirePatient();
+  unwrap(await supabase.from("rpm_patients").update({ reminder_time: reminderTime }).eq("id", patient.id));
+}
+
+export async function saveHealth(answers: HealthAnswers) {
+  const { supabase, patient } = await requirePatient();
+  unwrap(
+    await supabase
+      .from("rpm_health_profiles")
+      .upsert({ patient_id: patient.id, ...answers, updated_at: new Date().toISOString() }),
+  );
+}
+
+export async function addMedicine(name: string, schedule: string) {
+  const { supabase, patient } = await requirePatient();
+  unwrap(await supabase.from("rpm_medicines").insert({ patient_id: patient.id, name, schedule }));
+}
+
+/** Records the link status. The real Garmin authorisation through ROOK is not built yet. */
+export async function setWatchLink(linked: boolean, email: string | null) {
+  const { supabase, patient } = await requirePatient();
+  if (email) unwrap(await supabase.from("rpm_patients").update({ email }).eq("id", patient.id));
+  unwrap(await supabase.rpc("rpm_set_watch_link", { p_linked: linked }));
+}
+
+export async function completeSetup() {
+  const { supabase } = await requirePatient();
+  const { error } = await supabase.rpc("rpm_complete_setup");
+  if (error) throw new AppError(409, "Finish your consent and health questions first.");
+}

@@ -3,23 +3,21 @@
 import { useState } from "react";
 import AlertLayout from "@/components/staff/ui/alert-layout";
 import ResolveFields from "@/components/staff/ui/resolve-fields";
-import Timeline, { type TimelineEvent } from "@/components/staff/ui/timeline";
+import Timeline from "@/components/staff/ui/timeline";
+import type { TimelineEvent } from "@/types/components/staff-type";
 import { Button, ButtonLink } from "@/components/ui/button";
 import Card from "@/components/ui/card";
 import KeyValueList from "@/components/ui/key-value-list";
 import Notice from "@/components/ui/notice";
 import TrendChart from "@/components/ui/trend-chart";
 import { DOCTOR_PATH } from "@/utils/constant";
+import type { DoctorAlertProps } from "@/types/components/doctor-type";
 
 const RECENT_READINGS = [
   { date: "15 Dec", value: "92" },
   { date: "16 Dec", value: "94" },
   { date: "17 Dec", value: "95" },
 ];
-
-interface DoctorAlertProps {
-  outcomes: string[];
-}
 
 export default function DoctorAlert({ outcomes }: DoctorAlertProps) {
   const [isAcknowledged, setIsAcknowledged] = useState(false);

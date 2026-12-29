@@ -1,6 +1,7 @@
 import StaffShell from "@/components/hoc/staff-shell";
 import { NURSE_PATH } from "@/utils/constant";
 import { NURSE } from "@/utils/mock-data/staff";
+import type { ChildrenProps } from "@/types/components/common-type";
 
 const NAV = [
   { label: "Today", href: NURSE_PATH.HOME },
@@ -8,10 +9,10 @@ const NAV = [
   { label: "Add patient", href: NURSE_PATH.ADD_PATIENT },
 ];
 
-const NurseLayout = ({ children }: Readonly<{ children: React.ReactNode }>) => (
-  <StaffShell nav={NAV} user={NURSE} live>
-    {children}
-  </StaffShell>
-);
-
-export default NurseLayout;
+export default function NurseLayout({ children }: ChildrenProps) {
+  return (
+    <StaffShell nav={NAV} user={NURSE} live>
+      {children}
+    </StaffShell>
+  );
+}

@@ -1,5 +1,5 @@
 import StaffInvite from "@/components/auth/staff-invite";
 
-const StaffInvitePage = () => <StaffInvite />;
-
-export default StaffInvitePage;
+export default function StaffInvitePage() {
+  return <StaffInvite />;
+}

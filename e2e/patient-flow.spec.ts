@@ -1,23 +1,78 @@
 import { expect, test } from "@playwright/test";
 import { PATIENT_PATH, PUBLIC_PATH } from "../src/utils/constant";
+import { PATIENT, signIn } from "./auth";
 
-test("sign in skips consent and goes home", async ({ page }) => {
+test.describe.configure({ mode: "serial" });
+
+test("a wrong code is refused with a toast", async ({ page }) => {
+  await page.waitForTimeout(6000);
   await page.goto(PUBLIC_PATH.LOGIN);
-  await page.getByRole("link", { name: "Sign in" }).click();
-  await expect(page).toHaveURL(PATIENT_PATH.HOME);
+  await page.getByLabel("Mobile number").fill(PATIENT.mobile);
+  await page.getByRole("button", { name: "Send code" }).click();
+  await page.getByLabel("6-digit code").fill("000000");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  // Shown as a toast and on the form.
+  await expect(page.getByText("That code is wrong or has expired.").first()).toBeVisible();
 });
 
-test("sign up starts with consent", async ({ page }) => {
-  await page.goto(PUBLIC_PATH.SIGNUP);
-  await page.getByRole("link", { name: "Sign up" }).click();
-  await expect(page).toHaveURL(PATIENT_PATH.CONSENT);
+test("validation messages appear on submit and follow the typing", async ({ page }) => {
+  await page.goto(PUBLIC_PATH.LOGIN);
+  await page.getByRole("button", { name: "Send code" }).click();
+  await expect(page.getByText(/mobile number field is required/i)).toBeVisible();
+  await page.getByLabel("Mobile number").fill("12");
+  await expect(page.getByText(/mobile number field is required/i)).toBeHidden();
+  await expect(page.getByText(/mobile number must match/i)).toBeVisible();
+  await page.getByLabel("Mobile number").fill(PATIENT.mobile);
+  await expect(page.getByText(/mobile number (must match|field is required)/i)).toBeHidden();
 });
 
-test("patient connects and disconnects Garmin", async ({ page }) => {
+test("patient completes setup, checks in and manages the watch", async ({ page }) => {
+  test.setTimeout(180_000);
+  await signIn(page.request);
+
+  await page.goto(PATIENT_PATH.CONSENT);
+  const agree = page.getByRole("button", { name: "Agree and continue" });
+  if (await agree.isVisible()) {
+    await page.getByLabel("I agree to monitoring").check();
+    await page.getByLabel("I agree to share with my care team").check();
+    await agree.click();
+  } else {
+    await page.getByRole("link", { name: "Continue" }).click();
+  }
+
+  await expect(page).toHaveURL(PATIENT_PATH.DETAILS);
+  await page.getByLabel("Gender").selectOption("Female");
+  await page.getByLabel("City or town").fill("Chennai");
+  await page.getByRole("button", { name: /^(Continue|Save)$/ }).click();
+  await expect(page.getByText("Your details are saved.")).toBeVisible();
+
+  await page.goto(PATIENT_PATH.HEALTH);
+  await page.getByLabel("I walk slower than people my age").check();
+  await page.getByLabel("None of these").check();
+  await page.getByRole("group", { name: "Oxygen at home?" }).getByLabel("No").check();
+  await page.getByLabel("Never").check();
+  await page.getByRole("button", { name: /^(Continue|Save)$/ }).click();
+  await expect(page.getByText("Your health answers are saved.")).toBeVisible();
+
+  await page.goto(PATIENT_PATH.WATCH);
+  const connect = page.getByRole("button", { name: "Connect Garmin", exact: true });
+  if (await connect.isVisible()) await connect.click();
+  await expect(page.getByText("Watch linked.")).toBeVisible();
+  await page.getByRole("button", { name: "Finish setup" }).click();
+  // The next page is rendered on the server first, which is slow on a first dev compile.
+  await expect(page).toHaveURL(PATIENT_PATH.HOME, { timeout: 30_000 });
+
   await page.goto(PATIENT_PATH.CHECKIN);
-  await page.getByRole("link", { name: "Connect Garmin" }).click();
-  await page.getByRole("button", { name: "Connect Garmin" }).click();
-  await page.getByRole("link", { name: "Go to check-in" }).click();
   await page.getByRole("button", { name: "Disconnect Garmin" }).click();
+  await expect(page.getByText("Garmin watch not connected")).toBeVisible();
+  await page.getByLabel("Same as usual").check();
+  for (const no of await page.getByLabel("No", { exact: true }).all()) await no.check();
+  await page.getByRole("button", { name: "Send check-in" }).click();
+  await expect(page).toHaveURL(PATIENT_PATH.SAVED);
+  await expect(page.getByText("Same as usual")).toBeVisible();
+
+  // Saved to the database, so it survives a reload.
+  await page.goto(PATIENT_PATH.HOME);
+  await expect(page.getByText("Done", { exact: true })).toBeVisible();
   await expect(page.getByText("Garmin watch not connected")).toBeVisible();
 });

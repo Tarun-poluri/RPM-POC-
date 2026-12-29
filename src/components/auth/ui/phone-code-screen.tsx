@@ -1,30 +1,82 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 import Footer from "@/components/hoc/footer";
 import Header from "@/components/hoc/header";
-import { ButtonLink, TextButton } from "@/components/ui/button";
+import ErrorNotice from "@/components/ui/error-notice";
+import { Button, TextButton } from "@/components/ui/button";
 import Card from "@/components/ui/card";
 import { TextField } from "@/components/ui/form-field";
 import Notice from "@/components/ui/notice";
+import { sendCode, verifyCode } from "@/store/actions/auth-action";
+import { useValidator } from "@/hooks/use-validator";
+import { useAppDispatch } from "@/store/hooks";
+import { CODE_PATTERN, MOBILE_PATTERN } from "@/utils/constant";
+import type { PhoneCodeScreenProps } from "@/types/components/auth-type";
 
-interface PhoneCodeScreenProps {
-  title: string;
-  intro: string;
-  submitLabel: string;
-  submitHref: string;
-  /** Message under the form. */
-  notice: string;
-  /** Link to the other patient entry screen. */
-  alternate: React.ReactNode;
-}
+const COUNTRY_CODE = "91";
 
 /** Mobile number and code form shared by patient sign-in and sign-up. */
 export default function PhoneCodeScreen({
+  mode,
   title,
   intro,
   submitLabel,
-  submitHref,
   notice,
   alternate,
 }: PhoneCodeScreenProps) {
+  const router = useRouter();
+  const { message, isValid, reset } = useValidator();
+  const [mobile, setMobile] = useState("");
+  const [code, setCode] = useState("");
+  const [codeSent, setCodeSent] = useState(false);
+  const dispatch = useAppDispatch();
+  const [isLoading, setIsLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+
+  const requestCode = async () => {debugger
+    setIsLoading(true);
+    setErrorMessage("");
+    try {debugger
+      const res = await dispatch(sendCode(mobile, mode));
+      if (!res.success) return setErrorMessage(res.message);
+      reset();
+      setCodeSent(true);
+    } catch (error) {debugger
+      setErrorMessage((error as Error).message);
+    } finally {debugger
+      setIsLoading(false);
+    }
+  };
+
+  const signIn = async () => {
+    setIsLoading(true);
+    setErrorMessage("");
+    try {
+      const res = await dispatch(verifyCode(mobile, code));
+      if (!res.success) return setErrorMessage(res.message);
+      if (res.data) router.replace(res.data.next);
+    } catch (error) {
+      setErrorMessage((error as Error).message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!isValid()) return;
+    if (!codeSent) requestCode();
+    else signIn();
+  };
+
+  const changeNumber = () => {
+    reset();
+    setCode("");
+    setCodeSent(false);
+  };
+
   return (
     <>
       <Header product="check-in" />
@@ -34,38 +86,51 @@ export default function PhoneCodeScreen({
           <p className="mt-2 text-lg leading-[1.45] text-muted">{intro}</p>
         </div>
         <Card>
-          <form className="flex flex-col gap-[18px]">
+          <form className="flex flex-col gap-[18px]" onSubmit={handleSubmit} noValidate>
             <TextField
               label="Mobile number"
-              prefix="+91"
+              prefix={`+${COUNTRY_CODE}`}
               inputMode="tel"
-              defaultValue="98765 43210"
+              autoComplete="tel-national"
+              maxLength={10}
+              readOnly={codeSent}
+              value={mobile}
+              onChange={(event) => setMobile(event.target.value.replace(/\D/g, ""))}
               hint={
                 <>
-                  Code sent on WhatsApp to this number. <TextButton>Change number</TextButton>
+                  {codeSent && <TextButton onClick={changeNumber}>Change number</TextButton>}
+                  {message("mobile number", mobile, ["required", { regex: MOBILE_PATTERN }])}
                 </>
               }
             />
-            <TextField
-              label="6-digit code"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              defaultValue="482917"
-              className="text-2xl! font-semibold tracking-[0.4em]"
-              hint={
-                <>
-                  Didn&apos;t get it? You can resend in 0:24, or <TextButton>get it by SMS</TextButton>.
-                </>
-              }
-            />
-            <ButtonLink href={submitHref} size="lg">
-              {submitLabel}
-            </ButtonLink>
+            {codeSent && (
+              <TextField
+                label="6-digit code"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={6}
+                value={code}
+                onChange={(event) => setCode(event.target.value.replace(/\D/g, ""))}
+                className="text-2xl! font-semibold tracking-[0.4em]"
+                hint={
+                  <>
+                    Didn&apos;t get it?{" "}
+                    <TextButton onClick={requestCode} disabled={isLoading}>
+                      Send it again
+                    </TextButton>
+                    {message("code", code, ["required", { regex: CODE_PATTERN }])}
+                  </>
+                }
+              />
+            )}
+            <ErrorNotice message={errorMessage} />
+            <Button type="submit" size="lg" disabled={isLoading}>
+              {isLoading ? "Please wait…" : codeSent ? submitLabel : "Send code"}
+            </Button>
           </form>
         </Card>
         <p className="text-center text-[15px] text-muted">{alternate}</p>
         <Notice tone="info">{notice}</Notice>
-        <p className="text-[13px] text-muted">Sample data</p>
       </main>
       <Footer />
     </>

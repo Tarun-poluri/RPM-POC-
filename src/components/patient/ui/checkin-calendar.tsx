@@ -1,9 +1,6 @@
 import { cn } from "@/utils/class-names";
-import type { DayStatus } from "@/utils/mock-data/patient";
-
-interface CheckinCalendarProps {
-  days: { day: number; status: DayStatus }[];
-}
+import type { DayStatus } from "@/types/patient-type";
+import type { CheckinCalendarProps } from "@/types/components/patient-type";
 
 const STATUSES: Record<DayStatus, { label: string; className: string }> = {
   same: { label: "Breathing same as usual", className: "bg-navy text-white" },
@@ -15,9 +12,9 @@ export default function CheckinCalendar({ days }: CheckinCalendarProps) {
   return (
     <>
       <ol className="grid grid-cols-7 gap-1.5">
-        {days.map(({ day, status }) => (
+        {days.map(({ date, day, status }) => (
           <li
-            key={day}
+            key={date}
             title={STATUSES[status].label}
             className={cn(
               "flex h-11 items-center justify-center rounded-[10px] text-[15px] font-bold",

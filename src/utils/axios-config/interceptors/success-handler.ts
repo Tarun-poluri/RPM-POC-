@@ -1,7 +1,6 @@
-import { AxiosResponse } from "axios"
+import type { AxiosResponse } from "axios";
 
-const successHandler = (response: AxiosResponse) => {
-  return {data: response.data, success: true} as any;
-}
+const successHandler = (response: AxiosResponse) =>
+  ({ data: response.data, success: true }) as unknown as AxiosResponse;
 
 export default successHandler;

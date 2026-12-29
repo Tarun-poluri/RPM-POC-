@@ -1,12 +1,5 @@
 import { cn } from "@/utils/class-names";
-
-interface NoticeProps {
-  tone: "info" | "warning" | "success" | "danger";
-  icon?: React.ReactNode;
-  children: React.ReactNode;
-  role?: "status" | "alert";
-  className?: string;
-}
+import type { NoticeProps } from "@/types/components/ui-type";
 
 const TONES: Record<NoticeProps["tone"], string> = {
   info: "bg-info-soft",

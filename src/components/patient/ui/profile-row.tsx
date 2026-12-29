@@ -1,10 +1,5 @@
 import Link from "next/link";
-
-interface ProfileRowProps {
-  href: string;
-  title: string;
-  detail: string;
-}
+import type { ProfileRowProps } from "@/types/components/patient-type";
 
 export default function ProfileRow({ href, title, detail }: ProfileRowProps) {
   return (

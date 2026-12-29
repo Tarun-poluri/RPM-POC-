@@ -1,11 +1,13 @@
 import { Button } from "@/components/ui/button";
 import Card from "@/components/ui/card";
 import Chip from "@/components/ui/chip";
-import DataTable, { type Column } from "@/components/ui/data-table";
+import DataTable from "@/components/ui/data-table";
+import type { Column } from "@/types/components/ui-type";
 import { InlineInput } from "@/components/ui/form-field";
 import KeyValueList from "@/components/ui/key-value-list";
 import PageHeader from "@/components/ui/page-header";
 import type { AuditEntry } from "@/utils/mock-data/admin";
+import type { AccessProps } from "@/types/components/clinic-admin-type";
 
 const COLUMNS: Column<AuditEntry>[] = [
   { header: "Time", width: "12%", render: (entry) => entry.time },
@@ -13,10 +15,6 @@ const COLUMNS: Column<AuditEntry>[] = [
   { header: "What", width: "44%", render: (entry) => entry.what },
   { header: "Patient", width: "18%", render: (entry) => entry.patient },
 ];
-
-interface AccessProps {
-  entries: AuditEntry[];
-}
 
 export default function Access({ entries }: AccessProps) {
   return (

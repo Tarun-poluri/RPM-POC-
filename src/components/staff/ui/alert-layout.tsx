@@ -1,19 +1,6 @@
 import Link from "next/link";
 import Chip from "@/components/ui/chip";
-import type { Tone } from "@/types/ui-type";
-
-interface AlertLayoutProps {
-  backHref: string;
-  tone: Tone;
-  severity: string;
-  name: string;
-  meta: string;
-  /** Left column: why the alert fired and its context. */
-  children: React.ReactNode;
-  /** Right column: status and actions. */
-  aside: React.ReactNode;
-  footnote: string;
-}
+import type { AlertLayoutProps } from "@/types/components/staff-type";
 
 export default function AlertLayout({
   backHref,

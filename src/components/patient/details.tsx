@@ -1,67 +1,165 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import ErrorNotice from "@/components/ui/error-notice";
+import { Button, ButtonLink } from "@/components/ui/button";
 import Card from "@/components/ui/card";
 import { SelectField, TextField } from "@/components/ui/form-field";
 import Notice from "@/components/ui/notice";
-import { PATIENT_PATH } from "@/utils/constant";
-import type { Patient } from "@/utils/mock-data/patient";
+import { useValidator } from "@/hooks/use-validator";
+import { saveDetails } from "@/store/actions/patient-action";
+import { forSuccess } from "@/utils/common-service";
+import { GENDER_OPTIONS, PATIENT_PATH, REMINDER_OPTIONS } from "@/utils/constant";
 import PatientPage from "./ui/patient-page";
-import StepActions from "./ui/step-actions";
 import StepProgress from "./ui/step-progress";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { setProfile } from "@/store/reducers/patient-reducer";
+import { newest } from "@/utils/newest";
+import type { DetailsProps } from "@/types/components/patient-type";
 
-interface DetailsProps {
-  patient: Patient;
-  reminderTimes: string[];
-}
+const CHOOSE = "Choose one";
+const labelOf = (options: { value: string; label: string }[], value: string) =>
+  options.find((option) => option.value === value)?.label ?? CHOOSE;
+const valueOf = (options: { value: string; label: string }[], label: string) =>
+  options.find((option) => option.label === label)?.value ?? "";
 
-export default function Details({ patient, reminderTimes }: DetailsProps) {
+export default function Details({ initialData }: DetailsProps) {
+  const dispatch = useAppDispatch();
+  const stored = useAppSelector((state) => state.patient.profile);
+  const profile = newest(stored, initialData);
+  useEffect(() => {
+    dispatch(setProfile(profile));
+  }, [dispatch, profile]);
+  const router = useRouter();
+  const { message, isValid } = useValidator();
+  const [isLoading, setIsLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [form, setForm] = useState({
+    name: profile.name,
+    dateOfBirth: profile.dateOfBirth,
+    gender: profile.gender,
+    city: profile.city,
+    reminderTime: profile.reminderTime,
+  });
+  const [family, setFamily] = useState(profile.family ?? { name: "", relationship: "", phone: "" });
+  const hasFamily = Object.values(family).some((value) => value.trim());
+  const inSetup = !profile.setupCompleted;
+
+  const set = (key: keyof typeof form) => (value: string) => setForm({ ...form, [key]: value });
+  const setRelative = (key: keyof typeof family) => (event: React.ChangeEvent<HTMLInputElement>) =>
+    setFamily({ ...family, [key]: event.target.value });
+
+  const save = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!isValid()) return;
+    setIsLoading(true);
+    setErrorMessage("");
+    try {
+      const res = await dispatch(saveDetails({ ...form, family: hasFamily ? family : null }));
+      if (!res.success) return setErrorMessage(res.message);
+      forSuccess(res.message);
+      router.push(inSetup ? PATIENT_PATH.HEALTH : PATIENT_PATH.PROFILE);
+    } catch (error) {
+      setErrorMessage((error as Error).message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+  const familyRule = hasFamily ? "required" : [];
+
   return (
-    <PatientPage footnote="Sample data">
-      <StepProgress step={2} total={4} label="Your details" />
+    <PatientPage>
+      {inSetup && <StepProgress step={2} total={4} label="Your details" />}
       <div>
         <h1 className="text-[34px] font-bold leading-[1.1]">Check your details</h1>
-        <p className="mt-2 text-[17px] text-muted">
-          Your nurse filled these in. Change anything that&apos;s wrong.
-        </p>
+        <p className="mt-2 text-[17px] text-muted">Change anything that&apos;s wrong.</p>
       </div>
-      <Card>
-        <form className="flex flex-col gap-[18px]">
-          <TextField label="Full name" defaultValue={patient.name} />
+      <form className="flex flex-col gap-[18px]" onSubmit={save} noValidate>
+        <Card className="flex flex-col gap-[18px]">
+          <TextField
+            label="Full name"
+            value={form.name}
+            onChange={(event) => set("name")(event.target.value)}
+            hint={message("full name", form.name, "required")}
+          />
           <div className="grid gap-3.5 sm:grid-cols-2">
-            <TextField label="Date of birth" defaultValue={patient.dateOfBirth} />
-            <SelectField label="Gender" options={["Female", "Male", "Other", "Prefer not to say"]} />
+            <TextField
+              label="Date of birth"
+              type="date"
+              value={form.dateOfBirth}
+              onChange={(event) => set("dateOfBirth")(event.target.value)}
+              hint={message("date of birth", form.dateOfBirth, "required")}
+            />
+            <SelectField
+              label="Gender"
+              options={[CHOOSE, ...GENDER_OPTIONS.map((option) => option.label)]}
+              value={labelOf(GENDER_OPTIONS, form.gender)}
+              onChange={(event) => set("gender")(valueOf(GENDER_OPTIONS, event.target.value))}
+              hint={message("gender", form.gender, "required")}
+            />
           </div>
-          <TextField label="City or town" defaultValue={patient.city} />
+          <TextField
+            label="City or town"
+            value={form.city}
+            onChange={(event) => set("city")(event.target.value)}
+            hint={message("city or town", form.city, "required")}
+          />
           <TextField
             label="Phone (WhatsApp)"
-            defaultValue={patient.phone}
+            value={profile.phone}
             readOnly
             hint="To change it, you'll need a new login code."
           />
           <SelectField
             label="Daily reminder time"
-            options={reminderTimes}
-            hint="We'll send your check-in link on WhatsApp at this time."
+            options={REMINDER_OPTIONS.map((option) => option.label)}
+            value={labelOf(REMINDER_OPTIONS, form.reminderTime)}
+            onChange={(event) => set("reminderTime")(valueOf(REMINDER_OPTIONS, event.target.value))}
           />
-        </form>
-      </Card>
-      <Card>
-        <form className="flex flex-col gap-4">
+        </Card>
+        <Card className="flex flex-col gap-4">
           <div>
             <h2 className="text-lg font-bold">
               Family member who helps you <span className="font-normal text-muted">(optional)</span>
             </h2>
             <p className="mt-1 text-sm text-muted">Your nurse can call them if they can&apos;t reach you.</p>
           </div>
-          <TextField label="Name" defaultValue={patient.family.name} />
+          <TextField
+            label="Name"
+            value={family.name}
+            onChange={setRelative("name")}
+            hint={message("family member name", family.name, familyRule)}
+          />
           <div className="grid gap-3.5 sm:grid-cols-2">
-            <TextField label="Relationship" defaultValue={patient.family.relationship} />
-            <TextField label="Phone" defaultValue={patient.family.phone} />
+            <TextField
+              label="Relationship"
+              value={family.relationship}
+              onChange={setRelative("relationship")}
+              hint={message("relationship", family.relationship, familyRule)}
+            />
+            <TextField
+              label="Phone"
+              inputMode="tel"
+              value={family.phone}
+              onChange={setRelative("phone")}
+              hint={message("family phone", family.phone, familyRule)}
+            />
           </div>
-        </form>
-      </Card>
-      <Notice tone="info">
-        <b>{patient.code}</b> is your patient code. Messages about you use this code, not your name.
-      </Notice>
-      <StepActions nextHref={PATIENT_PATH.HEALTH} nextLabel="Continue" backHref={PATIENT_PATH.CONSENT} />
+        </Card>
+        <Notice tone="info">
+          <b>{profile.code}</b> is your patient code. Messages about you use this code, not your name.
+        </Notice>
+        <ErrorNotice message={errorMessage} />
+        <Button type="submit" size="lg" disabled={isLoading}>
+          {inSetup ? "Continue" : "Save"}
+        </Button>
+      </form>
+      {!inSetup && (
+        <ButtonLink href={PATIENT_PATH.PROFILE} variant="ghost">
+          Back to profile
+        </ButtonLink>
+      )}
     </PatientPage>
   );
 }

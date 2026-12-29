@@ -1,14 +1,14 @@
 import Link from "next/link";
-import { PATIENT_PATH, PUBLIC_PATH } from "@/utils/constant";
+import { PUBLIC_PATH } from "@/utils/constant";
 import PhoneCodeScreen from "./ui/phone-code-screen";
 
 export default function PatientSignIn() {
   return (
     <PhoneCodeScreen
+      mode="signin"
       title="Sign in"
-      intro="Use the mobile number your clinic has. We'll send you a 6-digit code on WhatsApp."
+      intro="Use the mobile number your clinic has. We'll send you a 6-digit code."
       submitLabel="Sign in"
-      submitHref={PATIENT_PATH.HOME}
       alternate={
         <>
           First time here? <Link href={PUBLIC_PATH.SIGNUP}>Sign up</Link>

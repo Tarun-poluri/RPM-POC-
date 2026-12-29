@@ -1,5 +1,5 @@
 import Limits from "@/components/doctor/limits";
 
-const LimitsPage = () => <Limits />;
-
-export default LimitsPage;
+export default function LimitsPage() {
+  return <Limits />;
+}

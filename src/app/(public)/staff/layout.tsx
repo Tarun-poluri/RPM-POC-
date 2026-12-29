@@ -1,16 +1,13 @@
 import Header from "@/components/hoc/header";
+import type { ChildrenProps } from "@/types/components/common-type";
 
-interface StaffAuthLayoutProps {
-  readonly children: React.ReactNode;
+export default function StaffAuthLayout({ children }: ChildrenProps) {
+  return (
+    <>
+      <Header product="Care" wide>
+        <span className="text-[15px] text-muted">For clinic staff</span>
+      </Header>
+      <main className="flex flex-1 flex-col items-center gap-5 px-6 pb-7 pt-16">{children}</main>
+    </>
+  );
 }
-
-const StaffAuthLayout = ({ children }: StaffAuthLayoutProps) => (
-  <>
-    <Header product="Care" wide>
-      <span className="text-[15px] text-muted">For clinic staff</span>
-    </Header>
-    <main className="flex flex-1 flex-col items-center gap-5 px-6 pb-7 pt-16">{children}</main>
-  </>
-);
-
-export default StaffAuthLayout;

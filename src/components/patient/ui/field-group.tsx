@@ -1,10 +1,4 @@
-interface FieldGroupProps {
-  legend: React.ReactNode;
-  children: React.ReactNode;
-  className?: string;
-  /** Layout of the options. Defaults to a single column. */
-  itemsClassName?: string;
-}
+import type { FieldGroupProps } from "@/types/components/patient-type";
 
 /** Fieldset with a heading-style legend. */
 export default function FieldGroup({

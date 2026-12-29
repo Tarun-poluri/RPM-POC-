@@ -1,16 +1,6 @@
 import Link from "next/link";
 import { cn } from "@/utils/class-names";
-
-export type ButtonVariant = "primary" | "ghost" | "danger" | "sky" | "inverse";
-export type ButtonSize = "sm" | "md" | "lg";
-
-interface ButtonStyleProps {
-  /** Colour style. */
-  variant?: ButtonVariant;
-  /** `lg` is full width. */
-  size?: ButtonSize;
-  className?: string;
-}
+import type { ButtonVariant, ButtonSize, ButtonStyleProps } from "@/types/components/ui-type";
 
 const VARIANTS: Record<ButtonVariant, string> = {
   primary: "bg-navy text-white hover:bg-navy-hover",

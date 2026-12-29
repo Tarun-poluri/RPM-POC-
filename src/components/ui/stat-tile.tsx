@@ -1,8 +1,4 @@
-interface StatTileProps {
-  label: React.ReactNode;
-  value: React.ReactNode;
-  note?: string;
-}
+import type { StatTileProps } from "@/types/components/ui-type";
 
 export default function StatTile({ label, value, note }: StatTileProps) {
   return (

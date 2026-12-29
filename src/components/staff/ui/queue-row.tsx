@@ -1,10 +1,6 @@
 import { ButtonLink } from "@/components/ui/button";
 import Chip from "@/components/ui/chip";
-import type { QueueItem } from "@/utils/mock-data/staff";
-
-interface QueueRowProps {
-  item: QueueItem;
-}
+import type { QueueRowProps } from "@/types/components/staff-type";
 
 export default function QueueRow({ item }: QueueRowProps) {
   return (

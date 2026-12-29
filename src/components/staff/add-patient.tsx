@@ -6,13 +6,7 @@ import { SelectField, TextField } from "@/components/ui/form-field";
 import Notice from "@/components/ui/notice";
 import PageHeader from "@/components/ui/page-header";
 import StatusIcon from "@/components/ui/status-icon";
-
-type ChecklistItem = { label: string; note?: string; done: boolean };
-
-interface AddPatientProps {
-  phoneChecklist: ChecklistItem[];
-  nurseChecklist: ChecklistItem[];
-}
+import type { AddPatientProps } from "@/types/components/staff-type";
 
 const GROUP_HEADING = "mt-3.5 text-[13px] font-bold uppercase tracking-wide text-muted";
 

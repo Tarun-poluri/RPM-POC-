@@ -1,9 +1,7 @@
-interface PublicLayoutProps {
-  readonly children: React.ReactNode;
+import type { ChildrenProps } from "@/types/components/common-type";
+
+export default function PublicLayout({ children }: ChildrenProps) {
+  return (
+    <div className="flex min-h-screen flex-col">{children}</div>
+  );
 }
-
-const PublicLayout = ({ children }: PublicLayoutProps) => (
-  <div className="flex min-h-screen flex-col">{children}</div>
-);
-
-export default PublicLayout;
