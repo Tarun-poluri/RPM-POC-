@@ -5,10 +5,14 @@ import { PATIENT, signIn } from "./auth";
 test.describe.configure({ mode: "serial" });
 
 test("a wrong code is refused with a toast", async ({ page }) => {
-  await page.waitForTimeout(6000);
+  test.setTimeout(120_000);
   await page.goto(PUBLIC_PATH.LOGIN);
   await page.getByLabel("Mobile number").fill(PATIENT.mobile);
-  await page.getByRole("button", { name: "Send code" }).click();
+  // Auth makes a number wait between codes, and other tests sign in with this one.
+  await expect(async () => {
+    await page.getByRole("button", { name: "Send code" }).click();
+    await expect(page.getByLabel("6-digit code")).toBeVisible({ timeout: 4000 });
+  }).toPass({ timeout: 90_000, intervals: [6000] });
   await page.getByLabel("6-digit code").fill("000000");
   await page.getByRole("button", { name: "Sign in" }).click();
   // Shown as a toast and on the form.
@@ -18,12 +22,12 @@ test("a wrong code is refused with a toast", async ({ page }) => {
 test("validation messages appear on submit and follow the typing", async ({ page }) => {
   await page.goto(PUBLIC_PATH.LOGIN);
   await page.getByRole("button", { name: "Send code" }).click();
-  await expect(page.getByText(/mobile number field is required/i)).toBeVisible();
+  await expect(page.getByText("This is needed.")).toBeVisible();
   await page.getByLabel("Mobile number").fill("12");
-  await expect(page.getByText(/mobile number field is required/i)).toBeHidden();
-  await expect(page.getByText(/mobile number must match/i)).toBeVisible();
+  await expect(page.getByText("This is needed.")).toBeHidden();
+  await expect(page.getByText(/Enter a 10-digit mobile number/)).toBeVisible();
   await page.getByLabel("Mobile number").fill(PATIENT.mobile);
-  await expect(page.getByText(/mobile number (must match|field is required)/i)).toBeHidden();
+  await expect(page.getByText(/Enter a 10-digit mobile number|This is needed/)).toBeHidden();
 });
 
 test("patient completes setup, checks in and manages the watch", async ({ page }) => {

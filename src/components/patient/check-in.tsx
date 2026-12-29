@@ -12,6 +12,7 @@ import OptionCard from "@/components/ui/option-card";
 import { useValidator } from "@/hooks/use-validator";
 import { sendCheckin } from "@/store/actions/patient-action";
 import { useAppDispatch } from "@/store/hooks";
+import { LIMITS } from "@/utils/form-rules";
 import type { CheckinInput } from "@/types/patient-type";
 import { forSuccess } from "@/utils/common-service";
 import { BREATHING_OPTIONS, PATIENT_PATH } from "@/utils/constant";
@@ -87,7 +88,7 @@ export default function CheckIn({ initialData }: CheckInProps) {
                 onChange={() => setBreathing(option.value)}
               />
             ))}
-            {message("breathing answer", breathing, "required")}
+            {message("breathing answer", breathing, "required", "Choose one.")}
             {isMuchWorse && (
               <Notice tone="danger" role="status">
                 <b>This is a warning sign. When you send, we&apos;ll show you who to call now.</b>
@@ -108,7 +109,7 @@ export default function CheckIn({ initialData }: CheckInProps) {
                   />
                 ))}
               </div>
-              {message(`answer ${index + 2}`, answers[item.name]?.toString() ?? "", "required")}
+              {message(`answer ${index + 2}`, answers[item.name]?.toString() ?? "", "required", "Choose Yes or No.")}
             </FieldGroup>
           ))}
           <div className="flex flex-col items-start gap-3.5 border-t border-line-soft pt-5">
@@ -127,7 +128,7 @@ export default function CheckIn({ initialData }: CheckInProps) {
                 %
               </span>
             </label>
-            {message("SpO2", spo2, "numeric|min:50,num|max:100,num")}
+            {message("SpO2", spo2, "spo2")}
             <ChoiceRow
               type="checkbox"
               label="A family member filled this in"
@@ -138,7 +139,7 @@ export default function CheckIn({ initialData }: CheckInProps) {
               <TextButton onClick={() => setNote("")}>Add a note (optional)</TextButton>
             ) : (
               <div className="w-full">
-                <TextAreaField label="Note" maxLength={500} value={note} onChange={(event) => setNote(event.target.value)} />
+                <TextAreaField label="Note" maxLength={LIMITS.NOTE} value={note} onChange={(event) => setNote(event.target.value)} />
               </div>
             )}
           </div>

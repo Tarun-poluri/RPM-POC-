@@ -17,6 +17,7 @@ import StepProgress from "./ui/step-progress";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { setProfile } from "@/store/reducers/patient-reducer";
 import { newest } from "@/utils/newest";
+import { LIMITS } from "@/utils/form-rules";
 import type { WatchProps } from "@/types/components/patient-type";
 
 const STEPS = [
@@ -97,7 +98,7 @@ export default function Watch({ initialData, isSetup = true }: WatchProps) {
             <>
               No email? A family member&apos;s email can be used, with your written consent recorded by
               your nurse.
-              {message("email", email, "email")}
+              {message("email", email, `email|max:${LIMITS.EMAIL}`)}
             </>
           }
         />

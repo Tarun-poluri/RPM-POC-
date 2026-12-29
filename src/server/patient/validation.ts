@@ -10,13 +10,14 @@ import {
   REMINDER_OPTIONS,
   SMOKING_OPTIONS,
 } from "@/utils/constant";
+import { FORM_RULES, LIMITS, isBirthDate, isFilled, isMobile, isName, isSpo2 } from "@/utils/form-rules";
 
 type Body = Record<string, unknown>;
 
 const invalid = (message: string) => new AppError(400, message);
 
-function text(value: unknown, label: string, max = 100): string {
-  if (typeof value !== "string" || !value.trim() || value.length > max) throw invalid(`Check the ${label}.`);
+function text(value: unknown, label: string, max: number, rule: (text: string) => boolean = isFilled): string {
+  if (typeof value !== "string" || value.length > max || !rule(value)) throw invalid(`Check the ${label}.`);
   return value.trim();
 }
 
@@ -35,23 +36,19 @@ const values = <T extends string>(options: readonly { value: T }[]) => options.m
 export const parseReminder = (body: Body) => oneOf(body.reminderTime, values(REMINDER_OPTIONS), "reminder time");
 
 export function parseDetails(body: Body): DetailsInput {
-  const dateOfBirth = text(body.dateOfBirth, "date of birth", 10);
-  const born = new Date(dateOfBirth);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth) || Number.isNaN(born.getTime()) || born > new Date()) {
-    throw invalid("Check the date of birth.");
-  }
+  const dateOfBirth = text(body.dateOfBirth, "date of birth", 10, isBirthDate);
   const family = body.family as Body | null | undefined;
   return {
-    name: text(body.name, "name"),
+    name: text(body.name, "name", LIMITS.NAME, isName),
     dateOfBirth,
     gender: oneOf(body.gender, values(GENDER_OPTIONS), "gender"),
-    city: text(body.city, "city or town"),
+    city: text(body.city, "city or town", LIMITS.CITY, isName),
     reminderTime: parseReminder(body),
     family: family
       ? {
-          name: text(family.name, "family member's name"),
-          relationship: text(family.relationship, "relationship", 40),
-          phone: text(family.phone, "family member's phone", 20),
+          name: text(family.name, "family member's name", LIMITS.NAME, isName),
+          relationship: text(family.relationship, "relationship", LIMITS.RELATIONSHIP, isName),
+          phone: text(family.phone, "family member's phone", 10, isMobile),
         }
       : null,
   };
@@ -72,22 +69,23 @@ export function parseHealth(body: Body): HealthAnswers {
 }
 
 export const parseMedicine = (body: Body) => ({
-  name: text(body.name, "medicine name"),
-  schedule: text(body.schedule, "how often you take it"),
+  name: text(body.name, "medicine name", LIMITS.MEDICINE),
+  schedule: text(body.schedule, "how often you take it", LIMITS.MEDICINE),
 });
 
 export function parseWatch(body: Body) {
   const email = typeof body.email === "string" && body.email.trim() ? body.email.trim() : null;
-  if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) throw invalid("Check the email address.");
+  if (email && (email.length > LIMITS.EMAIL || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))) throw invalid("Check the email address.");
   return { linked: flag(body.linked, "watch"), email };
 }
 
 export function parseCheckin(body: Body): CheckinInput {
   const spo2 = body.spo2 === null || body.spo2 === undefined ? null : Number(body.spo2);
   // A typing check only, not a clinical limit (OQ-17).
-  if (spo2 !== null && (!Number.isInteger(spo2) || spo2 < 50 || spo2 > 100)) {
-    throw invalid("SpO2 should be a number from 50 to 100.");
+  if (spo2 !== null && !isSpo2(String(spo2))) {
+    throw invalid(FORM_RULES.spo2.message);
   }
+  if (typeof body.note === "string" && body.note.length > LIMITS.NOTE) throw invalid("The note is too long.");
   return {
     breathing: oneOf(body.breathing, values(BREATHING_OPTIONS), "breathing answer"),
     phlegmChanged: flag(body.phlegmChanged, "phlegm"),
@@ -95,6 +93,6 @@ export function parseCheckin(body: Body): CheckinInput {
     fever: flag(body.fever, "fever"),
     spo2,
     byFamily: body.byFamily === true,
-    note: typeof body.note === "string" ? body.note.slice(0, 500) : "",
+    note: typeof body.note === "string" ? body.note.trim() : "",
   };
 }

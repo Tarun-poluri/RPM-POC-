@@ -23,6 +23,7 @@ import StepProgress from "./ui/step-progress";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { setProfile } from "@/store/reducers/patient-reducer";
 import { newest } from "@/utils/newest";
+import { LIMITS } from "@/utils/form-rules";
 import type { HealthProps } from "@/types/components/patient-type";
 
 const NONE = CONDITION_OPTIONS[CONDITION_OPTIONS.length - 1];
@@ -36,6 +37,8 @@ export default function Health({ initialData }: HealthProps) {
   }, [dispatch, profile]);
   const router = useRouter();
   const { message, isValid } = useValidator();
+  // Adding a medicine is checked on its own, so it never blocks saving the answers.
+  const medicineForm = useValidator();
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [breathlessness, setBreathlessness] = useState(profile.health?.breathlessness ?? -1);
@@ -52,6 +55,7 @@ export default function Health({ initialData }: HealthProps) {
   };
 
   const add = async () => {
+    if (!medicineForm.isValid()) return;
     setIsLoading(true);
     setErrorMessage("");
     try {
@@ -59,6 +63,7 @@ export default function Health({ initialData }: HealthProps) {
       if (!res.success) return setErrorMessage(res.message);
       forSuccess(res.message);
       setMedicine({ name: "", schedule: "" });
+      medicineForm.reset();
     } catch (error) {
       setErrorMessage((error as Error).message);
     } finally {
@@ -124,7 +129,7 @@ export default function Health({ initialData }: HealthProps) {
                 onChange={() => setBreathlessness(index)}
               />
             ))}
-            {message("breathlessness", breathlessness < 0 ? "" : breathlessness, "required")}
+            {message("breathlessness", breathlessness < 0 ? "" : breathlessness, "required", "Choose one.")}
           </FieldGroup>
         </Card>
         <Card>
@@ -139,17 +144,17 @@ export default function Health({ initialData }: HealthProps) {
                 onChange={() => toggle(condition)}
               />
             ))}
-            {message("other conditions", conditions.join(), "required")}
+            {message("other conditions", conditions.join(), "required", "Choose at least one, or None of these.")}
           </FieldGroup>
         </Card>
         <Card className="flex flex-col gap-[18px]">
           <FieldGroup legend="Oxygen at home?" itemsClassName="grid gap-2 sm:grid-cols-3">
             {radios("oxygen", OXYGEN_OPTIONS, oxygen, setOxygen)}
-            {message("oxygen", oxygen, "required")}
+            {message("oxygen", oxygen, "required", "Choose one.")}
           </FieldGroup>
           <FieldGroup legend="Smoking" itemsClassName="grid gap-2 sm:grid-cols-3">
             {radios("smoking", SMOKING_OPTIONS, smoking, setSmoking)}
-            {message("smoking", smoking, "required")}
+            {message("smoking", smoking, "required", "Choose one.")}
           </FieldGroup>
         </Card>
         <Card title="Medicines you take" className="flex flex-col gap-3">
@@ -166,14 +171,16 @@ export default function Health({ initialData }: HealthProps) {
               label="Medicine"
               value={medicine.name}
               onChange={(event) => setMedicine({ ...medicine, name: event.target.value })}
+              hint={medicineForm.message("medicine", medicine.name, `required|not_blank|max:${LIMITS.MEDICINE}`)}
             />
             <TextField
               label="How often"
               value={medicine.schedule}
               onChange={(event) => setMedicine({ ...medicine, schedule: event.target.value })}
+              hint={medicineForm.message("how often", medicine.schedule, `required|not_blank|max:${LIMITS.MEDICINE}`)}
             />
           </div>
-          <TextButton onClick={add} disabled={isLoading || !medicine.name.trim() || !medicine.schedule.trim()}>
+          <TextButton onClick={add} disabled={isLoading}>
             + Add a medicine
           </TextButton>
         </Card>

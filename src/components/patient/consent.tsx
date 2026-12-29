@@ -75,7 +75,7 @@ export default function Consent({ initialData, readOnly = false }: ConsentProps)
               label="I agree to monitoring"
               description="Collect my check-ins and watch readings."
             />
-            {message("monitoring consent", monitoring, "accepted")}
+            {message("monitoring consent", monitoring, "accepted", "Tick this to continue.")}
           </div>
           <div>
             <OptionCard
@@ -85,7 +85,7 @@ export default function Consent({ initialData, readOnly = false }: ConsentProps)
               label="I agree to share with my care team"
               description="My nurse and doctor can see them."
             />
-            {message("sharing consent", sharing, "accepted")}
+            {message("sharing consent", sharing, "accepted", "Tick this to continue.")}
           </div>
         </>
       )}

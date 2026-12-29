@@ -16,6 +16,7 @@ import StepProgress from "./ui/step-progress";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { setProfile } from "@/store/reducers/patient-reducer";
 import { newest } from "@/utils/newest";
+import { AGE, LIMITS, yearsAgo } from "@/utils/form-rules";
 import type { DetailsProps } from "@/types/components/patient-type";
 
 const CHOOSE = "Choose one";
@@ -66,7 +67,8 @@ export default function Details({ initialData }: DetailsProps) {
       setIsLoading(false);
     }
   };
-  const familyRule = hasFamily ? "required" : [];
+  // The family member is optional, but once started all three fields are needed.
+  const familyRule = hasFamily ? "required|" : "";
 
   return (
     <PatientPage>
@@ -81,29 +83,31 @@ export default function Details({ initialData }: DetailsProps) {
             label="Full name"
             value={form.name}
             onChange={(event) => set("name")(event.target.value)}
-            hint={message("full name", form.name, "required")}
+            hint={message("full name", form.name, `required|person_name|max:${LIMITS.NAME}`)}
           />
           <div className="grid gap-3.5 sm:grid-cols-2">
             <TextField
               label="Date of birth"
               type="date"
+              min={yearsAgo(AGE.MAX)}
+              max={yearsAgo(AGE.MIN)}
               value={form.dateOfBirth}
               onChange={(event) => set("dateOfBirth")(event.target.value)}
-              hint={message("date of birth", form.dateOfBirth, "required")}
+              hint={message("date of birth", form.dateOfBirth, "required|birth_date")}
             />
             <SelectField
               label="Gender"
               options={[CHOOSE, ...GENDER_OPTIONS.map((option) => option.label)]}
               value={labelOf(GENDER_OPTIONS, form.gender)}
               onChange={(event) => set("gender")(valueOf(GENDER_OPTIONS, event.target.value))}
-              hint={message("gender", form.gender, "required")}
+              hint={message("gender", form.gender, "required", "Choose one.")}
             />
           </div>
           <TextField
             label="City or town"
             value={form.city}
             onChange={(event) => set("city")(event.target.value)}
-            hint={message("city or town", form.city, "required")}
+            hint={message("city or town", form.city, `required|person_name|max:${LIMITS.CITY}`)}
           />
           <TextField
             label="Phone (WhatsApp)"
@@ -129,21 +133,22 @@ export default function Details({ initialData }: DetailsProps) {
             label="Name"
             value={family.name}
             onChange={setRelative("name")}
-            hint={message("family member name", family.name, familyRule)}
+            hint={message("family member name", family.name, `${familyRule}person_name|max:${LIMITS.NAME}`)}
           />
           <div className="grid gap-3.5 sm:grid-cols-2">
             <TextField
               label="Relationship"
               value={family.relationship}
               onChange={setRelative("relationship")}
-              hint={message("relationship", family.relationship, familyRule)}
+              hint={message("relationship", family.relationship, `${familyRule}person_name|max:${LIMITS.RELATIONSHIP}`)}
             />
             <TextField
               label="Phone"
               inputMode="tel"
+              maxLength={10}
               value={family.phone}
-              onChange={setRelative("phone")}
-              hint={message("family phone", family.phone, familyRule)}
+              onChange={(event) => setFamily({ ...family, phone: event.target.value.replace(/\D/g, "") })}
+              hint={message("family phone", family.phone, `${familyRule}mobile`)}
             />
           </div>
         </Card>

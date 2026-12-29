@@ -12,7 +12,6 @@ import Notice from "@/components/ui/notice";
 import { sendCode, verifyCode } from "@/store/actions/auth-action";
 import { useValidator } from "@/hooks/use-validator";
 import { useAppDispatch } from "@/store/hooks";
-import { CODE_PATTERN, MOBILE_PATTERN } from "@/utils/constant";
 import type { PhoneCodeScreenProps } from "@/types/components/auth-type";
 
 const COUNTRY_CODE = "91";
@@ -99,7 +98,7 @@ export default function PhoneCodeScreen({
               hint={
                 <>
                   {codeSent && <TextButton onClick={changeNumber}>Change number</TextButton>}
-                  {message("mobile number", mobile, ["required", { regex: MOBILE_PATTERN }])}
+                  {message("mobile number", mobile, "required|mobile")}
                 </>
               }
             />
@@ -118,7 +117,7 @@ export default function PhoneCodeScreen({
                     <TextButton onClick={requestCode} disabled={isLoading}>
                       Send it again
                     </TextButton>
-                    {message("code", code, ["required", { regex: CODE_PATTERN }])}
+                    {message("code", code, "required|otp")}
                   </>
                 }
               />
