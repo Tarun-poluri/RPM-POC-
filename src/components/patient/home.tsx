@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ButtonLink } from "@/components/ui/button";
 import Card from "@/components/ui/card";
 import Chip from "@/components/ui/chip";
-import WatchIcon from "./ui/watch-icon";
+import WatchCard from "./ui/watch-card";
 import { CLINIC_PHONE, EMERGENCY_NUMBERS, PATIENT_PATH } from "@/utils/constant";
 import PatientPage from "./ui/patient-page";
 
@@ -24,14 +24,7 @@ export default function Home({ firstName, week }: HomeProps) {
           Start check-in
         </ButtonLink>
       </section>
-      <Card className="flex items-center gap-3.5">
-        <WatchIcon />
-        <div className="min-w-0 flex-1">
-          <p className="text-[17px] font-semibold">Watch synced at 06:40 today</p>
-          <p className="mt-0.5 text-sm text-muted">Garmin · linked</p>
-        </div>
-        <Chip tone="ok">Working</Chip>
-      </Card>
+      <WatchCard />
       <Card
         title="This week"
         aside={

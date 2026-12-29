@@ -1,8 +1,12 @@
+"use client";
+
 import { Button } from "@/components/ui/button";
 import Card from "@/components/ui/card";
 import { TextField } from "@/components/ui/form-field";
 import Notice from "@/components/ui/notice";
 import StatusIcon from "@/components/ui/status-icon";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { connectWatch, disconnectWatch } from "@/store/reducers/watch-reducer";
 import { PATIENT_PATH } from "@/utils/constant";
 import PatientPage from "./ui/patient-page";
 import StepActions from "./ui/step-actions";
@@ -16,12 +20,17 @@ const STEPS = [
 
 interface WatchProps {
   email: string;
+  /** False when opened after sign-up, from Home, Check-in or Profile. */
+  isSetup?: boolean;
 }
 
-export default function Watch({ email }: WatchProps) {
+export default function Watch({ email, isSetup = true }: WatchProps) {
+  const linked = useAppSelector((state) => state.watch.linked);
+  const dispatch = useAppDispatch();
+
   return (
     <PatientPage footnote="Sample data">
-      <StepProgress step={4} total={4} label="Link your watch" />
+      {isSetup && <StepProgress step={4} total={4} label="Link your watch" />}
       <div>
         <h1 className="text-[34px] font-bold leading-[1.1]">Link your Garmin watch</h1>
         <p className="mt-2 text-[17px] text-muted">Your nurse will do this with you.</p>
@@ -43,20 +52,29 @@ export default function Watch({ email }: WatchProps) {
           defaultValue={email}
           hint="No email? A family member's email can be used, with your written consent recorded by your nurse."
         />
-        <Button variant="ghost" size="lg">
-          Connect Garmin
+        <Button
+          variant="ghost"
+          size="lg"
+          onClick={() => dispatch(linked ? disconnectWatch() : connectWatch())}
+        >
+          {linked ? "Disconnect Garmin" : "Connect Garmin"}
         </Button>
       </Card>
-      <Notice tone="success" role="status" icon={<StatusIcon status="success" size={26} />}>
-        <b>Watch linked.</b> First data arrived at 10:42. Your nurse can see it now.
-      </Notice>
+      {linked && (
+        <Notice tone="success" role="status" icon={<StatusIcon status="success" size={26} />}>
+          <b>Watch linked.</b> First data arrived at 10:42. Your nurse can see it now.
+        </Notice>
+      )}
       <Card title="What happens next">
         <ul className="mt-2.5 list-disc pl-5 leading-relaxed">
           <li>Every day at 9:00 am, you get a WhatsApp message with a link to your check-in. It takes under a minute.</li>
           <li>Wear your watch at night. Charge it while you have your morning bath.</li>
         </ul>
       </Card>
-      <StepActions nextHref={PATIENT_PATH.HOME} nextLabel="Finish setup" />
+      <StepActions
+        nextHref={isSetup ? PATIENT_PATH.HOME : PATIENT_PATH.CHECKIN}
+        nextLabel={isSetup ? "Finish setup" : "Go to check-in"}
+      />
     </PatientPage>
   );
 }

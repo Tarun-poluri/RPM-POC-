@@ -6,6 +6,7 @@ import { PATIENT_PATH, PUBLIC_PATH } from "@/utils/constant";
 import type { Patient } from "@/utils/mock-data/patient";
 import PatientPage from "./ui/patient-page";
 import ProfileRow from "./ui/profile-row";
+import WatchCard from "./ui/watch-card";
 
 interface ProfileProps {
   patient: Patient;
@@ -50,22 +51,14 @@ export default function Profile({ patient, reminderTimes }: ProfileProps) {
           options={reminderTimes}
           hint="Your check-in link arrives on WhatsApp at this time."
         />
-        <div className="flex flex-wrap items-center gap-3 border-t border-line-soft pt-4">
-          <div className="flex-[1_1_240px]">
-            <p className="font-semibold">Garmin watch</p>
-            <p className="mt-0.5 text-[15px] text-muted">Linked · last synced 06:40 today</p>
-          </div>
-          <ButtonLink href={PATIENT_PATH.WATCH} variant="ghost" size="sm">
-            Link again
-          </ButtonLink>
-        </div>
       </Card>
+      <WatchCard />
       <Card title="Consent and your data" className="flex flex-col gap-3.5">
         <ul className="list-disc pl-5 leading-relaxed">
           <li>Monitoring: agreed on 2 Dec 2026</li>
           <li>Sharing with your care team: agreed on 2 Dec 2026</li>
         </ul>
-        <Link href={PATIENT_PATH.CONSENT} className="font-semibold">
+        <Link href={PATIENT_PATH.CONSENT_NOTICE} className="font-semibold">
           What we collect and why
         </Link>
         <div className="flex flex-wrap gap-2.5">

@@ -10,6 +10,7 @@ import OptionCard from "@/components/ui/option-card";
 import { PATIENT_PATH } from "@/utils/constant";
 import FieldGroup from "./ui/field-group";
 import PatientPage from "./ui/patient-page";
+import WatchCard from "./ui/watch-card";
 
 const BREATHING = [
   { value: "same", label: "Same as usual" },
@@ -32,6 +33,7 @@ export default function CheckIn() {
       subtitle="Thursday 17 December · 4 questions"
       footnote="Sample answers · wording to be signed off by a clinician"
     >
+      <WatchCard />
       <Card>
         <form className="flex flex-col gap-[26px]">
           <FieldGroup legend="1. How is your breathing compared with usual?">

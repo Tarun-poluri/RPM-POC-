@@ -1,6 +1,7 @@
 export const PUBLIC_PATH = {
   START: "/",
   LOGIN: "/login",
+  SIGNUP: "/signup",
   STAFF_LOGIN: "/staff/sign-in",
   STAFF_CODE: "/staff/code",
   STAFF_INVITE: "/staff/invite",
@@ -11,6 +12,8 @@ export const PATIENT_PATH = {
   DETAILS: "/patient/details",
   HEALTH: "/patient/health",
   WATCH: "/patient/watch",
+  LINK_WATCH: "/patient/link-watch",
+  CONSENT_NOTICE: "/patient/consent-notice",
   HOME: "/patient/home",
   CHECKIN: "/patient/check-in",
   CALL_NOW: "/patient/call-now",
