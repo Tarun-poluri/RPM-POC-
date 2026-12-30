@@ -23,6 +23,8 @@ const PATIENT_TABLES = [
   "rpm_watch_links",
   "rpm_checkins",
   "rpm_watch_daily",
+  "rpm_onboarding_items",
+  "rpm_outbox",
 ];
 /** Set up in one test and used by a later one. */
 let setUpSecret = "";

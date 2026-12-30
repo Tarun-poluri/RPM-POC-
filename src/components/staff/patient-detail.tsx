@@ -1,0 +1,117 @@
+import { ButtonLink } from "@/components/ui/button";
+import Card from "@/components/ui/card";
+import DataTable from "@/components/ui/data-table";
+import KeyValueList from "@/components/ui/key-value-list";
+import PageHeader from "@/components/ui/page-header";
+import type { PatientDetailProps } from "@/types/components/staff-type";
+import type { Column } from "@/types/components/ui-type";
+import type { StaffCheckin, WatchDay } from "@/types/staff-patient-type";
+import { patientSetupPath } from "@/utils/constant";
+import BaselineStatus from "./ui/baseline-status";
+import LinkStatus from "./ui/link-status";
+
+const enteredBy = (row: StaffCheckin) => (row.byFamily ? "Filled in by family member" : "Entered by patient");
+
+const CHECKIN_COLUMNS: Column<StaffCheckin>[] = [
+  { header: "When", width: "18%", render: (row) => row.at },
+  {
+    header: "Answers",
+    width: "62%",
+    render: (row) => (
+      <>
+        {row.answers}
+        {row.note && <span className="block text-[13px] text-muted">Note: {row.note}</span>}
+      </>
+    ),
+  },
+  { header: "Who", width: "20%", render: enteredBy },
+];
+
+const SPO2_COLUMNS: Column<StaffCheckin>[] = [
+  { header: "When", width: "30%", render: (row) => row.at },
+  { header: "SpO2", width: "20%", render: (row) => `${row.spo2}%` },
+  { header: "Who", width: "50%", render: enteredBy },
+];
+
+const WATCH_COLUMNS: Column<WatchDay>[] = [
+  { header: "Day", width: "20%", render: (row) => row.day },
+  { header: "Overnight SpO2", width: "16%", render: (row) => row.spo2 },
+  { header: "Resting heart rate", width: "18%", render: (row) => row.restingHr },
+  { header: "Breathing rate", width: "16%", render: (row) => row.breathingRate },
+  { header: "Sleep", width: "16%", render: (row) => row.sleep },
+  { header: "Steps", width: "14%", render: (row) => row.steps },
+];
+
+const Empty = ({ text }: { text: string }) => <p className="px-5 pb-4 text-muted">{text}</p>;
+
+export default function PatientDetail({ patient, basePath }: PatientDetailProps) {
+  const spo2 = patient.checkins.filter((row) => row.spo2 !== null);
+  return (
+    <>
+      <PageHeader
+        title={patient.name}
+        subtitle={patient.summary}
+        action={
+          <div className="flex flex-wrap gap-2.5">
+            <ButtonLink href={basePath} variant="ghost">
+              All patients
+            </ButtonLink>
+            {patient.isSettingUp && (
+              <ButtonLink href={patientSetupPath(basePath, patient.id)} variant="ghost">
+                Setup checklist
+              </ButtonLink>
+            )}
+            <ButtonLink href={`tel:${patient.phone}`}>Call patient</ButtonLink>
+          </div>
+        }
+      />
+      <div className="flex flex-wrap items-center gap-3 text-[15px]">
+        <LinkStatus isLinked={patient.isLinked} />
+        <BaselineStatus validDays={patient.validDays} />
+      </div>
+      <Card title="Recent check-ins" flush>
+        {patient.checkins.length ? (
+          <DataTable columns={CHECKIN_COLUMNS} rows={patient.checkins} rowKey={(row) => row.id} minWidth={720} />
+        ) : (
+          <Empty text="No check-ins yet." />
+        )}
+      </Card>
+      <Card title="SpO2 from their own oximeter" flush>
+        {spo2.length ? (
+          <DataTable columns={SPO2_COLUMNS} rows={spo2} rowKey={(row) => row.id} minWidth={420} />
+        ) : (
+          <Empty text="No readings entered." />
+        )}
+      </Card>
+      <Card title="Watch values" flush>
+        {patient.watchDays.length ? (
+          <DataTable columns={WATCH_COLUMNS} rows={patient.watchDays} rowKey={(row) => row.day} minWidth={720} />
+        ) : (
+          <Empty text="No watch data yet." />
+        )}
+      </Card>
+      <div className="grid items-start gap-[18px] lg:grid-cols-3">
+        <Card title="Details">
+          <KeyValueList items={patient.details} />
+        </Card>
+        <Card title="Health">
+          {patient.health.length ? (
+            <KeyValueList items={patient.health} />
+          ) : (
+            <p className="mt-2 text-muted">Not answered yet.</p>
+          )}
+        </Card>
+        <Card title="Medicines">
+          {patient.medicines.length ? (
+            <KeyValueList items={patient.medicines} />
+          ) : (
+            <p className="mt-2 text-muted">None recorded.</p>
+          )}
+        </Card>
+      </div>
+      <p className="text-[13px] text-muted">
+        RPM flags readings for clinician review. It is not an emergency service.
+      </p>
+    </>
+  );
+}

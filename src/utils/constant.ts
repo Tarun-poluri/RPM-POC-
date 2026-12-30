@@ -76,6 +76,38 @@ export const STAFF_API = {
   SESSION: "/api/staff/session",
 };
 
+/** Patients of the signed-in nurse or doctor's care team. */
+export const STAFF_PATIENT_API = {
+  LIST: "/api/staff/patients",
+  OPTIONS: "/api/staff/patients/options",
+  detail: (id: string) => `/api/staff/patients/${id}`,
+  /** What the checklist page shows. Reading it is recorded as opening the page. */
+  setup: (id: string) => `/api/staff/patients/${id}/setup`,
+  /** The checklist alone: read to keep it current, and written by ticking. */
+  onboarding: (id: string) => `/api/staff/patients/${id}/onboarding`,
+  finish: (id: string) => `/api/staff/patients/${id}/onboarding/finish`,
+};
+
+/** A patient's page and checklist page, under `NURSE_PATH.PATIENTS` or `DOCTOR_PATH.PATIENTS`. */
+export const patientPath = (patients: string, id: string) => `${patients}/${id}`;
+export const patientSetupPath = (patients: string, id: string) => `${patients}/${id}/setup`;
+
+/** A baseline needs this many days with watch data out of the last `WINDOW` (BR-23, BR-24). */
+export const BASELINE = { WINDOW: 14, MIN_DAYS: 10 };
+
+/** How often the setup checklist reads the patient's progress. */
+export const CHECKLIST_REFRESH_MS = 5000;
+
+/** What the nurse ticks during the visit (FEAT-10). The database accepts these keys only. */
+export const NURSE_CHECKLIST_ITEMS = [
+  { key: "garmin_phone", label: "Phone runs Garmin Connect", note: "" },
+  { key: "garmin_account", label: "Garmin account created", note: "The patient's own account" },
+  { key: "watch_paired", label: "Watch paired with Garmin Connect", note: "" },
+  { key: "spo2_sleep", label: 'SpO2 set to "During Sleep"', note: "" },
+  { key: "battery_off", label: "Battery optimisation turned off for Garmin Connect", note: "" },
+  { key: "habits", label: "Taught three habits", note: "Daily check-in, charging routine, when to call 112/108" },
+] as const;
+
 /** Staff are signed out after this long without activity (BR-78). The database uses the same limit. */
 export const STAFF_IDLE_LIMIT_MS = 30 * 60 * 1000;
 /** How often activity is reported to the server, at most. */

@@ -1,5 +1,6 @@
 import { sql, type SQL } from "drizzle-orm";
 import {
+  type AnyPgColumn,
   boolean,
   check,
   date,
@@ -83,6 +84,13 @@ export const patients = table(
     /** Country code and number without "+", the format Supabase Auth stores. */
     phone: text("phone").notNull().unique(),
     fullName: text("full_name").notNull(),
+    doctorId: uuid("doctor_id").references((): AnyPgColumn => staff.id),
+    /** Invented by the simulator; belongs only to a demo team (BR-87). */
+    isSimulated: boolean("is_simulated").notNull().default(false),
+    /** The watch lent to the patient, as the nurse wrote it. */
+    watchLoan: text("watch_loan"),
+    /** When the nurse finished the onboarding checklist. */
+    onboardedAt: timestamp("onboarded_at", { withTimezone: true }),
     dateOfBirth: date("date_of_birth"),
     gender: gender("gender"),
     city: text("city"),
@@ -340,5 +348,42 @@ export const auditLog = table(
     index().on(t.createdAt),
     index().on(t.patientCode),
     select("audit_log_admin_read", isClinicAdmin),
+  ],
+);
+
+/** Checklist items the nurse has ticked. Written only through `rpm_set_onboarding_item`. */
+export const onboardingItems = table(
+  "onboarding_items",
+  {
+    patientId: patientId(),
+    item: text("item").notNull(),
+    done: boolean("done").notNull(),
+    tickedBy: uuid("ticked_by")
+      .notNull()
+      .references(() => staff.id),
+    tickedAt: stamp("ticked_at").notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.patientId, t.item] }), teamReads("onboarding_items", t.patientId)],
+);
+
+/** Messages to send. They carry the patient code, never a name or a reading. */
+export const outbox = table(
+  "outbox",
+  {
+    id: id(),
+    patientId: patientId(),
+    patientCode: text("patient_code").notNull(),
+    channel: text("channel").notNull(),
+    kind: text("kind").notNull(),
+    body: text("body").notNull(),
+    /** `test_mode`: recorded only, as no provider is connected. */
+    status: text("status").notNull(),
+    attempts: integer("attempts").notNull().default(0),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index().on(t.patientId),
+    check("rpm_outbox_status", sql`${t.status} IN ('queued', 'sent', 'failed', 'test_mode')`),
+    teamReads("outbox", t.patientId),
   ],
 );

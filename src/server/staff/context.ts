@@ -27,3 +27,13 @@ export async function requireStaff() {
   }
   return { supabase, member };
 }
+
+/** A nurse or doctor with a care team: the only staff who see patients (BR-81, BR-83). */
+export async function requireClinician() {
+  const staff = await requireStaff();
+  const { role, care_team_id: careTeamId } = staff.member;
+  if ((role !== "nurse" && role !== "doctor") || !careTeamId) {
+    throw new AppError(403, ERROR_MESSAGE.FORBIDDEN);
+  }
+  return { ...staff, careTeamId: careTeamId as string };
+}

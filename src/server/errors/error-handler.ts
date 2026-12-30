@@ -2,14 +2,15 @@ import "server-only";
 import { fail } from "@/server/api-response";
 import { AppError } from "./app-error";
 
-type Handler = (request: Request) => Promise<Response>;
+/** `context` carries the address parameters of a route such as `[id]`. */
+type Handler<Context> = (request: Request, context: Context) => Promise<Response>;
 
 /** Wraps every endpoint so each failure leaves in the same shape and internals are never sent out. */
 export const withErrorHandler =
-  (handler: Handler): Handler =>
-  async (request) => {
+  <Context = unknown>(handler: Handler<Context>): Handler<Context> =>
+  async (request, context) => {
     try {
-      return await handler(request);
+      return await handler(request, context);
     } catch (error) {
       if (error instanceof AppError) {
         return fail(error.status, error.message);
