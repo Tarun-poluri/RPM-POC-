@@ -104,6 +104,13 @@ within 30 minutes. The idle clock starts at sign-in (`rpm_staff_session`).
   audited. It does not refresh by itself.
 - WhatsApp acknowledgement (BR-46, BR-47) is not built: there are no WhatsApp credentials.
 
+## Limits and starting baseline
+- Only a doctor of the care team changes them, through `rpm_set_patient_limits` and `rpm_set_starting_baseline`
+  (anyone else gets 403, or 404 for another team's patient). Staff cannot write the tables.
+- The engine uses the patient's limit where there is one, else the clinic default; the alert says which.
+- The reason is stored in `threshold_changes` or `starting_baselines`, never in the audit log.
+- A starting baseline is used only while the patient's own days give none and never have.
+
 ## Integrations
 ROOK, WhatsApp, SMS and email have no credentials. Each sits behind one adapter with a test implementation:
 messages are recorded in `outbox` and shown as "test mode". ROOK events arrive at a signed webhook; the

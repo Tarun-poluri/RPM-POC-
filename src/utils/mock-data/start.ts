@@ -56,8 +56,7 @@ export const ROLE_FLOWS: RoleFlow[] = [
     steps: [
       staffSignIn,
       { label: "Needs you", href: DR.HOME },
-      { label: "Review and resolve", href: DR.PATIENTS },
-      { label: "Change patient limits", href: DR.LIMITS },
+      { label: "Review, resolve, set limits", href: DR.PATIENTS },
     ],
   },
   {

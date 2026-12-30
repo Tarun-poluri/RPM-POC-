@@ -1,3 +1,4 @@
+import type { LIMIT_RULES } from "@/utils/constant";
 import type { Trend } from "./ui-type";
 
 /** One row of a care team's patient list. */
@@ -125,6 +126,56 @@ export type PatientBaseline = {
 
 /** What the "exclude from baseline" form sends. Days are YYYY-MM-DD. */
 export type ExclusionInput = { from: string; to: string; reason: string };
+
+export type LimitRule = (typeof LIMIT_RULES)[number]["rule"];
+
+/** One rule on the limits screen. */
+export type PatientLimit = {
+  rule: LimitRule;
+  measure: string;
+  source: string;
+  /** What `limit` is measured in. */
+  unit: string;
+  min: number;
+  max: number;
+  /** False for the critical SpO2, which fires on one reading. */
+  hasDays: boolean;
+  clinicDefault: string;
+  /** The patient's own limit, or null on the clinic default. */
+  own: { limit: number; days: number | null; setBy: string } | null;
+};
+
+/** One measurement's starting baseline. */
+export type StartingBaseline = {
+  measure: string;
+  label: string;
+  unit: string;
+  min: number;
+  max: number;
+  /** Their own days give a baseline, so no starting value applies. */
+  hasOwnBaseline: boolean;
+  /** The doctor's value in words, when one is standing in. */
+  current: string | null;
+};
+
+export type LimitChangeEntry = { id: string; title: string; detail: string };
+
+export type PatientLimits = {
+  patientId: string;
+  fetchedAt: number;
+  code: string;
+  name: string;
+  version: number;
+  isSignedOff: boolean;
+  limits: PatientLimit[];
+  starting: StartingBaseline[];
+  history: LimitChangeEntry[];
+};
+
+/** A rule given back to the clinic default has no `limit` or `days`. */
+export type LimitChange = { rule: LimitRule; useDefault: boolean; limit?: number; days?: number };
+export type LimitsInput = { changes: LimitChange[]; reason: string };
+export type StartingBaselineInput = { measure: string; value: number; reason: string };
 
 export type StaffTask = { id: string; label: string; since: string };
 

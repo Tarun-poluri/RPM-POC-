@@ -3,7 +3,14 @@ declare module "simple-react-validator" {
   export default class SimpleReactValidator {
     constructor(options?: {
       element?: (message: string) => React.ReactNode;
-      validators?: Record<string, { message: string; rule: (value: string) => boolean }>;
+      validators?: Record<
+        string,
+        {
+          message: string;
+          rule: (value: string, params: string[]) => boolean;
+          messageReplace?: (message: string, params: string[]) => string;
+        }
+      >;
       messages?: Record<string, string>;
       /** Redraws the form when the validator shows or hides a message itself. */
       autoForceUpdate?: { forceUpdate: () => void };

@@ -8,7 +8,14 @@ import { careData, dayLabel, patientId, validDays, type DayRow } from "./context
 
 type Client = Awaited<ReturnType<typeof requireClinician>>["supabase"];
 type Measure = (typeof BASELINE_MEASURES)[number];
-type BaselineRow = { measure: string; median: number; low: number; high: number; frozen_since: string | null };
+type BaselineRow = {
+  measure: string;
+  median: number;
+  low: number;
+  high: number;
+  source_days: string[];
+  frozen_since: string | null;
+};
 
 const format = (measure: Measure, value: number) =>
   measure.key === "sleep_minutes" ? formatDuration(value) : `${value}${measure.unit}`;
@@ -43,7 +50,7 @@ export async function readBaseline(supabase: Client, id: string): Promise<Patien
       .eq("patient_id", id)
       .gte("day", daysAgo(BASELINE.WINDOW))
       .order("day"),
-    supabase.from("rpm_baselines").select("measure, median, low, high, frozen_since").eq("patient_id", id),
+    supabase.from("rpm_baselines").select("measure, median, low, high, source_days, frozen_since").eq("patient_id", id),
     supabase
       .from("rpm_baseline_exclusions")
       .select("day, reason")
@@ -68,7 +75,7 @@ export async function readBaseline(supabase: Client, id: string): Promise<Patien
         isActive: !!baseline,
         validDays: validDays(rows.map((row) => ({ ...blank(row.day), [measure.key]: row[measure.key] }))),
         usual: baseline
-          ? `Usual ${format(measure, Math.max(baseline.low, 0))} to ${format(measure, baseline.high)}, middle ${format(measure, baseline.median)}`
+          ? `Usual ${format(measure, Math.max(baseline.low, 0))} to ${format(measure, baseline.high)}, middle ${format(measure, baseline.median)}${baseline.source_days.length ? "" : " · from a doctor's starting value"}`
           : "",
         frozenSince: baseline?.frozen_since ? dayLabel(baseline.frozen_since) : null,
         chart: toChart(measure, rows, baseline),

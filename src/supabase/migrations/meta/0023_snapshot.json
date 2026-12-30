@@ -1,0 +1,3076 @@
+{
+  "id": "e4b8b3a3-f48b-4b8f-ab69-ead45b6dc83b",
+  "prevId": "e32d555b-dea2-4f25-bbbf-4e9351b349fc",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.rpm_alert_events": {
+      "name": "rpm_alert_events",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "alert_id": {
+          "name": "alert_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "patient_id": {
+          "name": "patient_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "level": {
+          "name": "level",
+          "type": "rpm_alert_level",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "details": {
+          "name": "details",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "rpm_alert_events_alert_id_index": {
+          "name": "rpm_alert_events_alert_id_index",
+          "columns": [
+            {
+              "expression": "alert_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "rpm_alert_events_alert_id_rpm_alerts_id_fk": {
+          "name": "rpm_alert_events_alert_id_rpm_alerts_id_fk",
+          "tableFrom": "rpm_alert_events",
+          "tableTo": "rpm_alerts",
+          "columnsFrom": [
+            "alert_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "rpm_alert_events_patient_id_rpm_patients_id_fk": {
+          "name": "rpm_alert_events_patient_id_rpm_patients_id_fk",
+          "tableFrom": "rpm_alert_events",
+          "tableTo": "rpm_patients",
+          "columnsFrom": [
+            "patient_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "alert_events_staff_read": {
+          "name": "alert_events_staff_read",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"rpm_alert_events\".\"patient_id\" IN (SELECT private.team_patient_ids())"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.rpm_alerts": {
+      "name": "rpm_alerts",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "patient_id": {
+          "name": "patient_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rule": {
+          "name": "rule",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "level": {
+          "name": "level",
+          "type": "rpm_alert_level",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "rpm_alert_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'open'"
+        },
+        "threshold_version": {
+          "name": "threshold_version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "threshold_source": {
+          "name": "threshold_source",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "details": {
+          "name": "details",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "window_start": {
+          "name": "window_start",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "window_end": {
+          "name": "window_end",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "opened_at": {
+          "name": "opened_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "first_window_start": {
+          "name": "first_window_start",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "outcome": {
+          "name": "outcome",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "owner_id": {
+          "name": "owner_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "acknowledged_at": {
+          "name": "acknowledged_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "resolved_at": {
+          "name": "resolved_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "resolve_note": {
+          "name": "resolve_note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "urgent_at": {
+          "name": "urgent_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "rpm_alerts_patient_id_index": {
+          "name": "rpm_alerts_patient_id_index",
+          "columns": [
+            {
+              "expression": "patient_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "rpm_alerts_one_open": {
+          "name": "rpm_alerts_one_open",
+          "columns": [
+            {
+              "expression": "patient_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "rule",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"rpm_alerts\".\"status\" <> 'resolved'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "rpm_alerts_patient_id_rpm_patients_id_fk": {
+          "name": "rpm_alerts_patient_id_rpm_patients_id_fk",
+          "tableFrom": "rpm_alerts",
+          "tableTo": "rpm_patients",
+          "columnsFrom": [
+            "patient_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "rpm_alerts_threshold_version_rpm_threshold_versions_version_fk": {
+          "name": "rpm_alerts_threshold_version_rpm_threshold_versions_version_fk",
+          "tableFrom": "rpm_alerts",
+          "tableTo": "rpm_threshold_versions",
+          "columnsFrom": [
+            "threshold_version"
+          ],
+          "columnsTo": [
+            "version"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "rpm_alerts_owner_id_rpm_staff_id_fk": {
+          "name": "rpm_alerts_owner_id_rpm_staff_id_fk",
+          "tableFrom": "rpm_alerts",
+          "tableTo": "rpm_staff",
+          "columnsFrom": [
+            "owner_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "alerts_staff_read": {
+          "name": "alerts_staff_read",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"rpm_alerts\".\"patient_id\" IN (SELECT private.team_patient_ids())"
+        }
+      },
+      "checkConstraints": {
+        "rpm_alerts_outcome": {
+          "name": "rpm_alerts_outcome",
+          "value": "\"rpm_alerts\".\"outcome\" IN ('called_no_action', 'self_management', 'clinic_visit', 'emergency_care', 'false_alarm', 'unreachable')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.rpm_audit_log": {
+      "name": "rpm_audit_log",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "staff_id": {
+          "name": "staff_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "staff_name": {
+          "name": "staff_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "staff_role": {
+          "name": "staff_role",
+          "type": "rpm_staff_role",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "action": {
+          "name": "action",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "patient_code": {
+          "name": "patient_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "rpm_audit_log_created_at_index": {
+          "name": "rpm_audit_log_created_at_index",
+          "columns": [
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "rpm_audit_log_patient_code_index": {
+          "name": "rpm_audit_log_patient_code_index",
+          "columns": [
+            {
+              "expression": "patient_code",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "rpm_audit_log_staff_id_rpm_staff_id_fk": {
+          "name": "rpm_audit_log_staff_id_rpm_staff_id_fk",
+          "tableFrom": "rpm_audit_log",
+          "tableTo": "rpm_staff",
+          "columnsFrom": [
+            "staff_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "audit_log_admin_read": {
+          "name": "audit_log_admin_read",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "(SELECT private.staff_role()) = 'clinic_admin'"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.rpm_baseline_exclusions": {
+      "name": "rpm_baseline_exclusions",
+      "schema": "",
+      "columns": {
+        "patient_id": {
+          "name": "patient_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "day": {
+          "name": "day",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "reason": {
+          "name": "reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "excluded_by": {
+          "name": "excluded_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "rpm_baseline_exclusions_patient_id_rpm_patients_id_fk": {
+          "name": "rpm_baseline_exclusions_patient_id_rpm_patients_id_fk",
+          "tableFrom": "rpm_baseline_exclusions",
+          "tableTo": "rpm_patients",
+          "columnsFrom": [
+            "patient_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "rpm_baseline_exclusions_excluded_by_rpm_staff_id_fk": {
+          "name": "rpm_baseline_exclusions_excluded_by_rpm_staff_id_fk",
+          "tableFrom": "rpm_baseline_exclusions",
+          "tableTo": "rpm_staff",
+          "columnsFrom": [
+            "excluded_by"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "rpm_baseline_exclusions_patient_id_day_pk": {
+          "name": "rpm_baseline_exclusions_patient_id_day_pk",
+          "columns": [
+            "patient_id",
+            "day"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {
+        "baseline_exclusions_staff_read": {
+          "name": "baseline_exclusions_staff_read",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"rpm_baseline_exclusions\".\"patient_id\" IN (SELECT private.team_patient_ids())"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.rpm_baselines": {
+      "name": "rpm_baselines",
+      "schema": "",
+      "columns": {
+        "patient_id": {
+          "name": "patient_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "measure": {
+          "name": "measure",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "median": {
+          "name": "median",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "spread": {
+          "name": "spread",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "low": {
+          "name": "low",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "high": {
+          "name": "high",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "source_days": {
+          "name": "source_days",
+          "type": "date[]",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "frozen_since": {
+          "name": "frozen_since",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "threshold_version": {
+          "name": "threshold_version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "computed_at": {
+          "name": "computed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "rpm_baselines_patient_id_rpm_patients_id_fk": {
+          "name": "rpm_baselines_patient_id_rpm_patients_id_fk",
+          "tableFrom": "rpm_baselines",
+          "tableTo": "rpm_patients",
+          "columnsFrom": [
+            "patient_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "rpm_baselines_threshold_version_rpm_threshold_versions_version_fk": {
+          "name": "rpm_baselines_threshold_version_rpm_threshold_versions_version_fk",
+          "tableFrom": "rpm_baselines",
+          "tableTo": "rpm_threshold_versions",
+          "columnsFrom": [
+            "threshold_version"
+          ],
+          "columnsTo": [
+            "version"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "rpm_baselines_patient_id_measure_pk": {
+          "name": "rpm_baselines_patient_id_measure_pk",
+          "columns": [
+            "patient_id",
+            "measure"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {
+        "baselines_staff_read": {
+          "name": "baselines_staff_read",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"rpm_baselines\".\"patient_id\" IN (SELECT private.team_patient_ids())"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.rpm_care_teams": {
+      "name": "rpm_care_teams",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "clinic_name": {
+          "name": "clinic_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "clinic_phone": {
+          "name": "clinic_phone",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "is_demo": {
+          "name": "is_demo",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "rpm_care_teams_name_unique": {
+          "name": "rpm_care_teams_name_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "name"
+          ]
+        }
+      },
+      "policies": {
+        "patient_read_team": {
+          "name": "patient_read_team",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"rpm_care_teams\".\"id\" IN (SELECT care_team_id FROM public.rpm_patients WHERE auth_user_id = (SELECT auth.uid()))"
+        },
+        "care_teams_staff_read": {
+          "name": "care_teams_staff_read",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"rpm_care_teams\".\"id\" = (SELECT private.clinical_team_id()) OR (SELECT private.staff_role()) = 'clinic_admin'"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.rpm_checkins": {
+      "name": "rpm_checkins",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "patient_id": {
+          "name": "patient_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "breathing": {
+          "name": "breathing",
+          "type": "rpm_breathing",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "phlegm_changed": {
+          "name": "phlegm_changed",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "inhaler_more": {
+          "name": "inhaler_more",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "fever": {
+          "name": "fever",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "spo2": {
+          "name": "spo2",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "by_family": {
+          "name": "by_family",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "urgent_reasons": {
+          "name": "urgent_reasons",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "rpm_checkins_patient_id_created_at_index": {
+          "name": "rpm_checkins_patient_id_created_at_index",
+          "columns": [
+            {
+              "expression": "patient_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "rpm_checkins_patient_id_rpm_patients_id_fk": {
+          "name": "rpm_checkins_patient_id_rpm_patients_id_fk",
+          "tableFrom": "rpm_checkins",
+          "tableTo": "rpm_patients",
+          "columnsFrom": [
+            "patient_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "checkins_read_own": {
+          "name": "checkins_read_own",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"rpm_checkins\".\"patient_id\" = (SELECT private.my_patient_id())"
+        },
+        "checkins_staff_read": {
+          "name": "checkins_staff_read",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"rpm_checkins\".\"patient_id\" IN (SELECT private.team_patient_ids())"
+        },
+        "checkins_add": {
+          "name": "checkins_add",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": [
+            "authenticated"
+          ],
+          "withCheck": "\"rpm_checkins\".\"patient_id\" = (SELECT private.my_patient_id()) AND (SELECT private.has_consent())"
+        }
+      },
+      "checkConstraints": {
+        "rpm_checkins_spo2": {
+          "name": "rpm_checkins_spo2",
+          "value": "\"rpm_checkins\".\"spo2\" BETWEEN 50 AND 100"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.rpm_consents": {
+      "name": "rpm_consents",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "patient_id": {
+          "name": "patient_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kind": {
+          "name": "kind",
+          "type": "rpm_consent_kind",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "notice_version": {
+          "name": "notice_version",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "given_at": {
+          "name": "given_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "withdrawn_at": {
+          "name": "withdrawn_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "rpm_consents_patient_id_index": {
+          "name": "rpm_consents_patient_id_index",
+          "columns": [
+            {
+              "expression": "patient_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "rpm_consents_patient_id_rpm_patients_id_fk": {
+          "name": "rpm_consents_patient_id_rpm_patients_id_fk",
+          "tableFrom": "rpm_consents",
+          "tableTo": "rpm_patients",
+          "columnsFrom": [
+            "patient_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "consents_read_own": {
+          "name": "consents_read_own",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"rpm_consents\".\"patient_id\" = (SELECT private.my_patient_id())"
+        },
+        "consents_staff_read": {
+          "name": "consents_staff_read",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"rpm_consents\".\"patient_id\" IN (SELECT private.team_patient_ids())"
+        },
+        "consents_give": {
+          "name": "consents_give",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": [
+            "authenticated"
+          ],
+          "withCheck": "\"rpm_consents\".\"patient_id\" = (SELECT private.my_patient_id()) AND \"rpm_consents\".\"withdrawn_at\" IS NULL"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.rpm_family_members": {
+      "name": "rpm_family_members",
+      "schema": "",
+      "columns": {
+        "patient_id": {
+          "name": "patient_id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "relationship": {
+          "name": "relationship",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "phone": {
+          "name": "phone",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "rpm_family_members_patient_id_rpm_patients_id_fk": {
+          "name": "rpm_family_members_patient_id_rpm_patients_id_fk",
+          "tableFrom": "rpm_family_members",
+          "tableTo": "rpm_patients",
+          "columnsFrom": [
+            "patient_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "family_members_read_own": {
+          "name": "family_members_read_own",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"rpm_family_members\".\"patient_id\" = (SELECT private.my_patient_id())"
+        },
+        "family_members_staff_read": {
+          "name": "family_members_staff_read",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"rpm_family_members\".\"patient_id\" IN (SELECT private.team_patient_ids())"
+        },
+        "family_members_add": {
+          "name": "family_members_add",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": [
+            "authenticated"
+          ],
+          "withCheck": "\"rpm_family_members\".\"patient_id\" = (SELECT private.my_patient_id()) AND (SELECT private.has_consent())"
+        },
+        "family_members_change": {
+          "name": "family_members_change",
+          "as": "PERMISSIVE",
+          "for": "UPDATE",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"rpm_family_members\".\"patient_id\" = (SELECT private.my_patient_id())",
+          "withCheck": "\"rpm_family_members\".\"patient_id\" = (SELECT private.my_patient_id()) AND (SELECT private.has_consent())"
+        },
+        "family_members_remove": {
+          "name": "family_members_remove",
+          "as": "PERMISSIVE",
+          "for": "DELETE",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"rpm_family_members\".\"patient_id\" = (SELECT private.my_patient_id())"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.rpm_health_profiles": {
+      "name": "rpm_health_profiles",
+      "schema": "",
+      "columns": {
+        "patient_id": {
+          "name": "patient_id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "breathlessness": {
+          "name": "breathlessness",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "conditions": {
+          "name": "conditions",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'"
+        },
+        "oxygen": {
+          "name": "oxygen",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "smoking": {
+          "name": "smoking",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "rpm_health_profiles_patient_id_rpm_patients_id_fk": {
+          "name": "rpm_health_profiles_patient_id_rpm_patients_id_fk",
+          "tableFrom": "rpm_health_profiles",
+          "tableTo": "rpm_patients",
+          "columnsFrom": [
+            "patient_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "health_profiles_read_own": {
+          "name": "health_profiles_read_own",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"rpm_health_profiles\".\"patient_id\" = (SELECT private.my_patient_id())"
+        },
+        "health_profiles_staff_read": {
+          "name": "health_profiles_staff_read",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"rpm_health_profiles\".\"patient_id\" IN (SELECT private.team_patient_ids())"
+        },
+        "health_profiles_add": {
+          "name": "health_profiles_add",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": [
+            "authenticated"
+          ],
+          "withCheck": "\"rpm_health_profiles\".\"patient_id\" = (SELECT private.my_patient_id()) AND (SELECT private.has_consent())"
+        },
+        "health_profiles_change": {
+          "name": "health_profiles_change",
+          "as": "PERMISSIVE",
+          "for": "UPDATE",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"rpm_health_profiles\".\"patient_id\" = (SELECT private.my_patient_id())",
+          "withCheck": "\"rpm_health_profiles\".\"patient_id\" = (SELECT private.my_patient_id()) AND (SELECT private.has_consent())"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.rpm_heartbeats": {
+      "name": "rpm_heartbeats",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "ticked_at": {
+          "name": "ticked_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "rpm_heartbeats_ticked_at_index": {
+          "name": "rpm_heartbeats_ticked_at_index",
+          "columns": [
+            {
+              "expression": "ticked_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "heartbeats_platform_read": {
+          "name": "heartbeats_platform_read",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "(SELECT private.staff_role()) = 'platform_admin'"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.rpm_medicines": {
+      "name": "rpm_medicines",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "patient_id": {
+          "name": "patient_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "schedule": {
+          "name": "schedule",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "rpm_medicines_patient_id_index": {
+          "name": "rpm_medicines_patient_id_index",
+          "columns": [
+            {
+              "expression": "patient_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "rpm_medicines_patient_id_rpm_patients_id_fk": {
+          "name": "rpm_medicines_patient_id_rpm_patients_id_fk",
+          "tableFrom": "rpm_medicines",
+          "tableTo": "rpm_patients",
+          "columnsFrom": [
+            "patient_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "medicines_read_own": {
+          "name": "medicines_read_own",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"rpm_medicines\".\"patient_id\" = (SELECT private.my_patient_id())"
+        },
+        "medicines_staff_read": {
+          "name": "medicines_staff_read",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"rpm_medicines\".\"patient_id\" IN (SELECT private.team_patient_ids())"
+        },
+        "medicines_add": {
+          "name": "medicines_add",
+          "as": "PERMISSIVE",
+          "for": "INSERT",
+          "to": [
+            "authenticated"
+          ],
+          "withCheck": "\"rpm_medicines\".\"patient_id\" = (SELECT private.my_patient_id()) AND (SELECT private.has_consent())"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.rpm_notifications": {
+      "name": "rpm_notifications",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "staff_id": {
+          "name": "staff_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "patient_id": {
+          "name": "patient_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "patient_code": {
+          "name": "patient_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "alert_id": {
+          "name": "alert_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "step": {
+          "name": "step",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "read_at": {
+          "name": "read_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "rpm_notifications_one_per_step": {
+          "name": "rpm_notifications_one_per_step",
+          "columns": [
+            {
+              "expression": "alert_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "staff_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "step",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "rpm_notifications_staff_id_read_at_index": {
+          "name": "rpm_notifications_staff_id_read_at_index",
+          "columns": [
+            {
+              "expression": "staff_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "read_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "rpm_notifications_staff_id_rpm_staff_id_fk": {
+          "name": "rpm_notifications_staff_id_rpm_staff_id_fk",
+          "tableFrom": "rpm_notifications",
+          "tableTo": "rpm_staff",
+          "columnsFrom": [
+            "staff_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "rpm_notifications_patient_id_rpm_patients_id_fk": {
+          "name": "rpm_notifications_patient_id_rpm_patients_id_fk",
+          "tableFrom": "rpm_notifications",
+          "tableTo": "rpm_patients",
+          "columnsFrom": [
+            "patient_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "rpm_notifications_alert_id_rpm_alerts_id_fk": {
+          "name": "rpm_notifications_alert_id_rpm_alerts_id_fk",
+          "tableFrom": "rpm_notifications",
+          "tableTo": "rpm_alerts",
+          "columnsFrom": [
+            "alert_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "notifications_read_own": {
+          "name": "notifications_read_own",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"rpm_notifications\".\"staff_id\" = (SELECT private.staff_id())"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.rpm_on_call_shifts": {
+      "name": "rpm_on_call_shifts",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "staff_id": {
+          "name": "staff_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "starts_at": {
+          "name": "starts_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ends_at": {
+          "name": "ends_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "rpm_on_call_shifts_staff_id_rpm_staff_id_fk": {
+          "name": "rpm_on_call_shifts_staff_id_rpm_staff_id_fk",
+          "tableFrom": "rpm_on_call_shifts",
+          "tableTo": "rpm_staff",
+          "columnsFrom": [
+            "staff_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "on_call_shifts_staff_read": {
+          "name": "on_call_shifts_staff_read",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "(SELECT private.clinical_team_id()) IS NOT NULL OR (SELECT private.staff_role()) = 'clinic_admin'"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.rpm_onboarding_items": {
+      "name": "rpm_onboarding_items",
+      "schema": "",
+      "columns": {
+        "patient_id": {
+          "name": "patient_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "item": {
+          "name": "item",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "done": {
+          "name": "done",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ticked_by": {
+          "name": "ticked_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ticked_at": {
+          "name": "ticked_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "rpm_onboarding_items_patient_id_rpm_patients_id_fk": {
+          "name": "rpm_onboarding_items_patient_id_rpm_patients_id_fk",
+          "tableFrom": "rpm_onboarding_items",
+          "tableTo": "rpm_patients",
+          "columnsFrom": [
+            "patient_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "rpm_onboarding_items_ticked_by_rpm_staff_id_fk": {
+          "name": "rpm_onboarding_items_ticked_by_rpm_staff_id_fk",
+          "tableFrom": "rpm_onboarding_items",
+          "tableTo": "rpm_staff",
+          "columnsFrom": [
+            "ticked_by"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "rpm_onboarding_items_patient_id_item_pk": {
+          "name": "rpm_onboarding_items_patient_id_item_pk",
+          "columns": [
+            "patient_id",
+            "item"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {
+        "onboarding_items_staff_read": {
+          "name": "onboarding_items_staff_read",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"rpm_onboarding_items\".\"patient_id\" IN (SELECT private.team_patient_ids())"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.rpm_outbox": {
+      "name": "rpm_outbox",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "patient_id": {
+          "name": "patient_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "patient_code": {
+          "name": "patient_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "channel": {
+          "name": "channel",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "body": {
+          "name": "body",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "attempts": {
+          "name": "attempts",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "alert_id": {
+          "name": "alert_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "recipient_staff_id": {
+          "name": "recipient_staff_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "rpm_outbox_patient_id_index": {
+          "name": "rpm_outbox_patient_id_index",
+          "columns": [
+            {
+              "expression": "patient_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "rpm_outbox_patient_id_rpm_patients_id_fk": {
+          "name": "rpm_outbox_patient_id_rpm_patients_id_fk",
+          "tableFrom": "rpm_outbox",
+          "tableTo": "rpm_patients",
+          "columnsFrom": [
+            "patient_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "rpm_outbox_alert_id_rpm_alerts_id_fk": {
+          "name": "rpm_outbox_alert_id_rpm_alerts_id_fk",
+          "tableFrom": "rpm_outbox",
+          "tableTo": "rpm_alerts",
+          "columnsFrom": [
+            "alert_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "rpm_outbox_recipient_staff_id_rpm_staff_id_fk": {
+          "name": "rpm_outbox_recipient_staff_id_rpm_staff_id_fk",
+          "tableFrom": "rpm_outbox",
+          "tableTo": "rpm_staff",
+          "columnsFrom": [
+            "recipient_staff_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "outbox_staff_read": {
+          "name": "outbox_staff_read",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"rpm_outbox\".\"patient_id\" IN (SELECT private.team_patient_ids())"
+        }
+      },
+      "checkConstraints": {
+        "rpm_outbox_status": {
+          "name": "rpm_outbox_status",
+          "value": "\"rpm_outbox\".\"status\" IN ('queued', 'sent', 'failed', 'test_mode')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.rpm_patient_thresholds": {
+      "name": "rpm_patient_thresholds",
+      "schema": "",
+      "columns": {
+        "patient_id": {
+          "name": "patient_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rule": {
+          "name": "rule",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "limit_value": {
+          "name": "limit_value",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "days": {
+          "name": "days",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "reason": {
+          "name": "reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "set_by": {
+          "name": "set_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "rpm_patient_thresholds_patient_id_rpm_patients_id_fk": {
+          "name": "rpm_patient_thresholds_patient_id_rpm_patients_id_fk",
+          "tableFrom": "rpm_patient_thresholds",
+          "tableTo": "rpm_patients",
+          "columnsFrom": [
+            "patient_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "rpm_patient_thresholds_set_by_rpm_staff_id_fk": {
+          "name": "rpm_patient_thresholds_set_by_rpm_staff_id_fk",
+          "tableFrom": "rpm_patient_thresholds",
+          "tableTo": "rpm_staff",
+          "columnsFrom": [
+            "set_by"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "rpm_patient_thresholds_patient_id_rule_pk": {
+          "name": "rpm_patient_thresholds_patient_id_rule_pk",
+          "columns": [
+            "patient_id",
+            "rule"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {
+        "patient_thresholds_staff_read": {
+          "name": "patient_thresholds_staff_read",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"rpm_patient_thresholds\".\"patient_id\" IN (SELECT private.team_patient_ids())"
+        }
+      },
+      "checkConstraints": {
+        "rpm_patient_thresholds_days": {
+          "name": "rpm_patient_thresholds_days",
+          "value": "\"rpm_patient_thresholds\".\"days\" >= 2"
+        },
+        "rpm_patient_thresholds_days_needed": {
+          "name": "rpm_patient_thresholds_days_needed",
+          "value": "\"rpm_patient_thresholds\".\"rule\" = 'critical_spo2' OR \"rpm_patient_thresholds\".\"days\" IS NOT NULL"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.rpm_patients": {
+      "name": "rpm_patients",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "auth_user_id": {
+          "name": "auth_user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "care_team_id": {
+          "name": "care_team_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "code": {
+          "name": "code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "phone": {
+          "name": "phone",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "full_name": {
+          "name": "full_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "doctor_id": {
+          "name": "doctor_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "is_simulated": {
+          "name": "is_simulated",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "watch_loan": {
+          "name": "watch_loan",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "onboarded_at": {
+          "name": "onboarded_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "date_of_birth": {
+          "name": "date_of_birth",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "gender": {
+          "name": "gender",
+          "type": "rpm_gender",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "city": {
+          "name": "city",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "reminder_time": {
+          "name": "reminder_time",
+          "type": "time",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'09:00'"
+        },
+        "setup_completed_at": {
+          "name": "setup_completed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "rpm_patients_care_team_id_rpm_care_teams_id_fk": {
+          "name": "rpm_patients_care_team_id_rpm_care_teams_id_fk",
+          "tableFrom": "rpm_patients",
+          "tableTo": "rpm_care_teams",
+          "columnsFrom": [
+            "care_team_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "rpm_patients_doctor_id_rpm_staff_id_fk": {
+          "name": "rpm_patients_doctor_id_rpm_staff_id_fk",
+          "tableFrom": "rpm_patients",
+          "tableTo": "rpm_staff",
+          "columnsFrom": [
+            "doctor_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "rpm_patients_auth_user_id_unique": {
+          "name": "rpm_patients_auth_user_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "auth_user_id"
+          ]
+        },
+        "rpm_patients_code_unique": {
+          "name": "rpm_patients_code_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "code"
+          ]
+        },
+        "rpm_patients_phone_unique": {
+          "name": "rpm_patients_phone_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "phone"
+          ]
+        }
+      },
+      "policies": {
+        "patient_read_own": {
+          "name": "patient_read_own",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"rpm_patients\".\"auth_user_id\" = (SELECT auth.uid())"
+        },
+        "patients_staff_read": {
+          "name": "patients_staff_read",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"rpm_patients\".\"care_team_id\" = (SELECT private.clinical_team_id())"
+        },
+        "patient_update_own": {
+          "name": "patient_update_own",
+          "as": "PERMISSIVE",
+          "for": "UPDATE",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"rpm_patients\".\"auth_user_id\" = (SELECT auth.uid())",
+          "withCheck": "\"rpm_patients\".\"auth_user_id\" = (SELECT auth.uid()) AND (SELECT private.has_consent())"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.rpm_public_holidays": {
+      "name": "rpm_public_holidays",
+      "schema": "",
+      "columns": {
+        "day": {
+          "name": "day",
+          "type": "date",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "public_holidays_staff_read": {
+          "name": "public_holidays_staff_read",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "(SELECT private.clinical_team_id()) IS NOT NULL OR (SELECT private.staff_role()) = 'clinic_admin'"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.rpm_staff": {
+      "name": "rpm_staff",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "auth_user_id": {
+          "name": "auth_user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "role": {
+          "name": "role",
+          "type": "rpm_staff_role",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "care_team_id": {
+          "name": "care_team_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "full_name": {
+          "name": "full_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "mobile": {
+          "name": "mobile",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "rpm_staff_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'invited'"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "rpm_staff_care_team_id_index": {
+          "name": "rpm_staff_care_team_id_index",
+          "columns": [
+            {
+              "expression": "care_team_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "rpm_staff_care_team_id_rpm_care_teams_id_fk": {
+          "name": "rpm_staff_care_team_id_rpm_care_teams_id_fk",
+          "tableFrom": "rpm_staff",
+          "tableTo": "rpm_care_teams",
+          "columnsFrom": [
+            "care_team_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "rpm_staff_auth_user_id_unique": {
+          "name": "rpm_staff_auth_user_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "auth_user_id"
+          ]
+        },
+        "rpm_staff_email_unique": {
+          "name": "rpm_staff_email_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "email"
+          ]
+        }
+      },
+      "policies": {
+        "staff_read_self": {
+          "name": "staff_read_self",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"rpm_staff\".\"auth_user_id\" = (SELECT auth.uid())"
+        },
+        "staff_read_team": {
+          "name": "staff_read_team",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"rpm_staff\".\"care_team_id\" = (SELECT private.clinical_team_id())"
+        },
+        "staff_read_admin": {
+          "name": "staff_read_admin",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "(SELECT private.staff_role()) = 'clinic_admin'"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.rpm_staff_security": {
+      "name": "rpm_staff_security",
+      "schema": "",
+      "columns": {
+        "staff_id": {
+          "name": "staff_id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "totp_factor_id": {
+          "name": "totp_factor_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "last_code": {
+          "name": "last_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "last_code_at": {
+          "name": "last_code_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "rpm_staff_security_staff_id_rpm_staff_id_fk": {
+          "name": "rpm_staff_security_staff_id_rpm_staff_id_fk",
+          "tableFrom": "rpm_staff_security",
+          "tableTo": "rpm_staff",
+          "columnsFrom": [
+            "staff_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.rpm_staff_sessions": {
+      "name": "rpm_staff_sessions",
+      "schema": "",
+      "columns": {
+        "session_id": {
+          "name": "session_id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "staff_id": {
+          "name": "staff_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "last_seen_at": {
+          "name": "last_seen_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "rpm_staff_sessions_staff_id_rpm_staff_id_fk": {
+          "name": "rpm_staff_sessions_staff_id_rpm_staff_id_fk",
+          "tableFrom": "rpm_staff_sessions",
+          "tableTo": "rpm_staff",
+          "columnsFrom": [
+            "staff_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.rpm_starting_baselines": {
+      "name": "rpm_starting_baselines",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "patient_id": {
+          "name": "patient_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "measure": {
+          "name": "measure",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "value": {
+          "name": "value",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "reason": {
+          "name": "reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "set_by": {
+          "name": "set_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "rpm_starting_baselines_patient_id_measure_index": {
+          "name": "rpm_starting_baselines_patient_id_measure_index",
+          "columns": [
+            {
+              "expression": "patient_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "measure",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "rpm_starting_baselines_patient_id_rpm_patients_id_fk": {
+          "name": "rpm_starting_baselines_patient_id_rpm_patients_id_fk",
+          "tableFrom": "rpm_starting_baselines",
+          "tableTo": "rpm_patients",
+          "columnsFrom": [
+            "patient_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "rpm_starting_baselines_set_by_rpm_staff_id_fk": {
+          "name": "rpm_starting_baselines_set_by_rpm_staff_id_fk",
+          "tableFrom": "rpm_starting_baselines",
+          "tableTo": "rpm_staff",
+          "columnsFrom": [
+            "set_by"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "starting_baselines_staff_read": {
+          "name": "starting_baselines_staff_read",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"rpm_starting_baselines\".\"patient_id\" IN (SELECT private.team_patient_ids())"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.rpm_tasks": {
+      "name": "rpm_tasks",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "patient_id": {
+          "name": "patient_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "since": {
+          "name": "since",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "closed_at": {
+          "name": "closed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "rpm_tasks_one_per_gap": {
+          "name": "rpm_tasks_one_per_gap",
+          "columns": [
+            {
+              "expression": "patient_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "kind",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "since",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "rpm_tasks_one_open": {
+          "name": "rpm_tasks_one_open",
+          "columns": [
+            {
+              "expression": "patient_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "kind",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"rpm_tasks\".\"closed_at\" IS NULL",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "rpm_tasks_patient_id_rpm_patients_id_fk": {
+          "name": "rpm_tasks_patient_id_rpm_patients_id_fk",
+          "tableFrom": "rpm_tasks",
+          "tableTo": "rpm_patients",
+          "columnsFrom": [
+            "patient_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "tasks_staff_read": {
+          "name": "tasks_staff_read",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"rpm_tasks\".\"patient_id\" IN (SELECT private.team_patient_ids())"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.rpm_threshold_changes": {
+      "name": "rpm_threshold_changes",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "patient_id": {
+          "name": "patient_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rule": {
+          "name": "rule",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "limit_value": {
+          "name": "limit_value",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "days": {
+          "name": "days",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "reason": {
+          "name": "reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "changed_by": {
+          "name": "changed_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "rpm_threshold_changes_patient_id_created_at_index": {
+          "name": "rpm_threshold_changes_patient_id_created_at_index",
+          "columns": [
+            {
+              "expression": "patient_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "rpm_threshold_changes_patient_id_rpm_patients_id_fk": {
+          "name": "rpm_threshold_changes_patient_id_rpm_patients_id_fk",
+          "tableFrom": "rpm_threshold_changes",
+          "tableTo": "rpm_patients",
+          "columnsFrom": [
+            "patient_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "rpm_threshold_changes_changed_by_rpm_staff_id_fk": {
+          "name": "rpm_threshold_changes_changed_by_rpm_staff_id_fk",
+          "tableFrom": "rpm_threshold_changes",
+          "tableTo": "rpm_staff",
+          "columnsFrom": [
+            "changed_by"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "threshold_changes_staff_read": {
+          "name": "threshold_changes_staff_read",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"rpm_threshold_changes\".\"patient_id\" IN (SELECT private.team_patient_ids())"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.rpm_threshold_versions": {
+      "name": "rpm_threshold_versions",
+      "schema": "",
+      "columns": {
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "rules": {
+          "name": "rules",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "is_signed_off": {
+          "name": "is_signed_off",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "threshold_versions_staff_read": {
+          "name": "threshold_versions_staff_read",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "(SELECT private.clinical_team_id()) IS NOT NULL"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.rpm_watch_daily": {
+      "name": "rpm_watch_daily",
+      "schema": "",
+      "columns": {
+        "patient_id": {
+          "name": "patient_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "day": {
+          "name": "day",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "resting_hr": {
+          "name": "resting_hr",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "spo2_overnight": {
+          "name": "spo2_overnight",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "breathing_rate": {
+          "name": "breathing_rate",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "sleep_minutes": {
+          "name": "sleep_minutes",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "steps": {
+          "name": "steps",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "rpm_watch_daily_patient_id_rpm_patients_id_fk": {
+          "name": "rpm_watch_daily_patient_id_rpm_patients_id_fk",
+          "tableFrom": "rpm_watch_daily",
+          "tableTo": "rpm_patients",
+          "columnsFrom": [
+            "patient_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "rpm_watch_daily_patient_id_day_pk": {
+          "name": "rpm_watch_daily_patient_id_day_pk",
+          "columns": [
+            "patient_id",
+            "day"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {
+        "watch_daily_read_own": {
+          "name": "watch_daily_read_own",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"rpm_watch_daily\".\"patient_id\" = (SELECT private.my_patient_id())"
+        },
+        "watch_daily_staff_read": {
+          "name": "watch_daily_staff_read",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"rpm_watch_daily\".\"patient_id\" IN (SELECT private.team_patient_ids())"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.rpm_watch_links": {
+      "name": "rpm_watch_links",
+      "schema": "",
+      "columns": {
+        "patient_id": {
+          "name": "patient_id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "linked": {
+          "name": "linked",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "linked_at": {
+          "name": "linked_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "unlinked_at": {
+          "name": "unlinked_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "last_synced_at": {
+          "name": "last_synced_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "rpm_watch_links_patient_id_rpm_patients_id_fk": {
+          "name": "rpm_watch_links_patient_id_rpm_patients_id_fk",
+          "tableFrom": "rpm_watch_links",
+          "tableTo": "rpm_patients",
+          "columnsFrom": [
+            "patient_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {
+        "watch_links_read_own": {
+          "name": "watch_links_read_own",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"rpm_watch_links\".\"patient_id\" = (SELECT private.my_patient_id())"
+        },
+        "watch_links_staff_read": {
+          "name": "watch_links_staff_read",
+          "as": "PERMISSIVE",
+          "for": "SELECT",
+          "to": [
+            "authenticated"
+          ],
+          "using": "\"rpm_watch_links\".\"patient_id\" IN (SELECT private.team_patient_ids())"
+        }
+      },
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {
+    "public.rpm_alert_level": {
+      "name": "rpm_alert_level",
+      "schema": "public",
+      "values": [
+        "review",
+        "urgent"
+      ]
+    },
+    "public.rpm_alert_status": {
+      "name": "rpm_alert_status",
+      "schema": "public",
+      "values": [
+        "open",
+        "acknowledged",
+        "resolved"
+      ]
+    },
+    "public.rpm_breathing": {
+      "name": "rpm_breathing",
+      "schema": "public",
+      "values": [
+        "same",
+        "worse",
+        "much_worse"
+      ]
+    },
+    "public.rpm_consent_kind": {
+      "name": "rpm_consent_kind",
+      "schema": "public",
+      "values": [
+        "monitoring",
+        "care_team_sharing"
+      ]
+    },
+    "public.rpm_gender": {
+      "name": "rpm_gender",
+      "schema": "public",
+      "values": [
+        "female",
+        "male",
+        "other",
+        "undisclosed"
+      ]
+    },
+    "public.rpm_staff_role": {
+      "name": "rpm_staff_role",
+      "schema": "public",
+      "values": [
+        "nurse",
+        "doctor",
+        "clinic_admin",
+        "platform_admin"
+      ]
+    },
+    "public.rpm_staff_status": {
+      "name": "rpm_staff_status",
+      "schema": "public",
+      "values": [
+        "invited",
+        "active",
+        "deactivated"
+      ]
+    }
+  },
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

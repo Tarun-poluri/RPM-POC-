@@ -82,7 +82,7 @@ const WATCH_COLUMNS: Column<WatchDay>[] = [
 
 const Empty = ({ text }: { text: string }) => <p className="px-5 pb-4 text-muted">{text}</p>;
 
-export default function PatientDetail({ patient, basePath }: PatientDetailProps) {
+export default function PatientDetail({ patient, basePath, limitsHref }: PatientDetailProps) {
   const spo2 = patient.checkins.filter((row) => row.spo2 !== null);
   return (
     <>
@@ -97,6 +97,11 @@ export default function PatientDetail({ patient, basePath }: PatientDetailProps)
             {patient.isSettingUp && (
               <ButtonLink href={patientSetupPath(basePath, patient.id)} variant="ghost">
                 Setup checklist
+              </ButtonLink>
+            )}
+            {limitsHref && (
+              <ButtonLink href={limitsHref} variant="ghost">
+                Change limits
               </ButtonLink>
             )}
             <ButtonLink href={`tel:${patient.phone}`}>Call patient</ButtonLink>

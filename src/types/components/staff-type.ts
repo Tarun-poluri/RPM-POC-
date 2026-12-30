@@ -23,6 +23,8 @@ export interface PatientSetupProps {
 export interface PatientDetailProps {
   patient: PatientDetail;
   basePath: string;
+  /** Only a doctor is given this. */
+  limitsHref?: string;
 }
 
 export interface LinkStatusProps {

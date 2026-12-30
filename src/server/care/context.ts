@@ -19,6 +19,9 @@ const REFUSALS: Record<string, [number, string]> = {
   RP422: [403, "Only the owner of this alert can do that."],
   RP423: [409, "Acknowledge this alert first."],
   RP424: [400, "Choose another nurse or doctor from this patient's care team."],
+  RP430: [400, "Nothing to change."],
+  RP431: [409, "Resolve the open alert for this measurement first."],
+  RP432: [409, "Their own baseline is already in use."],
 };
 
 /** `unwrap` for staff calls. */

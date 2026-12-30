@@ -50,6 +50,8 @@ export interface PatientProfile extends Snapshot {
   health: HealthAnswers | null;
   medicines: Medicine[];
   watch: Watch;
+  /** An SpO2 entered below this is urgent for this patient. */
+  criticalSpo2: number;
 }
 
 export type ReadingStatus = "within" | "outside" | "unknown";
