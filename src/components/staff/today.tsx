@@ -13,7 +13,7 @@ import { forError } from "@/utils/common-service";
 import { ALERT_LEVELS, NOTIFICATION_REFRESH_MS, alertPath, patientPath } from "@/utils/constant";
 import { newest } from "@/utils/newest";
 import type { TodayProps } from "@/types/components/staff-type";
-import type { TodayAlert, TodayTask } from "@/types/today-type";
+import type { TodayAlert, TodayTask, UnlinkedPatient } from "@/types/today-type";
 import QueueRow from "./ui/queue-row";
 import TodayMetrics from "./ui/today-metrics";
 
@@ -58,6 +58,15 @@ const taskItem = (task: TodayTask, basePath: string) => ({
   detail: `Since ${task.since}`,
   status: <a href={`tel:${task.phone}`}>Call patient</a>,
   action: { label: "Open patient", href: patientPath(basePath, task.patientId), variant: "ghost" as const },
+});
+
+const unlinkedItem = (patient: UnlinkedPatient, basePath: string) => ({
+  name: patient.name,
+  meta: patient.meta,
+  reason: "Watch not linked",
+  detail: patient.lastWatchData ? `Last watch data ${patient.lastWatchData}` : "No watch data yet",
+  status: <a href={`tel:${patient.phone}`}>Call patient</a>,
+  action: { label: "View patient", href: patientPath(basePath, patient.patientId), variant: "ghost" as const },
 });
 
 /** The nurse's and doctor's home screen: open alerts by level, tasks and response figures. */
@@ -161,6 +170,18 @@ export default function Today({ initialData, basePath }: TodayProps) {
             <QueueRow key={task.id} item={taskItem(task, basePath)} />
           ))}
           {!data.tasks.length && <p className="border-t border-line-soft px-5 py-4 text-muted">No open tasks.</p>}
+        </section>
+        <section aria-label="Watch not linked">
+          <h2 className="flex items-center gap-2.5 border-t border-line bg-surface px-5 py-3.5 text-[15px] font-bold">
+            <Chip tone="gap">Not linked</Chip>
+            No watch data can arrive for these patients
+          </h2>
+          {data.unlinked.map((patient) => (
+            <QueueRow key={patient.patientId} item={unlinkedItem(patient, basePath)} />
+          ))}
+          {!data.unlinked.length && (
+            <p className="border-t border-line-soft px-5 py-4 text-muted">Every monitored patient is linked.</p>
+          )}
         </section>
       </Card>
       <TodayMetrics metrics={data.metrics} />

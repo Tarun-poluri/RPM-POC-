@@ -62,6 +62,9 @@ test("Today is sorted by level, lists tasks, and keeps to the care team", async 
       SELECT ${review.id}, 'watch_resting_hr', 'review', max(version), 'clinic',
         ${sql.json({ limit: 100, direction: "above", days: 2, readings: [{ day: dayBefore(1), value: 110 }] })},
         now(), now(), now() - interval '1 day' FROM rpm_threshold_versions`;
+    // A data gap belongs to a linked watch: without one the engine closes the task.
+    await sql`INSERT INTO rpm_watch_links (patient_id, linked, linked_at, last_synced_at)
+      VALUES (${review.id}, true, now() - interval '3 days', now() - interval '2 days')`;
     await sql`INSERT INTO rpm_tasks (patient_id, kind, since) VALUES (${review.id}, 'data_gap', ${dayBefore(2)})`;
   });
   await redFlag(urgent.id);

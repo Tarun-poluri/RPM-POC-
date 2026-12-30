@@ -44,6 +44,7 @@ export function guardRoute({ pathname, search, searchParams }: URL, role: Role |
     if (isUnder(pathname, PATIENT_AUTH_API_ROOT) || isUnder(pathname, STAFF_AUTH_API_ROOT)) {
       return { type: "allow" };
     }
+    // Under no root: open, such as the webhook, which checks a signature instead of a session.
     const api = API_ROOTS.find(({ root }) => isUnder(pathname, root));
     if (!api) {
       return { type: "allow" };

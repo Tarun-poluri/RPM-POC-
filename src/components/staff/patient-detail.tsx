@@ -110,6 +110,7 @@ export default function PatientDetail({ patient, basePath, limitsHref }: Patient
       />
       <div className="flex flex-wrap items-center gap-3 text-[15px]">
         <LinkStatus isLinked={patient.isLinked} />
+        <span className="text-muted">Last watch data: {patient.lastWatchData ?? "none yet"}</span>
         <span className="text-muted">{patient.limits}</span>
       </div>
       <Card title="Alerts" flush>

@@ -5,11 +5,13 @@ import type { TodayData, TodayMetrics } from "@/types/today-type";
 import { ALERT_RULES } from "@/utils/constant";
 import { toE164 } from "@/utils/phone";
 import { toAlert, toTask, type AlertRow, type TaskRow } from "./alerts";
-import { ageOn, careData, formatWhen } from "./context";
+import { ageOn, careData, formatWhen, one } from "./context";
 
 type PatientRow = { code: string; full_name: string; date_of_birth: string | null; phone: string };
 type OpenAlert = AlertRow & { owner_id: string | null; rpm_patients: PatientRow };
 type OpenTask = TaskRow & { patient_id: string; rpm_patients: PatientRow };
+type Link = { linked: boolean; last_synced_at: string | null };
+type MonitoredRow = PatientRow & { id: string; rpm_watch_links: Link | Link[] | null };
 
 const PATIENT = "rpm_patients(code, full_name, date_of_birth, phone)";
 const LEVEL_ORDER = { urgent: 0, review: 1 };
@@ -36,7 +38,11 @@ export async function getToday(): Promise<TodayData> {
       .order("level", { ascending: false })
       .order("opened_at"),
     supabase.from("rpm_tasks").select(`id, kind, since, patient_id, ${PATIENT}`).is("closed_at", null).order("since"),
-    supabase.from("rpm_patients").select("id", { count: "exact", head: true }).not("onboarded_at", "is", null),
+    supabase
+      .from("rpm_patients")
+      .select("id, code, full_name, date_of_birth, phone, rpm_watch_links(linked, last_synced_at)")
+      .not("onboarded_at", "is", null)
+      .order("code"),
     supabase
       .from("rpm_alerts")
       .select("id", { count: "exact", head: true })
@@ -44,7 +50,7 @@ export async function getToday(): Promise<TodayData> {
       .gte("resolved_at", `${dayKey(new Date())}T00:00:00+05:30`),
     supabase.rpc("rpm_team_metrics"),
   ]);
-  careData(monitored);
+  const patients = careData(monitored) as unknown as MonitoredRow[];
   careData(resolved);
   const figures = careData(metrics) as TodayMetrics;
   const now = new Date();
@@ -89,7 +95,22 @@ export async function getToday(): Promise<TodayData> {
         since: task.since,
       };
     }),
-    monitored: monitored.count ?? 0,
+    unlinked: patients.flatMap((row) => {
+      const link = one(row.rpm_watch_links);
+      if (link?.linked) {
+        return [];
+      }
+      return [
+        {
+          patientId: row.id,
+          name: row.full_name,
+          meta: meta(row),
+          phone: toE164(`+${row.phone}`),
+          lastWatchData: link?.last_synced_at ? formatWhen(link.last_synced_at) : null,
+        },
+      ];
+    }),
+    monitored: patients.length,
     resolvedToday: resolved.count ?? 0,
     metrics: { ...figures, rules: figures.rules.map((row) => ({ ...row, label: ALERT_RULES[row.rule] ?? row.rule })) },
   };

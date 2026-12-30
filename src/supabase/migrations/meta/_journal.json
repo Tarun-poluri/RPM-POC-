@@ -176,6 +176,20 @@
       "when": 1798632594440,
       "tag": "0024_thresholds_engine",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1798633735595,
+      "tag": "0025_lush_dust",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1798633767394,
+      "tag": "0026_watch_data",
+      "breakpoints": true
     }
   ]
 }

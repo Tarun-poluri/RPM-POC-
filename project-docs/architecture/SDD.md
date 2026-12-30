@@ -116,6 +116,20 @@ ROOK, WhatsApp, SMS and email have no credentials. Each sits behind one adapter 
 messages are recorded in `outbox` and shown as "test mode". ROOK events arrive at a signed webhook; the
 simulator sends the same shape. Nothing claims a message was sent.
 
+## Watch data
+- `POST /api/webhooks/rook` is the only endpoint that takes data without a session. The header `x-rook-signature`
+  is the hex HMAC-SHA256 of the body, keyed with `ROOK_WEBHOOK_SECRET`; with no secret set everything is refused
+  (401). **The header, the signature and the event shape are ours**: there is no ROOK account. Replace them in
+  `src/server/watch/rook-service.ts` once there are real payloads.
+- Events: `daily_summary` and `connection_revoked`, naming the patient by patient code in `user_id`. The write is
+  one function, `rpm_ingest_watch_event`, which only the service role may call.
+- Event ids count once. A reading goes on the India day of `recorded_at`; an earlier-recorded event for a day only
+  fills what is empty. Nothing is taken unless the watch is linked: only the event id, type and time are kept.
+- Only `garmin` gives heart rate, SpO2, breathing and sleep. Any other source gives steps alone (BR-05).
+- `last_synced_at` is when data arrived. After 12 hours without it, one `sync_nudge` per gap goes to `outbox` as
+  test mode; after 24 hours, a data-gap task. A watch that is not linked has neither, and shows on Today.
+- Connect and disconnect only record the link status (test mode).
+
 ## Assumptions and open questions
 | Ref | Assumption |
 |---|---|

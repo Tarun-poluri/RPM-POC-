@@ -112,6 +112,7 @@ export default function Patients({ list, basePath, addPatientHref }: PatientsPro
           </p>
         )}
       </Card>
+      <p className="text-[13px] text-muted">Watch links are in test mode: no Garmin account is connected.</p>
       <p className="text-[13px] text-muted">
         Showing {rows.length} of {list.patients.length} · a baseline needs 14 days of history and {BASELINE.MIN_DAYS} days of watch data out of{" "}
         {BASELINE.WINDOW}

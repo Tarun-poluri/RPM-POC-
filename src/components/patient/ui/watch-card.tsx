@@ -38,7 +38,7 @@ export default function WatchCard({ watch, fetchedAt }: WatchCardProps) {
       {linked && <WatchIcon />}
       <div className="min-w-0 flex-1" role="status">
         <p className="text-[17px] font-semibold">
-          {linked ? "Garmin watch connected" : "Garmin watch not connected"}
+          {linked ? "Garmin watch connected (test mode)" : "Garmin watch not connected"}
         </p>
         <p className="mt-0.5 text-sm text-muted">
           {!linked && "Your care team can't get new watch readings."}

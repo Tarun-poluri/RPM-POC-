@@ -187,6 +187,8 @@ export type PatientDetail = {
   phone: string;
   isSettingUp: boolean;
   isLinked: boolean;
+  /** When watch data last arrived. Null before any. */
+  lastWatchData: string | null;
   /** Clinic default limits, or which are the patient's own. */
   limits: string;
   baseline: PatientBaseline;
