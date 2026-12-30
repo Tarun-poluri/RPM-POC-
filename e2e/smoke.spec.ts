@@ -38,7 +38,11 @@ async function expectRenders(page: Page, route: string) {
 
 test.describe("smoke: every open screen renders", () => {
   for (const route of OPEN_ROUTES) {
-    test(`${route} renders without errors`, async ({ page }) => expectRenders(page, route));
+    test(`${route} renders without errors`, async ({ page }) => {
+      // The code screen is shown to staff who have given their password.
+      if (route === PUBLIC_PATH.STAFF_CODE) await signInStaff(page, "code");
+      await expectRenders(page, route);
+    });
   }
 });
 
@@ -51,7 +55,7 @@ test.describe("smoke: staff screens", () => {
   for (const { name, paths } of STAFF) {
     for (const route of Object.values(paths)) {
       test(`${route} renders with the sidebar`, async ({ page }) => {
-        await signInStaff(page.request, name);
+        await signInStaff(page, name);
         await expectRenders(page, route);
         await expect(page.getByRole("navigation", { name: "Main" })).toHaveCount(1);
       });

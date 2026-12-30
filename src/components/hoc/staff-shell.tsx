@@ -1,3 +1,4 @@
+import StaffIdle from "@/components/hoc/staff-idle";
 import StaffSignOut from "@/components/hoc/staff-sign-out";
 import AppSidebar from "@/components/ui/app-sidebar";
 import type { StaffShellProps } from "@/types/components/hoc-type";
@@ -24,6 +25,7 @@ export default function StaffShell({ nav, user, badge, live, children }: StaffSh
         </>
       }
     >
+      <StaffIdle />
       <main className="mx-auto flex w-full max-w-[1240px] flex-1 flex-col gap-[18px] px-7 pb-12 pt-7">
         {children}
       </main>

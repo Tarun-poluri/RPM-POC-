@@ -4,8 +4,8 @@ import { guardRoute } from "@/utils/route-guard";
 
 /** Route guard: verifies and refreshes the session, then allows, redirects by role, or refuses. */
 export default async function proxy(request: NextRequest) {
-  const { response, role, isDead } = await verifySession(request);
-  const action = guardRoute(request.nextUrl, role);
+  const { response, role, isVerified, isDead } = await verifySession(request);
+  const action = guardRoute(request.nextUrl, role, isVerified);
   const result = action.type === "allow" ? response : guardResponse(request, action, response);
 
   const goesToSignIn =

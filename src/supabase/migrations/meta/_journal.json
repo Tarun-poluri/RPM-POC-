@@ -43,6 +43,34 @@
       "when": 1798613923773,
       "tag": "0005_is_signed_up",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798616620298,
+      "tag": "0006_staff",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798616623018,
+      "tag": "0007_staff_access",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798616666570,
+      "tag": "0008_staff_read_policies",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798617360387,
+      "tag": "0009_staff_factor_note",
+      "breakpoints": true
     }
   ]
 }

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import Card from "@/components/ui/card";
 import { TextField } from "@/components/ui/form-field";
@@ -10,9 +10,8 @@ import PageHeader from "@/components/ui/page-header";
 import { useValidator } from "@/hooks/use-validator";
 import { signInStaff } from "@/store/actions/auth-action";
 import { useAppDispatch } from "@/store/hooks";
-import { forError, forSuccess } from "@/utils/common-service";
-import { PUBLIC_PATH, REDIRECT_PARAM } from "@/utils/constant";
-import { safeRedirect } from "@/utils/safe-redirect";
+import { forError, forSuccess, forWarning } from "@/utils/common-service";
+import { PUBLIC_PATH, REDIRECT_PARAM, SESSION_ENDED_PARAM, SESSION_IDLE } from "@/utils/constant";
 
 export default function StaffSignIn() {
   const router = useRouter();
@@ -22,6 +21,12 @@ export default function StaffSignIn() {
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get(SESSION_ENDED_PARAM) === SESSION_IDLE) {
+      forWarning("You were signed out after 30 minutes without activity.", SESSION_IDLE);
+    }
+  }, []);
+
   const signIn = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!isValid()) return;
@@ -30,10 +35,9 @@ export default function StaffSignIn() {
       const res = await dispatch(signInStaff(email, password));
       if (!res.success || !res.data) return;
       forSuccess(res.message);
-      // Back to the page they asked for, if it belongs to their role.
-      const root = res.data.next.slice(0, res.data.next.indexOf("/", 1));
-      const back = safeRedirect(new URLSearchParams(window.location.search).get(REDIRECT_PARAM), root);
-      router.replace(back ?? res.data.next);
+      // The page they asked for is carried on to the code screen.
+      const back = new URLSearchParams(window.location.search).get(REDIRECT_PARAM);
+      router.replace(back ? `${res.data.next}?${REDIRECT_PARAM}=${encodeURIComponent(back)}` : res.data.next);
     } catch (error) {
       forError((error as Error).message);
     } finally {

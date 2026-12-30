@@ -1,4 +1,5 @@
 import type { PatientAuthMode } from "@/types/api-type";
+import type { StaffFactor } from "@/types/staff-type";
 
 export interface PhoneCodeScreenProps {
   mode: PatientAuthMode;
@@ -10,3 +11,5 @@ export interface PhoneCodeScreenProps {
   /** Link to the other patient entry screen. */
   alternate: React.ReactNode;
 }
+
+export type StaffCodeProps = StaffFactor;

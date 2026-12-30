@@ -5,7 +5,13 @@ import { BehaviorSubject } from "rx";
 // for global loader service
 export const isLoading = new BehaviorSubject<boolean>(false);
 
-export const isDialogOpen = new BehaviorSubject<any>({
+export const isDialogOpen = new BehaviorSubject<{
+  open: boolean;
+  data: { message: string; title: string };
+  cancelText: string;
+  confirmText: string;
+  onConfirm: () => void;
+}>({
   open: false,
   data: { message: "Are you Sure?", title: "" },
   cancelText: "Cancel",

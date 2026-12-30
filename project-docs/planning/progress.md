@@ -14,7 +14,7 @@
 Already built before this run: patient module (sign-up, sign-in, setup, check-in, home, progress, profile).
 
 ## Phases
-- [ ] 1 Foundation
+- [x] 1 Foundation
 - [ ] 2 Patients
 - [ ] 3 Alert engine
 - [ ] 4 Alert workflow

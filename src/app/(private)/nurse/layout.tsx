@@ -1,6 +1,6 @@
 import StaffShell from "@/components/hoc/staff-shell";
 import { NURSE_PATH } from "@/utils/constant";
-import { NURSE } from "@/utils/mock-data/staff";
+import { getStaffUser } from "@/utils/staff-user";
 import type { ChildrenProps } from "@/types/components/common-type";
 
 const NAV = [
@@ -9,9 +9,10 @@ const NAV = [
   { label: "Add patient", href: NURSE_PATH.ADD_PATIENT },
 ];
 
-export default function NurseLayout({ children }: ChildrenProps) {
+export default async function NurseLayout({ children }: ChildrenProps) {
+  const user = await getStaffUser();
   return (
-    <StaffShell nav={NAV} user={NURSE} live>
+    <StaffShell nav={NAV} user={user} live>
       {children}
     </StaffShell>
   );
