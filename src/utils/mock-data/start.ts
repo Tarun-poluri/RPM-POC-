@@ -42,7 +42,6 @@ export const ROLE_FLOWS: RoleFlow[] = [
     summary: "First to respond. Gets Urgent alerts at once on WhatsApp and works a live queue in the app.",
     steps: [
       staffSignIn,
-      { label: "Login code", href: PUB.STAFF_CODE },
       { label: "Today queue", href: NU.HOME },
       { label: "Acknowledge, call, resolve", href: NU.ALERT },
     ],

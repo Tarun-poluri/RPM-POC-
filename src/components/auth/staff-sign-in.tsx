@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import SimpleReactValidator from "simple-react-validator";
@@ -11,7 +10,8 @@ import PageHeader from "@/components/ui/page-header";
 import { signInStaff } from "@/store/actions/auth-action";
 import { useAppDispatch } from "@/store/hooks";
 import { forError, forSuccess, forWarning } from "@/utils/common-service";
-import { PUBLIC_PATH, REDIRECT_PARAM, SESSION_ENDED_PARAM, SESSION_IDLE } from "@/utils/constant";
+import { REDIRECT_PARAM, SESSION_ENDED_PARAM, SESSION_IDLE } from "@/utils/constant";
+import { safeRedirect } from "@/utils/safe-redirect";
 
 export default function StaffSignIn() {
   const router = useRouter();
@@ -33,6 +33,19 @@ export default function StaffSignIn() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  // Both fields start empty, whatever the browser kept from before a reload or a step back.
+  useEffect(() => {
+    const clear = () => {
+      formRef.current?.reset();
+      setEmail("");
+      setPassword("");
+    };
+    clear();
+    window.addEventListener("pageshow", clear);
+    return () => window.removeEventListener("pageshow", clear);
+  }, []);
 
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get(SESSION_ENDED_PARAM) === SESSION_IDLE) {
@@ -50,9 +63,10 @@ export default function StaffSignIn() {
           return;
         }
         forSuccess(res.message);
-        // The page they asked for is carried on to the code screen.
-        const back = new URLSearchParams(window.location.search).get(REDIRECT_PARAM);
-        router.replace(back ? `${res.data.next}?${REDIRECT_PARAM}=${encodeURIComponent(back)}` : res.data.next);
+        // Back to the page they asked for, if it belongs to their role.
+        const root = res.data.next.slice(0, res.data.next.indexOf("/", 1));
+        const back = safeRedirect(new URLSearchParams(window.location.search).get(REDIRECT_PARAM), root);
+        router.replace(back ?? res.data.next);
       } catch (error) {
         forError((error as Error).message);
       } finally {
@@ -67,13 +81,19 @@ export default function StaffSignIn() {
   return (
     <>
       <Card className="w-full max-w-[440px] p-9!">
-        <form className="flex flex-col gap-[18px]" onSubmit={signIn} noValidate>
+        <form
+          ref={formRef}
+          className="flex flex-col gap-[18px]"
+          onSubmit={signIn}
+          autoComplete="off"
+          noValidate
+        >
           <PageHeader title="Sign in" subtitle="Nurses, doctors and admins." />
           <TextField
             label="Work email"
             onBlur={() => validator.current.showMessageFor("work email")}
             type="email"
-            autoComplete="username"
+            autoComplete="off"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             hint={validator.current.message("work email", email, "required|email")}
@@ -82,7 +102,7 @@ export default function StaffSignIn() {
             label="Password"
             onBlur={() => validator.current.showMessageFor("password")}
             type="password"
-            autoComplete="current-password"
+            autoComplete="new-password"
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             hint={validator.current.message("password", password, "required")}
@@ -90,9 +110,6 @@ export default function StaffSignIn() {
           <Button type="submit" size="lg" disabled={isLoading}>
             {isLoading ? "Please wait…" : "Sign in"}
           </Button>
-          <p className="text-center text-[15px] text-muted">
-            Clinic or platform admin? <Link href={PUBLIC_PATH.STAFF_SIGNUP}>Create an account</Link>
-          </p>
         </form>
       </Card>
       <p className="text-center text-sm text-muted">

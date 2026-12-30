@@ -1,7 +1,6 @@
 "use client";
 
 import type { PatientAuthMode } from "@/types/api-type";
-import type { StaffEnrolment } from "@/types/staff-type";
 import type { AdminSignUpInput } from "@/types/team-type";
 import { apiFailure } from "@/utils/api-failure";
 import { PATIENT_API, STAFF_API } from "@/utils/constant";
@@ -65,24 +64,6 @@ export const signOutStaff = () => async (dispatch: AppDispatch) => {
     dispatch(clearStaffPatient());
     dispatch(clearTeam());
     dispatch(clearNotifications());
-    return res.data;
-  } catch (error) {
-    return apiFailure(error);
-  }
-};
-
-export const startStaffEnrolment = () => async () => {
-  try {
-    const res = await API.post<StaffEnrolment>(STAFF_API.FACTOR);
-    return res.data;
-  } catch (error) {
-    return apiFailure(error);
-  }
-};
-
-export const verifyStaffCode = (code: string) => async () => {
-  try {
-    const res = await API.post<{ next: string }>(STAFF_API.CODE, { code });
     return res.data;
   } catch (error) {
     return apiFailure(error);

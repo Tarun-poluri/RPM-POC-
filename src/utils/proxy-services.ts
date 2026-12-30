@@ -23,8 +23,7 @@ const isAuthCookie = (name: string) => name.startsWith("sb-") && name.includes("
  * Checks the access token and its signature. A token that has expired, or is about to, is first
  * exchanged using the refresh token, and both cookies are rewritten on `response`.
  *
- * A verified staff session is also checked in the database: a deactivated member, another
- * authenticator or 30 idle minutes ends it here.
+ * A staff session is also checked in the database: a deactivated member or 30 idle minutes ends it here.
  */
 export async function verifySession(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -43,8 +42,7 @@ export async function verifySession(request: NextRequest) {
   });
   const { data, error } = await supabase.auth.getClaims();
   let role = data?.claims ? roleFromClaims(data.claims) : null;
-  const isVerified = data?.claims?.aal === "aal2";
-  if (role && role !== "patient" && isVerified && !isAuthApi(request.nextUrl.pathname)) {
+  if (role && role !== "patient" && !isAuthApi(request.nextUrl.pathname)) {
     // If the database can't be asked, the session is kept: row-level security still applies.
     const { data: state } = await supabase.rpc("rpm_staff_session", { p_touch: isActivity(request) });
     if (state === "idle" || state === "refused") {
@@ -54,7 +52,7 @@ export async function verifySession(request: NextRequest) {
   }
   // A tampered or dead session is removed. A network failure is not a reason to sign out.
   const isDead = hadSession && !role && !(error && isAuthRetryableFetchError(error));
-  return { response, role, isVerified, isDead };
+  return { response, role, isDead };
 }
 
 /** The response for a request the guard stopped, keeping renewed or removed cookies. */

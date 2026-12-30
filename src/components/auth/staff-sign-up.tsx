@@ -58,7 +58,6 @@ export default function StaffSignUp() {
     mobile: "",
     password: "",
     role: "",
-    setupCode: "",
   });
   const set = (key: keyof AdminSignUpInput, value: string) => setForm({ ...form, [key]: value });
   // Compared here, as a password may hold the characters that separate validator rules.
@@ -90,7 +89,7 @@ export default function StaffSignUp() {
     <>
       <Card className="w-full max-w-[520px] p-9!">
         <form className="flex flex-col gap-[18px]" onSubmit={signUp} noValidate>
-          <PageHeader title="Create an admin account" subtitle="Clinic and platform admins. You need the setup code." />
+          <PageHeader title="Create an admin account" subtitle="Clinic and platform admins." />
           <TextField
             label="Full name"
             onBlur={() => validator.current.showMessageFor("full name")}
@@ -144,15 +143,6 @@ export default function StaffSignUp() {
               set("role", ADMIN_SIGNUP_ROLES.find((role) => STAFF_ROLE_LABELS[role] === event.target.value) ?? "")
             }
             hint={validator.current.message("role", form.role, "required")}
-          />
-          <TextField
-            label="Setup code"
-            onBlur={() => validator.current.showMessageFor("setup code")}
-            type="password"
-            autoComplete="off"
-            value={form.setupCode}
-            onChange={(event) => set("setupCode", event.target.value)}
-            hint={validator.current.message("setup code", form.setupCode, "required")}
           />
           <Button type="submit" size="lg" disabled={isLoading}>
             {isLoading ? "Please wait…" : "Create account"}

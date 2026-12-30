@@ -1,14 +1,12 @@
 import { expect, test } from "@playwright/test";
 import { NURSE_PATH, PUBLIC_PATH, STAFF_API } from "../src/utils/constant";
 import {
-  anonClient,
   dataClient,
   passwordStep,
   savedStaff,
+  sessionFrom,
   signInStaff,
   staffEmail,
-  totp,
-  timeStep,
   withDatabase,
 } from "./auth";
 
@@ -26,8 +24,9 @@ const PATIENT_TABLES = [
   "rpm_onboarding_items",
   "rpm_outbox",
 ];
-/** Set up in one test and used by a later one. */
-let setUpSecret = "";
+/** The id Supabase gave this sign-in, from inside its access token. */
+const sessionId = (cookies: Parameters<typeof sessionFrom>[0]): string =>
+  JSON.parse(Buffer.from(sessionFrom(cookies).session.access_token.split(".")[1], "base64url").toString()).session_id;
 const loginFor = (login: string, page: string) => `${login}?redirect=${encodeURIComponent(page)}`;
 
 /** How many rows of each patient table this session can read. */
@@ -42,79 +41,42 @@ async function patientRows(name: string) {
   );
 }
 
-test("a password alone opens no staff page, endpoint or data", async ({ page }) => {
-  await signInStaff(page, "code");
-  await page.goto(NURSE_PATH.PATIENTS);
-  await expect(page).toHaveURL(loginFor(PUBLIC_PATH.STAFF_CODE, NURSE_PATH.PATIENTS));
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Set up your login code");
-  expect((await page.request.get(STAFF_API.SESSION)).status()).toBe(403);
-  expect((await patientRows("code")).every((count) => count === 0)).toBe(true);
-});
-
-test("the code screen needs a password first", async ({ page }) => {
-  await page.goto(PUBLIC_PATH.STAFF_CODE);
-  await expect(page).toHaveURL(PUBLIC_PATH.STAFF_LOGIN);
-});
-
-test("a nurse sets up the code, and neither a wrong nor a used code works", async ({ page }) => {
-  test.setTimeout(150_000);
+test("a password signs a nurse straight in to their role home", async ({ page }) => {
   await passwordStep(page.request, "setup");
-  await page.goto(PUBLIC_PATH.STAFF_CODE);
-  const setUp = page.getByRole("button", { name: "Set up authenticator app" });
-  const secretText = page.getByTestId("totp-secret");
-
-  // Left half-way, the set-up simply starts again with a new key.
-  await setUp.click();
-  const first = await secretText.innerText();
-  await page.reload();
-  await setUp.click();
-  await expect(secretText).not.toHaveText(first);
-  const secret = await secretText.innerText();
-  setUpSecret = secret;
-
-  const field = page.getByLabel("6-digit code");
-  const submit = page.getByRole("button", { name: "Sign in" });
-  await submit.click();
-  await expect(page.getByText("6-digit code is required")).toBeVisible();
-  await field.fill(totp(secret, timeStep() - 20));
-  await submit.click();
-  await expect(page.getByText("That code is wrong or has already been used.", { exact: false })).toBeVisible();
-
-  const code = totp(secret);
-  await field.fill(code);
-  await submit.click();
-  await expect(page).toHaveURL(NURSE_PATH.HOME, { timeout: 30_000 });
+  // The idle clock starts at sign-in, before any page is opened.
+  const id = sessionId(await page.context().cookies());
+  const [{ count }] = await withDatabase(
+    (sql) => sql`SELECT count(*)::int AS count FROM rpm_staff_sessions WHERE session_id = ${id}`,
+  );
+  expect(count).toBe(1);
+  await page.goto(NURSE_PATH.HOME);
+  await expect(page).toHaveURL(NURSE_PATH.HOME);
   await expect(page.getByText("Test Setup Nurse")).toBeVisible();
   await expect(page.getByText("· Nurse")).toBeVisible();
-  expect((await page.request.post(STAFF_API.FACTOR)).status()).toBe(409);
-
-  await page.context().clearCookies();
-  await passwordStep(page.request, "setup");
-  const reused = await page.request.post(STAFF_API.CODE, { data: { code } });
-  expect(reused.status()).toBe(401);
 });
 
-test("another authenticator needs a verified session, and even then gives no access", async () => {
-  const intruder = anonClient();
-  const signedIn = await intruder.auth.signInWithPassword({
-    email: staffEmail("setup"),
-    password: process.env.SEED_USER_PASSWORD!,
-  });
-  expect(signedIn.error).toBeNull();
-  const add = () => intruder.auth.mfa.enroll({ factorType: "totp", friendlyName: "intruder" });
-  expect((await add()).error).not.toBeNull();
+test("a signed-out token reads no staff data", async ({ page }) => {
+  await passwordStep(page.request, "setup");
+  const client = dataClient(await page.context().cookies());
+  expect((await client.from("rpm_patients").select("code")).data!.length).toBeGreaterThan(0);
+  expect((await page.request.post(STAFF_API.SIGN_OUT)).status()).toBe(200);
+  expect((await client.from("rpm_patients").select("code")).data).toEqual([]);
+});
 
-  // With the real code once, Supabase does allow a second authenticator.
-  const factors = await intruder.auth.mfa.listFactors();
-  const real = factors.data!.totp[0];
-  expect((await intruder.auth.mfa.challengeAndVerify({ factorId: real.id, code: totp(setUpSecret) })).error).toBeNull();
-  const added = await add();
-  expect(added.error).toBeNull();
-  const code = totp(added.data!.totp.secret);
-  expect((await intruder.auth.mfa.challengeAndVerify({ factorId: added.data!.id, code })).error).toBeNull();
-  expect((await intruder.rpc("rpm_register_factor")).data).toBe(false);
-  expect((await intruder.rpc("rpm_staff_session", { p_touch: true })).data).toBe("refused");
-  expect((await intruder.from("rpm_patients").select("code")).data).toEqual([]);
+test("the sign-in fields are empty after a reload, with no sign-up link", async ({ page }) => {
+  await page.goto(PUBLIC_PATH.STAFF_LOGIN);
+  await expect(page.getByRole("link", { name: "Create an account" })).toHaveCount(0);
+  const email = page.getByLabel("Work email");
+  const password = page.getByLabel("Password");
+  await expect(email).toHaveAttribute("autocomplete", "off");
+  await expect(password).toHaveAttribute("autocomplete", "new-password");
+  await page.waitForLoadState("networkidle");
+  await email.fill(staffEmail("form"));
+  await password.fill("typed-before-the-reload");
+  await page.reload();
+  await page.waitForLoadState("networkidle");
+  await expect(email).toHaveValue("");
+  await expect(password).toHaveValue("");
 });
 
 test("a care team reads its own patients, another team's nurse reads none", async () => {

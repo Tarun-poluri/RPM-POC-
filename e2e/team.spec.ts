@@ -2,13 +2,12 @@ import { expect, request, test, type APIRequestContext } from "@playwright/test"
 import {
   CLINIC_ADMIN_PATH,
   PUBLIC_PATH,
-  SIGNUP_ATTEMPTS,
   STAFF_API,
   STAFF_PATIENT_API,
   TEAM_API,
 } from "../src/utils/constant";
 import type { TeamData, TeamMember } from "../src/types/team-type";
-import { adminClient, dataClient, passwordStep, savedStaff, signInStaff, totp, withDatabase } from "./auth";
+import { adminClient, dataClient, savedStaff, signInStaff, withDatabase } from "./auth";
 
 test.describe.configure({ mode: "serial" });
 
@@ -17,13 +16,6 @@ const PREFIX = `e2e-made-${Date.now()}`;
 const madeEmail = (name: string) => `${PREFIX}-${name}@clinic.example`;
 const PASSWORD = `Pw1-${Math.random().toString(36).slice(2)}`;
 const account = (name: string) => ({ name: "Made By Test", email: madeEmail(name), mobile: "+919812345678", password: PASSWORD });
-const setupCode = () => {
-  const code = process.env.ADMIN_SIGNUP_CODE;
-  if (!code) {
-    throw new Error("Set ADMIN_SIGNUP_CODE in .env.local to run the sign-up tests.");
-  }
-  return code;
-};
 const madeStaff = () =>
   withDatabase((sql) => sql`SELECT email, role, status, care_team_id FROM rpm_staff WHERE email LIKE ${`${PREFIX}%`}`);
 
@@ -45,14 +37,11 @@ test.afterAll(async () => {
   }
 });
 
-test("an admin signs up with the setup code, and only an admin", async ({ page }) => {
-  await page.goto(PUBLIC_PATH.STAFF_LOGIN);
-  await page.getByRole("link", { name: "Create an account" }).click();
-  await expect(page).toHaveURL(PUBLIC_PATH.STAFF_SIGNUP);
+test("an admin signs up, and only an admin", async ({ page }) => {
+  await page.goto(PUBLIC_PATH.STAFF_SIGNUP);
   const submit = page.getByRole("button", { name: "Create account" });
   await submit.click();
   await expect(page.getByText("Full name is required")).toBeVisible();
-  await expect(page.getByText("Setup code is required")).toBeVisible();
 
   await page.getByLabel("Full name").fill("Made By Test");
   await page.getByLabel("Work email").fill(madeEmail("admin"));
@@ -63,11 +52,6 @@ test("an admin signs up with the setup code, and only an admin", async ({ page }
   await expect(page.getByText("Confirm password must match the password")).toBeVisible();
   await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
   await page.getByLabel("Role").selectOption("Clinic admin");
-  // The real code is put into the request here, so no test log ever holds it.
-  await page.getByLabel("Setup code").fill("filled-in-by-the-test");
-  await page.route(`**${STAFF_API.SIGN_UP}`, (route) =>
-    route.continue({ postData: JSON.stringify({ ...route.request().postDataJSON(), setupCode: setupCode() }) }),
-  );
   await submit.click();
   await expect(page.getByText("Account created. Please sign in.")).toBeVisible();
   await expect(page).toHaveURL(PUBLIC_PATH.STAFF_LOGIN);
@@ -77,12 +61,10 @@ test("an admin signs up with the setup code, and only an admin", async ({ page }
   expect(made[0]).toMatchObject({ role: "clinic_admin", status: "active", care_team_id: null });
 });
 
-test("sign-up refuses a missing or wrong code, other roles, weak passwords and a used email", async ({ request }) => {
+test("sign-up refuses other roles, weak passwords and a used email", async ({ request }) => {
   const post = (data: object) => request.post(STAFF_API.SIGN_UP, { data });
-  const good = { ...account("refused"), role: "platform_admin", setupCode: setupCode() };
+  const good = { ...account("refused"), role: "platform_admin" };
 
-  expect((await post({ ...good, setupCode: undefined })).status()).toBe(403);
-  expect((await post({ ...good, setupCode: "not-the-code" })).status()).toBe(403);
   for (const role of ["nurse", "doctor", "patient", "", ["clinic_admin"]]) {
     expect((await post({ ...good, role, app_metadata: { role: "clinic_admin" } })).status()).toBe(400);
   }
@@ -93,25 +75,21 @@ test("sign-up refuses a missing or wrong code, other roles, weak passwords and a
   expect(await madeStaff()).toHaveLength(1);
 });
 
-test("only a verified clinic admin reaches the team endpoint", async ({ baseURL, request: anonymous }) => {
+test("only a clinic admin reaches the team endpoint", async ({ baseURL, request: anonymous }) => {
   const body = { ...account("intruder"), role: "nurse" };
   expect((await anonymous.get(TEAM_API.LIST)).status()).toBe(401);
   expect((await anonymous.post(TEAM_API.LIST, { data: body })).status()).toBe(401);
 
   const nurse = await request.newContext({ baseURL, storageState: { cookies: savedStaff("nurse").cookies, origins: [] } });
-  const half = await request.newContext({ baseURL });
-  await passwordStep(half, "clinic-admin");
   const clinicAdmin = await request.newContext({
     baseURL,
     storageState: { cookies: savedStaff("clinic-admin").cookies, origins: [] },
   });
   const { members, careTeams } = await readTeam(clinicAdmin);
   const demoNurse = findMember({ members, careTeams, fetchedAt: 0 }, "e2e-nurse@clinic.example");
-  for (const api of [nurse, half]) {
-    expect((await api.get(TEAM_API.LIST)).status()).toBe(403);
-    expect((await api.post(TEAM_API.LIST, { data: { ...body, careTeamId: careTeams[0].id } })).status()).toBe(403);
-    expect((await api.patch(TEAM_API.member(demoNurse.id))).status()).toBe(403);
-  }
+  expect((await nurse.get(TEAM_API.LIST)).status()).toBe(403);
+  expect((await nurse.post(TEAM_API.LIST, { data: { ...body, careTeamId: careTeams[0].id } })).status()).toBe(403);
+  expect((await nurse.patch(TEAM_API.member(demoNurse.id))).status()).toBe(403);
 
   // The clinic admin can create no admin, and deactivate neither themselves nor another admin.
   for (const role of ["clinic_admin", "platform_admin", "patient"]) {
@@ -127,10 +105,10 @@ test("only a verified clinic admin reaches the team endpoint", async ({ baseURL,
   const taken = { ...body, email: "e2e-nurse@clinic.example", careTeamId: careTeams[0].id };
   expect((await clinicAdmin.post(TEAM_API.LIST, { data: taken })).status()).toBe(409);
   expect(await madeStaff()).toHaveLength(1);
-  await Promise.all([nurse.dispose(), half.dispose(), clinicAdmin.dispose()]);
+  await Promise.all([nurse.dispose(), clinicAdmin.dispose()]);
 });
 
-test("the clinic admin adds a nurse, who sets up a code at first sign-in", async ({ page, baseURL }) => {
+test("the clinic admin adds a nurse, who signs in with the password", async ({ page, baseURL }) => {
   await signInStaff(page, "clinic-admin");
   await page.goto(CLINIC_ADMIN_PATH.HOME);
   const submit = page.getByRole("button", { name: "Create account" });
@@ -150,10 +128,6 @@ test("the clinic admin adds a nurse, who sets up a code at first sign-in", async
   member = await request.newContext({ baseURL });
   const signIn = await member.post(STAFF_API.SIGN_IN, { data: { email: madeEmail("nurse"), password: PASSWORD } });
   expect(signIn.status()).toBe(200);
-  const setUp = await member.post(STAFF_API.FACTOR);
-  expect(setUp.status()).toBe(201);
-  const { secret } = (await setUp.json()).data;
-  expect((await member.post(STAFF_API.CODE, { data: { code: totp(secret) } })).status()).toBe(200);
   expect((await member.get(STAFF_PATIENT_API.LIST)).status()).toBe(200);
 });
 
@@ -181,16 +155,4 @@ test("a deactivated nurse loses access at once, and the record is kept", async (
       WHERE s.email = ${madeEmail("nurse")} AND a.action LIKE '%' || s.id || '%' ORDER BY a.created_at`,
   );
   expect(actions.map((entry) => entry.action.split(" account")[0])).toEqual(["Created nurse", "Deactivated nurse"]);
-});
-
-// Last, because it closes sign-up on this server for 15 minutes.
-test("wrong setup codes are limited, after which even the right one is refused", async ({ request }) => {
-  const post = (code: string) =>
-    request.post(STAFF_API.SIGN_UP, { data: { ...account("limited"), role: "clinic_admin", setupCode: code } });
-  const statuses: number[] = [];
-  for (let attempt = 0; attempt <= SIGNUP_ATTEMPTS.MAX; attempt += 1) {
-    statuses.push((await post("not-the-code")).status());
-  }
-  expect(statuses[statuses.length - 1]).toBe(429);
-  expect((await post(setupCode())).status()).toBe(429);
 });

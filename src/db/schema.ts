@@ -315,7 +315,7 @@ export const staff = table(
   ],
 );
 
-/** The one authenticator a staff member may use, and their last used code. No user can read this. */
+/** Unused since MFA was removed; kept so it can be restored. No user can read this. */
 export const staffSecurity = table("staff_security", {
   staffId: uuid("staff_id")
     .primaryKey()

@@ -219,7 +219,7 @@ export default function Team({ initialData }: TeamProps) {
                 {isLoading ? "Please wait…" : "Create account"}
               </Button>
               <p className="text-sm text-muted">
-                Give them the password yourself. Nothing is sent. They set up a login code at first sign-in.
+                Give them the password yourself. Nothing is sent.
               </p>
             </form>
           </Card>

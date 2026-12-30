@@ -1,4 +1,3 @@
-import { createHmac } from "node:crypto";
 import { expect, type APIRequestContext, type BrowserContext, type Cookie, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import { config } from "dotenv";
@@ -28,24 +27,11 @@ export async function signIn(request: APIRequestContext, patient = PATIENT) {
 
 /**
  * Test-only staff accounts, seeded by `npm run db:seed`. The demo accounts people sign in with
- * are never used, so their authenticators are left alone.
+ * are never used.
  */
 export const staffEmail = (name: string) => `e2e-${name}@clinic.example`;
 
-/** The six-digit code an authenticator app would show for `secret` (RFC 6238). */
-export function totp(secret: string, step = timeStep()) {
-  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
-  const bits = [...secret].map((char) => alphabet.indexOf(char).toString(2).padStart(5, "0")).join("");
-  const key = Buffer.from(bits.match(/.{8}/g)!.map((byte) => parseInt(byte, 2)));
-  const counter = Buffer.alloc(8);
-  counter.writeBigUInt64BE(BigInt(step));
-  const hash = createHmac("sha1", key).update(counter).digest();
-  const offset = hash[hash.length - 1] & 15;
-  return String((hash.readUInt32BE(offset) & 0x7fffffff) % 1_000_000).padStart(6, "0");
-}
-
-export const timeStep = () => Math.floor(Date.now() / 30_000);
-
+/** Signs a staff member in through the endpoint, keeping the session cookies in `request`. */
 export async function passwordStep(request: APIRequestContext, name: string) {
   const res = await request.post(STAFF_API.SIGN_IN, {
     data: { email: staffEmail(name), password: process.env.SEED_USER_PASSWORD },
@@ -53,8 +39,8 @@ export async function passwordStep(request: APIRequestContext, name: string) {
   expect(res.status()).toBe(200);
 }
 
-/** Sign-ins made once by `global-setup.ts`, because Supabase limits how often codes are checked. */
-export type SavedStaff = { cookies: Cookie[]; secret?: string; step?: number };
+/** Sign-ins made once by `global-setup.ts`, because Supabase limits how often passwords are checked. */
+export type SavedStaff = { cookies: Cookie[] };
 export const staffKey = (name: string) => `E2E_STAFF_${name.replace(/-/g, "_").toUpperCase()}`;
 export const savedStaff = (name: string): SavedStaff => JSON.parse(process.env[staffKey(name)]!);
 
@@ -84,7 +70,7 @@ const supabaseClient = (key: string, token?: string) =>
 export const dataClient = (cookies: Cookie[]) =>
   supabaseClient(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, sessionFrom(cookies).session.access_token);
 export const anonClient = () => supabaseClient(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!);
-/** Supabase's admin API, to reset the test accounts' authenticators. */
+/** Supabase's admin API, to remove accounts the tests make. */
 export const adminClient = () => supabaseClient(process.env.SUPABASE_SERVICE_ROLE_KEY!);
 
 /** A direct database connection that skips row-level security. For arranging tests only. */
