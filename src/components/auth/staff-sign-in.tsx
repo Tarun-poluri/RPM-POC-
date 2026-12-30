@@ -91,7 +91,7 @@ export default function StaffSignIn() {
             {isLoading ? "Please wait…" : "Sign in"}
           </Button>
           <p className="text-center text-[15px] text-muted">
-            Invited by your clinic? <Link href={PUBLIC_PATH.STAFF_INVITE}>Set up your account</Link>
+            Clinic or platform admin? <Link href={PUBLIC_PATH.STAFF_SIGNUP}>Create an account</Link>
           </p>
         </form>
       </Card>

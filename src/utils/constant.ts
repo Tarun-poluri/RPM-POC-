@@ -4,7 +4,8 @@ export const PUBLIC_PATH = {
   SIGNUP: "/signup",
   STAFF_LOGIN: "/staff/sign-in",
   STAFF_CODE: "/staff/code",
-  STAFF_INVITE: "/staff/invite",
+  /** Clinic and platform admins only, with the setup code. */
+  STAFF_SIGNUP: "/staff/sign-up",
 };
 
 export const PATIENT_PATH = {
@@ -69,12 +70,27 @@ export const PLATFORM_ADMIN_API_ROOT = "/api/platform-admin";
 export const STAFF_AUTH_API_ROOT = "/api/staff/auth";
 export const STAFF_API = {
   SIGN_IN: "/api/staff/auth/sign-in",
+  SIGN_UP: "/api/staff/auth/sign-up",
   SIGN_OUT: "/api/staff/auth/sign-out",
   FACTOR: "/api/staff/auth/factor",
   CODE: "/api/staff/auth/code",
   /** GET: who is signed in. POST: the user is active. */
   SESSION: "/api/staff/session",
 };
+
+/** The clinic admin's staff list. */
+export const TEAM_API = {
+  LIST: "/api/clinic-admin/team",
+  member: (id: string) => `/api/clinic-admin/team/${id}`,
+};
+/** The only roles the Team screen creates and deactivates. */
+export const TEAM_ROLES = ["nurse", "doctor"] as const;
+/** The only roles the sign-up page creates. */
+export const ADMIN_SIGNUP_ROLES = ["clinic_admin", "platform_admin"] as const;
+/** After this many wrong setup codes, sign-up is refused until the oldest is this old. */
+export const SIGNUP_ATTEMPTS = { MAX: 5, WINDOW_MS: 15 * 60 * 1000 };
+/** At least 8 characters with a letter and a number. 72 is the most Auth reads. */
+export const PASSWORD_PATTERN = /^(?=.*\p{L})(?=.*\d).{8,72}$/u;
 
 /** Patients of the signed-in nurse or doctor's care team. */
 export const STAFF_PATIENT_API = {

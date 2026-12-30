@@ -49,6 +49,28 @@ within 30 minutes. The database pins the first authenticator used, so one added 
 refuses a repeated code, which Supabase would accept. Resetting one means deleting the
 member's `rpm_staff_security` row and their Supabase factors.
 
+## Staff accounts (developer's decisions, replacing the invitations in the phase 7 spec)
+- Nurses and doctors never sign themselves up. A verified clinic admin creates them on the Team screen: full name,
+  email, mobile, role, care team, initial password. The authenticator is set up at first sign-in. There is no
+  forced password change yet.
+- `/staff/sign-up` creates clinic admins and platform admins only, and only with the setup code in the
+  server-only variable `ADMIN_SIGNUP_CODE`. Unset means closed. The code is compared in constant time; 5 wrong
+  codes in 15 minutes close sign-up for everyone until they age out. The count is held in the server process, so a
+  restart clears it and several instances count separately: move it to the database before running more than one.
+- The service-role key is read at run time by `src/server/supabase-admin.ts` only, after the caller is checked (a
+  verified, non-idle clinic admin, or the correct code). It creates the sign-in with the role in `app_metadata`,
+  writes the staff record and deactivates. No schema change was needed.
+- The team endpoint creates and deactivates nurses and doctors only. Admin accounts cannot be made or deactivated
+  there, so nobody can deactivate themselves; removing an admin needs a database change for now.
+- Deactivating sets `status = 'deactivated'` and keeps the record (BR-86). Row-level security, the route guard and
+  sign-in all read the status on each request, so access ends at once.
+- Passwords: 8 to 72 characters with a letter and a number. Never logged or returned. A used email answers 409.
+- Staff creation and deactivation are audited with the staff id, never a name.
+
+## For a later module (decided, not built)
+- An urgent check-in raises an open Review alert to Urgent instead of opening a second alert. The alert engine
+  still does both today.
+
 ## Integrations
 ROOK, WhatsApp, SMS and email have no credentials. Each sits behind one adapter with a test implementation:
 messages are recorded in `outbox` and shown as "test mode". ROOK events arrive at a signed webhook; the
@@ -64,6 +86,6 @@ simulator sends the same shape. Nothing claims a message was sent.
 | A-05 | OQ-12: every active nurse, then doctor, of the care team is notified; all may acknowledge. |
 | A-06 | OQ-13: Urgent goes to all channels at once; Review is in-app plus WhatsApp. |
 | A-07 | OQ-14: the 11 am rule applies on the next 11 am after the alert opens. Holidays are kept by the clinic admin. |
-| A-08 | OQ-34: staff join by invitation that expires after 7 days; on-call shifts run 09:00 to 09:00. |
+| A-08 | OQ-34: on-call shifts run 09:00 to 09:00. Staff accounts are not by invitation: see "Staff accounts". |
 | A-09 | OQ-18: no undo of check-ins, acknowledgements or resolutions in the POC. |
-| A-10 | Staff invitations are recorded and shown as a link in test mode, as no email service is set up. |
+| A-10 | No staff invitations or emails: the clinic admin sets an initial password and passes it on. |

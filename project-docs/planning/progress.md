@@ -23,6 +23,7 @@ Already built before this run: patient module (sign-up, sign-in, setup, check-in
 - [ ] 5 Watch data
 - [ ] 6 Simulator and platform admin
 - [ ] 7 Clinic admin
+  - [x] Team: staff accounts, admin sign-up, deactivation (feature/team)
 
 ## Phase 2 notes
 - The checklist leaves out kit, loan form and day-3 call: FEAT-10 puts them before the pilot.
@@ -47,6 +48,15 @@ Already built before this run: patient module (sign-up, sign-in, setup, check-in
 - Alerts carry `first_window_start` and `outcome`. The resolve module must set `outcome = 'false_alarm'` for "false alarm or device problem".
 - Excluded days cannot be removed yet (OQ-18). One exclusion covers 31 days at most.
 - Not built here: doctor-entered starting baseline (BR-29, thresholds module). Patient screens still use their own display placeholder for "usual range".
+
+## Phase 7 notes (team)
+- Developer's decisions replace the invitations: see "Staff accounts" in the SDD. Staff self sign-up was removed.
+- Still to do: on-call rota, public holidays, access and audit view.
+- Not built: password change or reset, resetting a member's authenticator, reactivating, adding care teams,
+  deactivating an admin.
+- Later module: an urgent check-in should raise an open Review alert to Urgent instead of opening a second alert.
+- `e2e/team.spec.ts` leaves its accounts as deactivated staff rows with no sign-in (audit records are
+  append-only), and closes sign-up on the tested server for 15 minutes. Use a fresh server for each run.
 
 ## Known issues
 - Production build only: after staff sign-out the address can keep `?redirect=` (cached sign-in page). Test "staff sign in on the form and return to the page they asked for" fails there on that check.

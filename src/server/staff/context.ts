@@ -28,6 +28,21 @@ export async function requireStaff() {
   return { supabase, member };
 }
 
+/**
+ * A clinic admin who has entered their code and is not idle. Checked here as well as in the route
+ * guard, because what follows uses the service-role key.
+ */
+export async function requireClinicAdmin() {
+  const staff = await requireStaff();
+  if (staff.member.role !== "clinic_admin") {
+    throw new AppError(403, ERROR_MESSAGE.FORBIDDEN);
+  }
+  if (unwrap(await staff.supabase.rpc("rpm_staff_session", { p_touch: false })) !== "ok") {
+    throw new AppError(403, ERROR_MESSAGE.FORBIDDEN);
+  }
+  return staff;
+}
+
 /** A nurse or doctor with a care team: the only staff who see patients (BR-81, BR-83). */
 export async function requireClinician() {
   const staff = await requireStaff();

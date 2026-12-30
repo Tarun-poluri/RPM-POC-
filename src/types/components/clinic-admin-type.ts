@@ -1,4 +1,5 @@
-import type { AuditEntry, Shift, Member, CARE_TEAMS } from "@/utils/mock-data/admin";
+import type { TeamData } from "@/types/team-type";
+import type { AuditEntry, Shift } from "@/utils/mock-data/admin";
 import type { KeyValue } from "@/types/ui-type";
 
 export interface AccessProps {
@@ -12,6 +13,5 @@ export interface OnCallProps {
 }
 
 export interface TeamProps {
-  members: Member[];
-  teams: typeof CARE_TEAMS;
+  initialData: TeamData;
 }

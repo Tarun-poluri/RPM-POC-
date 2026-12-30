@@ -49,7 +49,6 @@ export const ROLE_FLOWS: RoleFlow[] = [
     also: [
       { label: "Patients", href: NU.PATIENTS },
       { label: "Add a patient at the clinic", href: NU.ADD_PATIENT },
-      { label: "Accept an invitation", href: PUB.STAFF_INVITE },
     ],
   },
   {
@@ -66,8 +65,9 @@ export const ROLE_FLOWS: RoleFlow[] = [
     role: "Clinic admin",
     summary: "Runs the team and the rota. Sees patient codes only, never readings or symptoms.",
     steps: [
+      { label: "Admin sign-up", href: PUB.STAFF_SIGNUP },
       staffSignIn,
-      { label: "Team and invites", href: CA.HOME },
+      { label: "Team", href: CA.HOME },
       { label: "On-call and holidays", href: CA.ON_CALL },
       { label: "Access requests and audit", href: CA.ACCESS },
     ],
