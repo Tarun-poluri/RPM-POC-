@@ -1,8 +1,16 @@
 import "server-only";
 import { AppError } from "@/server/errors/app-error";
 import type { PatientAuthMode } from "@/types/api-type";
-import { CODE_PATTERN } from "@/utils/constant";
-import { isMobile } from "@/utils/form-rules";
+import { CODE_PATTERN, MOBILE_PATTERN } from "@/utils/constant";
+import { isValidPhoneNumber } from "libphonenumber-js";
+
+/** A number in E.164 form, e.g. "+919000000001". */
+export const isMobile = (value: string) => {
+  if (!value.startsWith("+")) {
+    return false;
+  }
+  return value.startsWith("+91") ? MOBILE_PATTERN.test(value.slice(3)) : isValidPhoneNumber(value);
+};
 
 function parseMobile(value: unknown): string {
   if (typeof value !== "string" || !isMobile(value)) {

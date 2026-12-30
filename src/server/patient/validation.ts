@@ -6,13 +6,33 @@ import {
   BREATHLESSNESS_OPTIONS,
   CONDITION_OPTIONS,
   GENDER_OPTIONS,
+  AGE,
+  LIMITS,
+  SPO2,
   OXYGEN_OPTIONS,
   REMINDER_OPTIONS,
   SMOKING_OPTIONS,
 } from "@/utils/constant";
-import { FORM_MESSAGES, LIMITS, isBirthDate, isFilled, isMobile, isName, isSpo2 } from "@/utils/form-rules";
+import { isMobile } from "@/server/patient/auth-validation";
 
 type Body = Record<string, unknown>;
+
+const isFilled = (value: string) => value.trim().length > 0;
+/** Letters in any language, with spaces, dots, apostrophes and hyphens. */
+const isName = (value: string) => /^\p{L}[\p{L}\p{M} .'-]+$/u.test(value.trim());
+const yearsAgo = (years: number) => {
+  const date = new Date();
+  date.setFullYear(date.getFullYear() - years);
+  return date.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+};
+const isBirthDate = (value: string) => {
+  // The round trip rejects days that do not exist, such as 30 February.
+  const date = new Date(`${value}T00:00:00Z`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || Number.isNaN(date.getTime()) || !date.toISOString().startsWith(value)) {
+    return false;
+  }
+  return value >= yearsAgo(AGE.MAX) && value <= yearsAgo(AGE.MIN);
+};
 
 const invalid = (message: string) => new AppError(400, message);
 
@@ -92,8 +112,8 @@ export function parseWatch(body: Body) {
 export function parseCheckin(body: Body): CheckinInput {
   const spo2 = body.spo2 === null || body.spo2 === undefined ? null : Number(body.spo2);
   // A typing check only, not a clinical limit (OQ-17).
-  if (spo2 !== null && !isSpo2(String(spo2))) {
-    throw invalid(`SpO2 ${FORM_MESSAGES.spo2}`);
+  if (spo2 !== null && !(Number.isInteger(spo2) && spo2 >= SPO2.MIN && spo2 <= SPO2.MAX)) {
+    throw invalid(`SpO2 must be a number from ${SPO2.MIN} to ${SPO2.MAX}`);
   }
   if (typeof body.note === "string" && body.note.length > LIMITS.NOTE) {
     throw invalid("The note is too long.");

@@ -1,22 +1,21 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import SimpleReactValidator from "simple-react-validator";
 import { Button } from "@/components/ui/button";
 import Card from "@/components/ui/card";
 import { TextField } from "@/components/ui/form-field";
 import Notice from "@/components/ui/notice";
 import StatusIcon from "@/components/ui/status-icon";
-import { useValidator } from "@/hooks/use-validator";
 import { completeSetup, setWatchLink } from "@/store/actions/patient-action";
 import { forError, forSuccess } from "@/utils/common-service";
-import { PATIENT_PATH } from "@/utils/constant";
+import { PATIENT_PATH, LIMITS } from "@/utils/constant";
 import PatientPage from "./ui/patient-page";
 import StepProgress from "./ui/step-progress";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { setProfile } from "@/store/reducers/patient-reducer";
 import { newest } from "@/utils/newest";
-import { LIMITS } from "@/utils/form-rules";
 import type { WatchProps } from "@/types/components/patient-type";
 
 const STEPS = [
@@ -33,26 +32,41 @@ export default function Watch({ initialData, isSetup = true }: WatchProps) {
     dispatch(setProfile(profile));
   }, [dispatch, profile]);
   const router = useRouter();
-  const { message, isValid } = useValidator();
+  const validator = useRef(
+    new SimpleReactValidator({
+      messages: {
+        email: ":attribute must be a valid email address",
+        max: ":attribute is too long",
+      },
+      element: (text: string) => (
+        <span role="alert" className="mt-1.5 block text-sm font-medium text-urgent-dark">
+          {text.charAt(0).toUpperCase() + text.slice(1)}
+        </span>
+      ),
+    }),
+  );
+  const [, forceUpdate] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
   const [email, setEmail] = useState(profile.email);
   const { linked } = profile.watch;
 
   const toggle = async () => {
-    if (!linked && !isValid()) {
-      return;
-    }
-    setIsLoading(true);
-    try {
-      const res = await dispatch(setWatchLink(!linked, email));
-      if (!res.success) {
-        return;
+    if (linked || validator.current.allValid()) {
+      setIsLoading(true);
+      try {
+        const res = await dispatch(setWatchLink(!linked, email));
+        if (!res.success) {
+          return;
+        }
+        forSuccess(res.message);
+      } catch (error) {
+        forError((error as Error).message);
+      } finally {
+        setIsLoading(false);
       }
-      forSuccess(res.message);
-    } catch (error) {
-      forError((error as Error).message);
-    } finally {
-      setIsLoading(false);
+    } else {
+      validator.current.showMessages();
+      forceUpdate((prev) => prev + 1);
     }
   };
 
@@ -96,6 +110,7 @@ export default function Watch({ initialData, isSetup = true }: WatchProps) {
           </ol>
           <TextField
             label="Email for your Garmin account"
+            onBlur={() => validator.current.showMessageFor("email")}
             type="email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
@@ -103,7 +118,7 @@ export default function Watch({ initialData, isSetup = true }: WatchProps) {
               <>
                 No email? A family member&apos;s email can be used, with your written consent recorded by
                 your nurse.
-                {message("Email", email, `email|max:${LIMITS.EMAIL}`)}
+                {validator.current.message("email", email, `email|max:${LIMITS.EMAIL}`)}
               </>
             }
           />

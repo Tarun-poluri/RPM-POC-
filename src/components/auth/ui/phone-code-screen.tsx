@@ -1,8 +1,10 @@
 "use client";
 
 import Image from "next/image";
+import { isValidPhoneNumber } from "libphonenumber-js";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import SimpleReactValidator from "simple-react-validator";
 import Footer from "@/components/hoc/footer";
 import Header from "@/components/hoc/header";
 import PhoneField from "@/components/ui/phone-field";
@@ -12,9 +14,8 @@ import { TextField } from "@/components/ui/form-field";
 import Notice from "@/components/ui/notice";
 import { sendCode, verifyCode } from "@/store/actions/auth-action";
 import { forError, forSuccess } from "@/utils/common-service";
-import { useValidator } from "@/hooks/use-validator";
 import { useAppDispatch } from "@/store/hooks";
-import { REDIRECT_PARAM } from "@/utils/constant";
+import { REDIRECT_PARAM, MOBILE_PATTERN } from "@/utils/constant";
 import { ROLE_ROUTES } from "@/utils/roles";
 import { safeRedirect } from "@/utils/safe-redirect";
 import type { PhoneCodeScreenProps } from "@/types/components/auth-type";
@@ -29,7 +30,34 @@ export default function PhoneCodeScreen({
   alternate,
 }: PhoneCodeScreenProps) {
   const router = useRouter();
-  const { message, isValid, reset } = useValidator();
+  const validator = useRef(
+    new SimpleReactValidator({
+      messages: {
+        required: ":attribute is required",
+        mobile: ":attribute must be a valid number for the chosen country",
+        regex: ":attribute must be 6 digits",
+      },
+      element: (text: string) => (
+        <span role="alert" className="mt-1.5 block text-sm font-medium text-urgent-dark">
+          {text.charAt(0).toUpperCase() + text.slice(1)}
+        </span>
+      ),
+      validators: {
+        // India: 10 digits starting 6 to 9. Other countries: the numbering plan.
+        mobile: {
+          message: "",
+          rule: (value: string) =>
+            value.startsWith("+91") ? MOBILE_PATTERN.test(value.slice(3)) : isValidPhoneNumber(value),
+        },
+      },
+    }),
+  );
+  const [, forceUpdate] = useState(0);
+  /** Forgets the fields and hides their messages. */
+  const reset = () => {
+    validator.current.purgeFields();
+    validator.current.hideMessages();
+  };
   const [mobile, setMobile] = useState("");
   const [code, setCode] = useState("");
   const [codeSent, setCodeSent] = useState(false);
@@ -77,13 +105,15 @@ export default function PhoneCodeScreen({
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
-    if (!isValid()) {
-      return;
-    }
-    if (!codeSent) {
-      requestCode();
+    if (validator.current.allValid()) {
+      if (!codeSent) {
+        requestCode();
+      } else {
+        signIn();
+      }
     } else {
-      signIn();
+      validator.current.showMessages();
+      forceUpdate((prev) => prev + 1);
     }
   };
 
@@ -111,19 +141,21 @@ export default function PhoneCodeScreen({
               <form className="flex flex-col gap-[18px]" onSubmit={handleSubmit} noValidate>
                 <PhoneField
                   label="Mobile number"
+                  onBlur={() => validator.current.showMessageFor("mobile number")}
                   readOnly={codeSent}
                   value={mobile}
                   onChange={setMobile}
                   hint={
                     <>
                       {codeSent && <TextButton onClick={changeNumber}>Change number</TextButton>}
-                      {message("Mobile number", mobile, "required|mobile")}
+                      {validator.current.message("mobile number", mobile, "required|mobile")}
                     </>
                   }
                 />
                 {codeSent && (
                   <TextField
                     label="6-digit code"
+                    onBlur={() => validator.current.showMessageFor("6-digit code")}
                     inputMode="numeric"
                     autoComplete="one-time-code"
                     maxLength={6}
@@ -136,7 +168,7 @@ export default function PhoneCodeScreen({
                         <TextButton onClick={requestCode} disabled={isLoading}>
                           Send it again
                         </TextButton>
-                        {message("6-digit code", code, "required|otp")}
+                        {validator.current.message("6-digit code", code, "required|regex:^\\d{6}$")}
                       </>
                     }
                   />

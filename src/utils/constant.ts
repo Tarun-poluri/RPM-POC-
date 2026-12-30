@@ -196,3 +196,8 @@ export const ERROR_MESSAGE = {
   SIGNED_OUT: "Please sign in again.",
   FORBIDDEN: "Your account can't open this.",
 };
+
+/** Field limits. Placeholders: the checks on date of birth and phone numbers are not decided (OQ-34). */
+export const LIMITS = { NAME: 100, CITY: 100, RELATIONSHIP: 40, MEDICINE: 100, EMAIL: 100, NOTE: 500, WATCH: 100 };
+export const AGE = { MIN: 18, MAX: 110 };
+export const SPO2 = { MIN: 50, MAX: 100 };

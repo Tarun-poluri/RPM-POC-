@@ -1,12 +1,12 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import SimpleReactValidator from "simple-react-validator";
 import { Button, ButtonLink } from "@/components/ui/button";
 import Card from "@/components/ui/card";
 import Notice from "@/components/ui/notice";
 import OptionCard from "@/components/ui/option-card";
-import { useValidator } from "@/hooks/use-validator";
 import { giveConsent } from "@/store/actions/patient-action";
 import { forError, forSuccess } from "@/utils/common-service";
 import { PATIENT_PATH } from "@/utils/constant";
@@ -26,28 +26,42 @@ export default function Consent({ initialData, readOnly = false }: ConsentProps)
     dispatch(setProfile(profile));
   }, [dispatch, profile]);
   const router = useRouter();
-  const { message, isValid } = useValidator();
+  const validator = useRef(
+    new SimpleReactValidator({
+      messages: {
+        accepted: ":attribute is required",
+      },
+      element: (text: string) => (
+        <span role="alert" className="mt-1.5 block text-sm font-medium text-urgent-dark">
+          {text.charAt(0).toUpperCase() + text.slice(1)}
+        </span>
+      ),
+    }),
+  );
+  const [, forceUpdate] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
   const [monitoring, setMonitoring] = useState(false);
   const [sharing, setSharing] = useState(false);
   const { consentedOn } = profile;
 
   const agree = async () => {
-    if (!isValid()) {
-      return;
-    }
-    setIsLoading(true);
-    try {
-      const res = await dispatch(giveConsent());
-      if (!res.success) {
-        return;
+    if (validator.current.allValid()) {
+      setIsLoading(true);
+      try {
+        const res = await dispatch(giveConsent());
+        if (!res.success) {
+          return;
+        }
+        forSuccess(res.message);
+        router.push(PATIENT_PATH.DETAILS);
+      } catch (error) {
+        forError((error as Error).message);
+      } finally {
+        setIsLoading(false);
       }
-      forSuccess(res.message);
-      router.push(PATIENT_PATH.DETAILS);
-    } catch (error) {
-      forError((error as Error).message);
-    } finally {
-      setIsLoading(false);
+    } else {
+      validator.current.showMessages();
+      forceUpdate((prev) => prev + 1);
     }
   };
 
@@ -78,7 +92,7 @@ export default function Consent({ initialData, readOnly = false }: ConsentProps)
                   label="I agree to monitoring"
                   description="Collect my check-ins and watch readings."
                 />
-                {message("Consent to monitoring", monitoring, "accepted")}
+                {validator.current.message("consent to monitoring", monitoring, "accepted")}
               </div>
               <div>
                 <OptionCard
@@ -88,7 +102,7 @@ export default function Consent({ initialData, readOnly = false }: ConsentProps)
                   label="I agree to share with my care team"
                   description="My nurse and doctor can see them."
                 />
-                {message("Consent to sharing", sharing, "accepted")}
+                {validator.current.message("consent to sharing", sharing, "accepted")}
               </div>
             </>
           )}

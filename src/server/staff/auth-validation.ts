@@ -1,6 +1,6 @@
 import "server-only";
 import { AppError } from "@/server/errors/app-error";
-import { isCode } from "@/utils/form-rules";
+import { CODE_PATTERN } from "@/utils/constant";
 
 export function parseStaffSignIn(body: Record<string, unknown>) {
   const { email, password } = body;
@@ -12,7 +12,7 @@ export function parseStaffSignIn(body: Record<string, unknown>) {
 
 export function parseStaffCode(body: Record<string, unknown>) {
   const code = typeof body.code === "string" ? body.code.replace(/\s/g, "") : "";
-  if (!isCode(code)) {
+  if (!CODE_PATTERN.test(code)) {
     throw new AppError(400, "Enter the 6-digit code.");
   }
   return code;
