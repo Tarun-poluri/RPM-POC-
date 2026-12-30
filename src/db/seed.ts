@@ -1,6 +1,7 @@
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import { client, db } from "./index";
 import { seedStaff } from "./seed-staff";
+import { seedThresholds } from "./seed-thresholds";
 import { careTeams, medicines, patients, staff, watchDaily } from "./schema";
 
 /** Invented people and readings on the Supabase test phone numbers. Safe to run again. */
@@ -22,6 +23,8 @@ const DAYS = 28;
 const wobble = (day: number, spread: number) => ((day * 7) % (spread * 2 + 1)) - spread;
 
 async function seed() {
+  // First: the engine refuses check-ins and ticks without a thresholds version.
+  await seedThresholds();
   const team = { name: "Pulmonary A (demo)", clinicName: "Demo Clinic", clinicPhone: "[CLINIC NUMBER]", isDemo: true };
 
   await db.insert(careTeams).values(team).onConflictDoUpdate({ target: careTeams.name, set: team });

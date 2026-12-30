@@ -1,16 +1,48 @@
 import { ButtonLink } from "@/components/ui/button";
 import Card from "@/components/ui/card";
+import Chip from "@/components/ui/chip";
 import DataTable from "@/components/ui/data-table";
 import KeyValueList from "@/components/ui/key-value-list";
 import PageHeader from "@/components/ui/page-header";
 import type { PatientDetailProps } from "@/types/components/staff-type";
 import type { Column } from "@/types/components/ui-type";
-import type { StaffCheckin, WatchDay } from "@/types/staff-patient-type";
-import { patientSetupPath } from "@/utils/constant";
+import type { StaffAlert, StaffCheckin, WatchDay } from "@/types/staff-patient-type";
+import { ALERT_LEVELS, ALERT_STATUSES, patientSetupPath } from "@/utils/constant";
 import BaselineStatus from "./ui/baseline-status";
 import LinkStatus from "./ui/link-status";
 
 const enteredBy = (row: StaffCheckin) => (row.byFamily ? "Filled in by family member" : "Entered by patient");
+
+const ALERT_COLUMNS: Column<StaffAlert>[] = [
+  {
+    header: "Level",
+    width: "12%",
+    render: (row) => <Chip tone={row.level}>{ALERT_LEVELS[row.level]}</Chip>,
+  },
+  {
+    header: "Rule and values",
+    width: "52%",
+    render: (row) => (
+      <>
+        <b className="block">{row.rule}</b>
+        {row.values}
+        <span className="block text-[13px] text-muted">{row.limits}</span>
+      </>
+    ),
+  },
+  { header: "Recorded", width: "18%", render: (row) => row.window },
+  {
+    header: "Status",
+    width: "18%",
+    render: (row) => (
+      <>
+        {ALERT_STATUSES[row.status]}
+        <span className="block text-[13px] text-muted">Opened {row.openedAt}</span>
+        {row.raisedAt && <span className="block text-[13px] text-muted">Raised to Urgent {row.raisedAt}</span>}
+      </>
+    ),
+  },
+];
 
 const CHECKIN_COLUMNS: Column<StaffCheckin>[] = [
   { header: "When", width: "18%", render: (row) => row.at },
@@ -69,6 +101,18 @@ export default function PatientDetail({ patient, basePath }: PatientDetailProps)
         <LinkStatus isLinked={patient.isLinked} />
         <BaselineStatus validDays={patient.validDays} />
       </div>
+      <Card title="Alerts" flush>
+        {patient.alerts.length ? (
+          <DataTable columns={ALERT_COLUMNS} rows={patient.alerts} rowKey={(row) => row.id} minWidth={720} />
+        ) : (
+          <Empty text="No alerts." />
+        )}
+      </Card>
+      {patient.tasks.length > 0 && (
+        <Card title="Tasks">
+          <KeyValueList items={patient.tasks.map((task) => ({ label: task.label, value: `Since ${task.since}` }))} />
+        </Card>
+      )}
       <Card title="Recent check-ins" flush>
         {patient.checkins.length ? (
           <DataTable columns={CHECKIN_COLUMNS} rows={patient.checkins} rowKey={(row) => row.id} minWidth={720} />

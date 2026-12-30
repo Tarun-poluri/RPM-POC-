@@ -74,6 +74,24 @@ export type WatchDay = {
   steps: string;
 };
 
+export type StaffAlert = {
+  id: string;
+  level: "urgent" | "review";
+  status: "open" | "acknowledged" | "resolved";
+  rule: string;
+  /** The values that fired the rule. */
+  values: string;
+  /** When those values were recorded. */
+  window: string;
+  /** Whose limits applied: the clinic default or the patient's own. */
+  limits: string;
+  openedAt: string;
+  /** When a check-in raised it from Review to Urgent. */
+  raisedAt: string | null;
+};
+
+export type StaffTask = { id: string; label: string; since: string };
+
 export type PatientDetail = {
   id: string;
   code: string;
@@ -83,6 +101,8 @@ export type PatientDetail = {
   isSettingUp: boolean;
   isLinked: boolean;
   validDays: number;
+  alerts: StaffAlert[];
+  tasks: StaffTask[];
   details: { label: string; value: string }[];
   health: { label: string; value: string }[];
   medicines: { label: string; value: string }[];

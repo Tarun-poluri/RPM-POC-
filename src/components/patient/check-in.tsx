@@ -15,6 +15,7 @@ import type { CheckinInput } from "@/types/patient-type";
 import { forError, forSuccess } from "@/utils/common-service";
 import { BREATHING_OPTIONS, PATIENT_PATH, LIMITS, SPO2 } from "@/utils/constant";
 import { formatDay } from "@/utils/format";
+import { THRESHOLDS } from "@/utils/thresholds";
 import FieldGroup from "./ui/field-group";
 import PatientPage from "./ui/patient-page";
 import WatchCard from "./ui/watch-card";
@@ -51,7 +52,9 @@ export default function CheckIn({ initialData }: CheckInProps) {
   const [spo2, setSpo2] = useState("");
   const [byFamily, setByFamily] = useState(false);
   const [note, setNote] = useState<string | null>(null);
-  const isMuchWorse = breathing === "much_worse";
+  const isRedFlag = THRESHOLDS.redFlags.breathing.some((value) => value === breathing);
+  const isCriticalSpo2 = Number(spo2) >= SPO2.MIN && Number(spo2) < THRESHOLDS.criticalSpo2;
+  const warning = <b>This is a warning sign. When you send, we&apos;ll show you who to call now.</b>;
   const today = formatDay(new Date(initialData.fetchedAt).toISOString());
 
   const send = async (event: React.FormEvent) => {
@@ -109,9 +112,9 @@ export default function CheckIn({ initialData }: CheckInProps) {
                 />
               ))}
               {validator.current.message("breathing answer", breathing, "required")}
-              {isMuchWorse && (
+              {isRedFlag && (
                 <Notice tone="danger" role="status">
-                  <b>This is a warning sign. When you send, we&apos;ll show you who to call now.</b>
+                  {warning}
                 </Notice>
               )}
             </FieldGroup>
@@ -155,6 +158,11 @@ export default function CheckIn({ initialData }: CheckInProps) {
                   max: SPO2_MESSAGE,
                 },
               })}
+              {isCriticalSpo2 && (
+                <Notice tone="danger" role="status">
+                  {warning}
+                </Notice>
+              )}
               <ChoiceRow
                 type="checkbox"
                 label="A family member filled this in"

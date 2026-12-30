@@ -13,7 +13,7 @@ export default function CallNow({ initialData }: CallNowProps) {
       <div>
         <h1 className="text-[38px] font-bold leading-[1.1] text-urgent-dark">Please get help now</h1>
         <p className="mt-2.5 text-[19px] leading-[1.45]">
-          You said your breathing is much worse than usual. Don&apos;t wait for a call back.
+          Your check-in has a warning sign. Don&apos;t wait for a call back.
         </p>
       </div>
       <div className="grid grid-cols-2 gap-3">
@@ -31,7 +31,7 @@ export default function CallNow({ initialData }: CallNowProps) {
       </div>
       <Card className="flex flex-col items-start gap-3">
         <p className="text-[17px] leading-normal">
-          Your check-in has been saved. <b>Call your care team too.</b>
+          Your check-in has been saved and flagged for your care team. <b>Call them too.</b>
         </p>
         {initialData.clinicPhone && (
           <ButtonLink href={`tel:${initialData.clinicPhone}`} variant="ghost">

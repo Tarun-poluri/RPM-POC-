@@ -5,19 +5,24 @@ import { requirePatient, unwrap } from "./context";
 
 export async function createCheckin(input: CheckinInput) {
   const { supabase, patient } = await requirePatient();
-  unwrap(
-    await supabase.from("rpm_checkins").insert({
-      patient_id: patient.id,
-      breathing: input.breathing,
-      phlegm_changed: input.phlegmChanged,
-      inhaler_more: input.inhalerMore,
-      fever: input.fever,
-      spo2: input.spo2,
-      by_family: input.byFamily,
-      note: input.note || null,
-    }),
-  );
-  return { urgent: input.breathing === "much_worse" };
+  // The database applies the alert rules as it saves, and says whether any answer is urgent (BR-61).
+  const saved = unwrap(
+    await supabase
+      .from("rpm_checkins")
+      .insert({
+        patient_id: patient.id,
+        breathing: input.breathing,
+        phlegm_changed: input.phlegmChanged,
+        inhaler_more: input.inhalerMore,
+        fever: input.fever,
+        spo2: input.spo2,
+        by_family: input.byFamily,
+        note: input.note || null,
+      })
+      .select("urgent_reasons")
+      .single(),
+  )!;
+  return { urgent: saved.urgent_reasons.length > 0 };
 }
 
 export async function getLatestCheckin(): Promise<CheckinSummary> {
