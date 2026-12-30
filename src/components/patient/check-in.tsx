@@ -54,7 +54,7 @@ export default function CheckIn({ initialData }: CheckInProps) {
   const [byFamily, setByFamily] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const isRedFlag = THRESHOLDS.redFlags.breathing.some((value) => value === breathing);
-  const isCriticalSpo2 = Number(spo2) >= SPO2.MIN && Number(spo2) < THRESHOLDS.criticalSpo2;
+  const isCriticalSpo2 = Number(spo2) >= SPO2.MIN && Number(spo2) < initialData.criticalSpo2;
   const warning = <b>This is a warning sign. When you send, we&apos;ll show you who to call now.</b>;
   const today = formatDay(new Date(initialData.fetchedAt).toISOString());
 

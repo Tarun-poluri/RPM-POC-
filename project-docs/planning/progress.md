@@ -19,11 +19,11 @@ Already built before this run: patient module (sign-up, sign-in, setup, check-in
 - [x] 3 Alert engine
   - [x] Alert rules and check-in alerts (feature/alert-rules)
   - [x] Personal baseline (feature/baseline)
-- [ ] 4 Alert workflow
+- [x] 4 Alert workflow
   - [x] Escalation and notifications (feature/escalation)
   - [x] Acknowledge, handover and resolve (feature/alerts)
   - [x] Dashboard and task list (feature/dashboard)
-  - [ ] Thresholds
+  - [x] Thresholds
 - [ ] 5 Watch data
 - [ ] 6 Simulator and platform admin
 - [ ] 7 Clinic admin
@@ -70,7 +70,6 @@ Already built before this run: patient module (sign-up, sign-in, setup, check-in
 - A repeat red-flag check-in on an acknowledged alert keeps the owner and tells the owner again: see the SDD.
 - Not built: WhatsApp Acknowledge (no credentials), live refresh of the alert page, undo or reopen (OQ-18), closing
   tasks.
-- The doctor's limits screen still shows sample data.
 
 ## Phase 4 notes (dashboard and task list)
 - Nurse and doctor Today are one screen on real data: open and acknowledged alerts (Urgent first, then unacknowledged,
@@ -81,7 +80,22 @@ Already built before this run: patient module (sign-up, sign-in, setup, check-in
 - Figures are per care team and over all time. Time runs from when the alert opened (BR-54), also for one later
   raised to Urgent. The demo team's hand-made test patients are not flagged as simulated, so they count.
 - The patient page says whether clinic default or patient-specific limits apply (FEAT-06 9).
-- The doctor's sample "waiting for your review" list is removed. The limits screen still shows sample data.
+- The doctor's sample "waiting for your review" list is removed. The limits screen was wired in the thresholds module.
+
+## Phase 4 notes (thresholds)
+- Limits screen: `/doctor/patients/[id]/limits`, from the patient page. The sample `/doctor/limits` screen and
+  `DOCTOR_PATH.LIMITS` (with its smoke test) are removed; `e2e/thresholds.spec.ts` covers the new one.
+- A doctor can override the watch limits, the patient-entered critical SpO2 and the "far from usual" rules. A limit
+  against the usual is in the measurement's own units; days are 2 to 7. Red-flag answers cannot be overridden.
+  The allowed ranges are unsigned placeholders, written in `LIMIT_RULES`/`BASELINE_MEASURES` and migration `0024`.
+- Changes are kept in `rpm_threshold_changes` with the reason, read by the care team. The audit log records who,
+  when, which rule and "reason recorded", not the reason's text, because admins read it and see no clinical data.
+  FEAT-09 3 asks for "why" for the clinic admin: confirm.
+- Alerts already open are not changed (OQ-20). New limits apply from the next check-in or 30-second tick, and can
+  raise alerts on readings of the last 7 days.
+- Starting baseline: a whole number with "how it was measured". It stands in, with the smallest spread, until the
+  patient has had 14 days of history and 10 values; baseline rules run against it. It can be replaced, not removed.
+- Migrations `0023_thresholds` and `0024_thresholds_engine` are applied.
 
 ## Phase 7 notes (team)
 - Developer's decisions replace the invitations: see "Staff accounts" in the SDD. Staff self sign-up was removed.

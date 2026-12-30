@@ -3,9 +3,12 @@
 import type {
   CreatedPatient,
   ExclusionInput,
+  LimitsInput,
   NewPatientInput,
   Onboarding,
   PatientBaseline,
+  PatientLimits,
+  StartingBaselineInput,
 } from "@/types/staff-patient-type";
 import { apiFailure } from "@/utils/api-failure";
 import { STAFF_PATIENT_API } from "@/utils/constant";
@@ -51,6 +54,30 @@ export const finishOnboarding = (id: string) => async (dispatch: AppDispatch) =>
     const res = await API.post<Onboarding>(STAFF_PATIENT_API.finish(id));
     if (res.data.data) {
       dispatch(staffPatientReducer.setOnboarding(res.data.data));
+    }
+    return res.data;
+  } catch (error) {
+    return apiFailure(error);
+  }
+};
+
+export const saveLimits = (id: string, input: LimitsInput) => async (dispatch: AppDispatch) => {
+  try {
+    const res = await API.put<PatientLimits>(STAFF_PATIENT_API.limits(id), input);
+    if (res.data.data) {
+      dispatch(staffPatientReducer.setLimits(res.data.data));
+    }
+    return res.data;
+  } catch (error) {
+    return apiFailure(error);
+  }
+};
+
+export const saveStartingBaseline = (id: string, input: StartingBaselineInput) => async (dispatch: AppDispatch) => {
+  try {
+    const res = await API.post<PatientLimits>(STAFF_PATIENT_API.startingBaseline(id), input);
+    if (res.data.data) {
+      dispatch(staffPatientReducer.setLimits(res.data.data));
     }
     return res.data;
   } catch (error) {

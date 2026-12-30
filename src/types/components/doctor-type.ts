@@ -1,6 +1,10 @@
-export type LimitRow = {
-  measure: string;
-  source: string;
-  clinicDefault: string;
-  custom?: { above: number; days: number };
-};
+import type { PatientLimits, StartingBaseline } from "@/types/staff-patient-type";
+
+export interface LimitsProps {
+  initialData: PatientLimits;
+}
+
+export interface StartingBaselineFormProps {
+  patientId: string;
+  starting: StartingBaseline[];
+}

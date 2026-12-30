@@ -415,7 +415,8 @@ export const patientThresholds = table(
     patientId: patientId(),
     rule: text("rule").notNull(),
     limitValue: numeric("limit_value", { mode: "number" }).notNull(),
-    days: smallint("days").notNull(),
+    /** Empty for `critical_spo2`, which fires on one reading. */
+    days: smallint("days"),
     reason: text("reason").notNull(),
     setBy: uuid("set_by")
       .notNull()
@@ -425,8 +426,49 @@ export const patientThresholds = table(
   (t) => [
     primaryKey({ columns: [t.patientId, t.rule] }),
     check("rpm_patient_thresholds_days", sql`${t.days} >= 2`),
+    check("rpm_patient_thresholds_days_needed", sql`${t.rule} = 'critical_spo2' OR ${t.days} IS NOT NULL`),
     teamReads("patient_thresholds", t.patientId),
   ],
+);
+
+/** Every change a doctor makes to a patient's limits (BR-66). Written only through `rpm_set_patient_limits`. */
+export const thresholdChanges = table(
+  "threshold_changes",
+  {
+    id: id(),
+    patientId: patientId(),
+    rule: text("rule").notNull(),
+    /** Empty, with `days`, when the patient went back to the clinic default. */
+    limitValue: numeric("limit_value", { mode: "number" }),
+    days: smallint("days"),
+    reason: text("reason").notNull(),
+    changedBy: uuid("changed_by")
+      .notNull()
+      .references(() => staff.id),
+    createdAt: createdAt(),
+  },
+  (t) => [index().on(t.patientId, t.createdAt), teamReads("threshold_changes", t.patientId)],
+);
+
+/**
+ * A doctor's starting baseline (BR-29), used until the patient's own can be worked out. The newest of
+ * each measurement counts. Written only through `rpm_set_starting_baseline`.
+ */
+export const startingBaselines = table(
+  "starting_baselines",
+  {
+    id: id(),
+    patientId: patientId(),
+    /** A column of `watch_daily`. */
+    measure: text("measure").notNull(),
+    value: numeric("value", { mode: "number" }).notNull(),
+    reason: text("reason").notNull(),
+    setBy: uuid("set_by")
+      .notNull()
+      .references(() => staff.id),
+    createdAt: createdAt(),
+  },
+  (t) => [index().on(t.patientId, t.measure), teamReads("starting_baselines", t.patientId)],
 );
 
 export const alertLevel = pgEnum(`${APP_PREFIX}_alert_level`, ["review", "urgent"]);

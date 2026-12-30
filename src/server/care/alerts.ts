@@ -58,13 +58,23 @@ function checkinValues(details: Details) {
     .join(" · ");
 }
 
+/** What "their usual" was: worked out from their own days, or a doctor's starting value. */
+function usualText(details: Details, show: (value: number) => string) {
+  if (details.median === undefined) {
+    return "";
+  }
+  return details.baselineDays!.length
+    ? `usual ${show(details.median)} over ${details.baselineDays!.length} days`
+    : `usual ${show(details.median)}, a doctor's starting value`;
+}
+
 function watchValues(rule: string, details: Details) {
   const unit = rule.endsWith("_spo2") ? "%" : "";
   const show = (value: number) => (rule === "baseline_sleep" ? formatDuration(value) : `${value}${unit}`);
   const readings = details.readings!.map((item) => `${dayLabel(item.day)}: ${show(item.value)}`).join(", ");
   return [
     `${details.direction === "below" ? "Below" : "Above"} ${show(details.limit)} for ${details.days} days or more`,
-    details.median === undefined ? "" : `usual ${show(details.median)} over ${details.baselineDays!.length} days`,
+    usualText(details, show),
     readings,
     details.symptomAt ? "a symptom was also reported in a check-in" : "",
   ]
@@ -76,7 +86,7 @@ export function toAlert(row: AlertRow): StaffAlert {
   const isWatch = !!row.details.readings;
   let source = row.threshold_source === "patient" ? "Limits set for this patient" : "Clinic default limits";
   if (row.details.median !== undefined) {
-    source = "Patient's own baseline, clinic default rule";
+    source = `Patient's own baseline, ${row.threshold_source === "patient" ? "limits set for this patient" : "clinic default rule"}`;
   }
   const unsigned = row.rpm_threshold_versions?.is_signed_off ? "" : " · placeholders, not signed off";
   const raised = row.rpm_alert_events.filter((event) => event.kind === "raised").map((event) => event.created_at);

@@ -25,12 +25,13 @@ export async function getProfile(): Promise<PatientProfile> {
   const mine = (table: string, columns: string) =>
     supabase.from(table).select(columns).eq("patient_id", patient.id);
 
-  const [family, health, medicines, consents, watch] = await Promise.all([
+  const [family, health, medicines, consents, watch, criticalSpo2] = await Promise.all([
     mine("rpm_family_members", "name, relationship, phone").maybeSingle(),
     mine("rpm_health_profiles", "breathlessness, conditions, oxygen, smoking").maybeSingle(),
     mine("rpm_medicines", "id, name, schedule").order("created_at"),
     mine("rpm_consents", "kind, given_at").is("withdrawn_at", null).order("given_at"),
     getWatch(context),
+    supabase.rpc("rpm_my_critical_spo2"),
   ]);
   const given = (unwrap(consents) ?? []) as unknown as { kind: string; given_at: string }[];
   const names = patient.full_name.trim().split(/\s+/);
@@ -55,5 +56,6 @@ export async function getProfile(): Promise<PatientProfile> {
     health: unwrap(health) as unknown as PatientProfile["health"],
     medicines: unwrap(medicines) as unknown as PatientProfile["medicines"],
     watch,
+    criticalSpo2: Number(unwrap(criticalSpo2)),
   };
 }

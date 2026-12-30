@@ -30,7 +30,6 @@ export const NURSE_PATH = {
 
 export const DOCTOR_PATH = {
   HOME: "/doctor/today",
-  LIMITS: "/doctor/limits",
   PATIENTS: "/doctor/patients",
   ADD_PATIENT: "/doctor/patients/add",
 };
@@ -101,11 +100,16 @@ export const STAFF_PATIENT_API = {
   onboarding: (id: string) => `/api/staff/patients/${id}/onboarding`,
   finish: (id: string) => `/api/staff/patients/${id}/onboarding/finish`,
   baselineExclusions: (id: string) => `/api/staff/patients/${id}/baseline/exclusions`,
+  /** GET: the patient's limits. PUT: a doctor changes them. */
+  limits: (id: string) => `/api/staff/patients/${id}/limits`,
+  startingBaseline: (id: string) => `/api/staff/patients/${id}/limits/starting-baseline`,
 };
 
 /** A patient's page and checklist page, under `NURSE_PATH.PATIENTS` or `DOCTOR_PATH.PATIENTS`. */
 export const patientPath = (patients: string, id: string) => `${patients}/${id}`;
 export const patientSetupPath = (patients: string, id: string) => `${patients}/${id}/setup`;
+/** A doctor's limits page for one patient. */
+export const patientLimitsPath = (id: string) => `${DOCTOR_PATH.PATIENTS}/${id}/limits`;
 
 /** A patient list's alert pages. */
 const ALERT_ROOTS: Record<string, string> = {
@@ -140,13 +144,34 @@ export const BASELINE = {
   REASON_MAX: 200,
   EXCLUDED_LIST_LIMIT: 31,
 };
-/** The watch measurements a baseline is built for (BR-22). */
+/**
+ * The watch measurements a baseline is built for (BR-22). `min` and `max` bound a doctor's starting value;
+ * they are unsigned placeholders, checked again by the database.
+ */
 export const BASELINE_MEASURES = [
-  { key: "spo2_overnight", label: "Overnight SpO2", unit: "%" },
-  { key: "resting_hr", label: "Resting heart rate", unit: "" },
-  { key: "breathing_rate", label: "Breathing rate", unit: "" },
-  { key: "sleep_minutes", label: "Sleep", unit: "" },
+  { key: "spo2_overnight", label: "Overnight SpO2", unit: "%", entry: "%", min: 70, max: 100 },
+  { key: "resting_hr", label: "Resting heart rate", unit: "", entry: "beats a minute", min: 30, max: 180 },
+  { key: "breathing_rate", label: "Breathing rate", unit: "", entry: "breaths a minute", min: 5, max: 40 },
+  { key: "sleep_minutes", label: "Sleep", unit: "", entry: "minutes", min: 60, max: 900 },
 ] as const;
+
+/**
+ * The limits a doctor can change for one patient. A baseline limit is how far from their usual a day
+ * must be. The ranges are unsigned placeholders, checked again by the database.
+ */
+export const LIMIT_RULES = [
+  { rule: "watch_spo2", measure: "Overnight SpO2", source: "From the watch", kind: "watch", unit: "%", min: 70, max: 99 },
+  { rule: "watch_resting_hr", measure: "Resting heart rate", source: "From the watch", kind: "watch", unit: "beats a minute", min: 50, max: 180 },
+  { rule: "watch_breathing_rate", measure: "Breathing rate", source: "From the watch", kind: "watch", unit: "breaths a minute", min: 10, max: 40 },
+  { rule: "critical_spo2", measure: "SpO2 entered by patient", source: "Own oximeter, Urgent", kind: "critical", unit: "%", min: 70, max: 95 },
+  { rule: "baseline_spo2", measure: "Overnight SpO2 against their usual", source: "Personal baseline", kind: "baseline", unit: "points", min: 1, max: 15 },
+  { rule: "baseline_resting_hr", measure: "Resting heart rate against their usual", source: "Personal baseline", kind: "baseline", unit: "beats a minute", min: 3, max: 60 },
+  { rule: "baseline_breathing_rate", measure: "Breathing rate against their usual", source: "Personal baseline", kind: "baseline", unit: "breaths a minute", min: 1, max: 20 },
+  { rule: "baseline_sleep", measure: "Sleep against their usual", source: "Personal baseline", kind: "baseline", unit: "minutes", min: 30, max: 360 },
+] as const;
+/** Days in a row a limit can ask for. The rules look back 7 days, and one day never fires (BR-11). */
+export const LIMIT_DAYS = { MIN: 2, MAX: 7 };
+export const LIMIT_REASON_MAX = 200;
 
 /** How often the setup checklist reads the patient's progress. */
 export const CHECKLIST_REFRESH_MS = 5000;

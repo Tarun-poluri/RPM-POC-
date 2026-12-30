@@ -43,6 +43,15 @@ export async function requireClinicAdmin() {
   return staff;
 }
 
+/** Only a doctor changes a patient's limits or enters a starting baseline (BR-29, BR-66). */
+export async function requireDoctor() {
+  const staff = await requireClinician();
+  if (staff.member.role !== "doctor") {
+    throw new AppError(403, ERROR_MESSAGE.FORBIDDEN);
+  }
+  return staff;
+}
+
 /** A nurse or doctor with a care team: the only staff who see patients (BR-81, BR-83). */
 export async function requireClinician() {
   const staff = await requireStaff();
