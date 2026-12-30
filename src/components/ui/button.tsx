@@ -8,6 +8,7 @@ const VARIANTS: Record<ButtonVariant, string> = {
   danger: "bg-urgent text-white hover:bg-urgent-hover",
   sky: "bg-sky text-navy hover:bg-sky-hover",
   inverse: "bg-white text-urgent-dark",
+  "outline-light": "border-[1.5px] border-white/60 text-white hover:bg-white/15",
 };
 
 const SIZES: Record<ButtonSize, string> = {

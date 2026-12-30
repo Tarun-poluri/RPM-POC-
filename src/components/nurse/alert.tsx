@@ -33,7 +33,8 @@ export default function NurseAlert({ alert, trends, outcomes }: NurseAlertProps)
       {!isAcknowledged && (
         <Card className="flex flex-col gap-3 border-urgent!">
           <p className="leading-[1.45]">
-            <b>Take this alert</b> so the team knows you&apos;re on it.
+            <b>Take this alert</b>
+            {" so the team knows you're on it."}
           </p>
           <Button variant="danger" size="lg" onClick={() => setIsAcknowledged(true)}>
             Acknowledge

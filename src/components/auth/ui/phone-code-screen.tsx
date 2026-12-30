@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import Footer from "@/components/hoc/footer";
@@ -84,55 +85,59 @@ export default function PhoneCodeScreen({
   return (
     <>
       <Header product="check-in" />
-      <main className="mx-auto grid w-full max-w-[1080px] flex-1 content-start items-start gap-x-14 gap-y-6 px-6 pb-14 pt-12 lg:grid-cols-2 lg:content-center">
-        <div className="flex flex-col gap-6">
-          <div>
-            <h1 className="text-4xl font-bold leading-[1.1]">{title}</h1>
-            <p className="mt-2 text-lg leading-[1.45] text-muted">{intro}</p>
-          </div>
-          <Notice tone="info">{notice}</Notice>
+      <main className="grid flex-1 lg:grid-cols-2">
+        <div className="hidden items-center justify-center bg-navy p-10 lg:flex">
+          {/* Decorative, so it has no description. */}
+          <Image src="/images/patient-check-in.svg" alt="" width={560} height={560} priority />
         </div>
-        <div className="flex flex-col gap-[22px]">
-          <Card>
-            <form className="flex flex-col gap-[18px]" onSubmit={handleSubmit} noValidate>
-              <PhoneField
-                label="Mobile number"
-                readOnly={codeSent}
-                value={mobile}
-                onChange={setMobile}
-                hint={
-                  <>
-                    {codeSent && <TextButton onClick={changeNumber}>Change number</TextButton>}
-                    {message("Mobile number", mobile, "required|mobile")}
-                  </>
-                }
-              />
-              {codeSent && (
-                <TextField
-                  label="6-digit code"
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  maxLength={6}
-                  value={code}
-                  onChange={(event) => setCode(event.target.value.replace(/\D/g, ""))}
-                  className="text-2xl! font-semibold tracking-[0.4em]"
+        <div className="flex items-center justify-center px-6 py-12">
+          <div className="flex w-full max-w-[480px] flex-col gap-[22px]">
+            <div>
+              <h1 className="text-4xl font-bold leading-[1.1]">{title}</h1>
+                <p className="mt-2 text-lg leading-[1.45] text-muted">{intro}</p>
+            </div>
+            <Card>
+              <form className="flex flex-col gap-[18px]" onSubmit={handleSubmit} noValidate>
+                <PhoneField
+                  label="Mobile number"
+                  readOnly={codeSent}
+                  value={mobile}
+                  onChange={setMobile}
                   hint={
                     <>
-                      Didn&apos;t get it?{" "}
-                      <TextButton onClick={requestCode} disabled={isLoading}>
-                        Send it again
-                      </TextButton>
-                      {message("6-digit code", code, "required|otp")}
+                      {codeSent && <TextButton onClick={changeNumber}>Change number</TextButton>}
+                      {message("Mobile number", mobile, "required|mobile")}
                     </>
                   }
                 />
-              )}
-              <Button type="submit" size="lg" disabled={isLoading}>
-                {isLoading ? "Please wait…" : codeSent ? submitLabel : "Send code"}
-              </Button>
-            </form>
-          </Card>
-          <p className="text-center text-[15px] text-muted">{alternate}</p>
+                {codeSent && (
+                  <TextField
+                    label="6-digit code"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    maxLength={6}
+                    value={code}
+                    onChange={(event) => setCode(event.target.value.replace(/\D/g, ""))}
+                    className="text-2xl! font-semibold tracking-[0.4em]"
+                    hint={
+                      <>
+                        Didn&apos;t get it?{" "}
+                        <TextButton onClick={requestCode} disabled={isLoading}>
+                          Send it again
+                        </TextButton>
+                        {message("6-digit code", code, "required|otp")}
+                      </>
+                    }
+                  />
+                )}
+                <Button type="submit" size="lg" disabled={isLoading}>
+                  {isLoading ? "Please wait…" : codeSent ? submitLabel : "Send code"}
+                </Button>
+              </form>
+            </Card>
+            <p className="text-center text-[15px] text-muted">{alternate}</p>
+            <Notice tone="info">{notice}</Notice>
+          </div>
         </div>
       </main>
       <Footer />

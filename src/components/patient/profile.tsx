@@ -10,7 +10,6 @@ import { PATIENT_PATH, REMINDER_OPTIONS } from "@/utils/constant";
 import { formatDay } from "@/utils/format";
 import PatientPage from "./ui/patient-page";
 import ProfileRow from "./ui/profile-row";
-import SignOutButton from "./ui/sign-out-button";
 import WatchCard from "./ui/watch-card";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { setProfile } from "@/store/reducers/patient-reducer";
@@ -104,7 +103,6 @@ export default function Profile({ initialData }: ProfileProps) {
           </Card>
         </div>
       </div>
-      <SignOutButton />
     </PatientPage>
   );
 }

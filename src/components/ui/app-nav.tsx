@@ -6,7 +6,7 @@ import { cn } from "@/utils/class-names";
 import type { AppNavProps } from "@/types/components/ui-type";
 
 /** Highlights the item with the longest path matching the current URL. */
-export default function AppNav({ label, items, className }: AppNavProps) {
+export default function AppNav({ label, items, className, inverted }: AppNavProps) {
   const pathname = usePathname();
   const active = items
     .filter(({ href }) => pathname === href || pathname.startsWith(`${href}/`))
@@ -20,8 +20,12 @@ export default function AppNav({ label, items, className }: AppNavProps) {
           href={item.href}
           aria-current={item.href === active ? "page" : undefined}
           className={cn(
-            "rounded-[10px] px-3.5 py-2 text-[15px] font-semibold no-underline hover:bg-line-soft",
-            item.href === active ? "bg-info-soft text-navy" : "text-muted",
+            "flex-none whitespace-nowrap rounded-[10px] px-3.5 py-2 text-[15px] font-semibold no-underline",
+            inverted
+              ? item.href === active
+                ? "bg-white text-navy"
+                : "text-white hover:bg-white/15"
+              : cn("hover:bg-line-soft", item.href === active ? "bg-info-soft text-navy" : "text-muted"),
           )}
         >
           {item.label}

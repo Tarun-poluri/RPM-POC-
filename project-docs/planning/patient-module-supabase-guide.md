@@ -470,3 +470,7 @@ Nurse, doctor and admin modules (including their RLS policies on these tables), 
 log, real WhatsApp/SMS delivery (Send SMS hook to MSG91 or Gupshup, needs DLT) and the real ROOK link.
 `/adlc-run` stage 03 builds the database for **all** modules; if you run it later, give it this guide so the
 two don't create conflicting tables.
+
+## Sign-up for a number that already has an account
+
+Sign-up is refused with 409 and no code is sent. `rpm_is_signed_up` (migration 0005) answers yes or no and is open to signed-out callers, so anyone can find out whether a given number has signed up to this clinic's app. Before real patients, decide whether that is acceptable, or limit how often it can be asked.

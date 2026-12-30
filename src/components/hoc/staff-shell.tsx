@@ -12,13 +12,13 @@ export default function StaffShell({ nav, user, badge, live, children }: StaffSh
       account={
         <>
           {live && (
-            <span className="inline-flex items-center gap-1.5 font-semibold text-ok-dark">
-              <span className="size-[9px] rounded-full bg-ok" />
+            <span className="inline-flex items-center gap-1.5 font-semibold text-white">
+              <span className="size-[9px] rounded-full bg-[#4ade80]" />
               Live
             </span>
           )}
           <span>
-            <b>{user.name}</b> <span className="text-muted">· {user.role}</span>
+            <b>{user.name}</b> <span className="text-white/80">· {user.role}</span>
           </span>
           <StaffSignOut />
         </>
