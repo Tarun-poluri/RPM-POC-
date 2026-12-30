@@ -1,6 +1,9 @@
-import DoctorToday from "@/components/doctor/today";
-import { CARE_TEAM_STATS, DOCTOR_NEEDS_YOU, DOCTOR_REVIEWS } from "@/utils/mock-data/staff";
+import Today from "@/components/staff/today";
+import type { TodayData } from "@/types/today-type";
+import { DOCTOR_PATH, STAFF_API } from "@/utils/constant";
+import { staffData } from "@/utils/staff-data";
 
-export default function DoctorTodayPage() {
-  return <DoctorToday needsYou={DOCTOR_NEEDS_YOU} reviews={DOCTOR_REVIEWS} stats={CARE_TEAM_STATS} />;
+export default async function DoctorTodayPage() {
+  const today = await staffData<TodayData>(STAFF_API.TODAY);
+  return <Today initialData={today} basePath={DOCTOR_PATH.PATIENTS} />;
 }

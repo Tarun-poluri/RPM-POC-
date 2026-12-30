@@ -136,6 +136,8 @@ export type PatientDetail = {
   phone: string;
   isSettingUp: boolean;
   isLinked: boolean;
+  /** Clinic default limits, or which are the patient's own. */
+  limits: string;
   baseline: PatientBaseline;
   alerts: StaffAlert[];
   tasks: StaffTask[];

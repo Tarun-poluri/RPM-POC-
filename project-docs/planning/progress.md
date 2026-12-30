@@ -22,7 +22,7 @@ Already built before this run: patient module (sign-up, sign-in, setup, check-in
 - [ ] 4 Alert workflow
   - [x] Escalation and notifications (feature/escalation)
   - [x] Acknowledge, handover and resolve (feature/alerts)
-  - [ ] Dashboard and task list
+  - [x] Dashboard and task list (feature/dashboard)
   - [ ] Thresholds
 - [ ] 5 Watch data
 - [ ] 6 Simulator and platform admin
@@ -70,8 +70,18 @@ Already built before this run: patient module (sign-up, sign-in, setup, check-in
 - A repeat red-flag check-in on an acknowledged alert keeps the owner and tells the owner again: see the SDD.
 - Not built: WhatsApp Acknowledge (no credentials), live refresh of the alert page, undo or reopen (OQ-18), closing
   tasks.
-- Nurse and doctor Today and the doctor's limits screen still show sample data; their old alert links now open the
-  patient list. Time to acknowledge and false-alarm rate come with the dashboard.
+- The doctor's limits screen still shows sample data.
+
+## Phase 4 notes (dashboard and task list)
+- Nurse and doctor Today are one screen on real data: open and acknowledged alerts (Urgent first, then unacknowledged,
+  then oldest), counts, task list, response figures, and a banner for alerts that arrive while it is open. It reads
+  `GET /api/staff/today` every 10 seconds, which is not activity (BR-78). The sample banner and sample data are gone.
+- Migration `0022_dashboard`: tasks now close themselves when watch data or a check-in arrives (no manual close), and
+  `rpm_team_metrics()` gives the figures under row-level security, without simulated patients.
+- Figures are per care team and over all time. Time runs from when the alert opened (BR-54), also for one later
+  raised to Urgent. The demo team's hand-made test patients are not flagged as simulated, so they count.
+- The patient page says whether clinic default or patient-specific limits apply (FEAT-06 9).
+- The doctor's sample "waiting for your review" list is removed. The limits screen still shows sample data.
 
 ## Phase 7 notes (team)
 - Developer's decisions replace the invitations: see "Staff accounts" in the SDD. Staff self sign-up was removed.

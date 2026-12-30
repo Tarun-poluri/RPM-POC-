@@ -74,6 +74,8 @@ export const STAFF_API = {
   /** The caller's unread in-app alert notices. */
   NOTIFICATIONS: "/api/staff/notifications",
   NOTIFICATIONS_READ: "/api/staff/notifications/read",
+  /** The nurse's and doctor's Today screen. Reading it is not activity (BR-78). */
+  TODAY: "/api/staff/today",
 };
 
 /** The clinic admin's staff list. */
@@ -285,5 +287,7 @@ export const TASK_KINDS: Record<string, string> = {
   data_gap: "No watch data for 24 hours",
   missed_checkins: "No check-in for 2 days or more",
 };
+/** The pilot's targets, shown beside the dashboard's figures (PRD 1.4). */
+export const RESPONSE_TARGETS = { ACK_MINUTES: 10, ACK_PERCENT: 90, FALSE_ALARM_PERCENT: 30 };
 /** How many of a patient's alerts their page lists. */
 export const ALERT_LIST_LIMIT = 20;

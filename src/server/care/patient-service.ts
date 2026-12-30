@@ -11,6 +11,7 @@ import type {
 } from "@/types/staff-patient-type";
 import {
   ALERT_LIST_LIMIT,
+  ALERT_RULES,
   BASELINE,
   BREATHING_OPTIONS,
   BREATHLESSNESS_OPTIONS,
@@ -94,6 +95,12 @@ export async function listPatients(): Promise<PatientList> {
   };
 }
 
+/** Which limits apply to this patient (BR-65). */
+const limitsLabel = (own: { rule: string }[]) =>
+  own.length
+    ? `Limits set for this patient: ${own.map((item) => ALERT_RULES[item.rule] ?? item.rule).join(", ")}. Clinic defaults for the rest.`
+    : "Clinic default limits";
+
 /** Everything the patient page shows. Opening it is recorded (BR-85). */
 export async function getPatient(rawId: string): Promise<PatientDetail> {
   const id = patientId(rawId);
@@ -112,7 +119,7 @@ export async function getPatient(rawId: string): Promise<PatientDetail> {
          rpm_alerts(id, rule, level, status, threshold_version, threshold_source, details, window_start, window_end,
            opened_at, outcome, owner:rpm_staff!owner_id(full_name), rpm_threshold_versions(is_signed_off),
            rpm_alert_events(kind, created_at)),
-         rpm_tasks(id, kind, since)`,
+         rpm_tasks(id, kind, since), rpm_patient_thresholds(rule)`,
       )
       .eq("id", id)
       .order("created_at", { referencedTable: "rpm_medicines" })
@@ -155,6 +162,7 @@ export async function getPatient(rawId: string): Promise<PatientDetail> {
     isSettingUp: !patient.onboarded_at,
     isLinked: one<{ linked: boolean }>(patient.rpm_watch_links)?.linked ?? false,
     baseline: await readBaseline(supabase, id),
+    limits: limitsLabel(patient.rpm_patient_thresholds as { rule: string }[]),
     alerts: (patient.rpm_alerts as unknown as AlertRow[]).map(toAlert),
     tasks: (patient.rpm_tasks as TaskRow[]).map(toTask),
     details: [
