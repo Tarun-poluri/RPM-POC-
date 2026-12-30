@@ -19,7 +19,7 @@ const FILTERS: { label: string; matches: (row: PatientListItem) => boolean }[] =
   { label: "All", matches: () => true },
   { label: "Setting up", matches: (row) => row.isSettingUp },
   { label: "Not linked", matches: (row) => !row.isLinked },
-  { label: "Baseline building", matches: (row) => row.validDays < BASELINE.MIN_DAYS },
+  { label: "Baseline building", matches: (row) => !row.isBaselineActive },
 ];
 
 /** The list arrives whole, so searching here keeps names out of web addresses. */
@@ -60,7 +60,7 @@ export default function Patients({ list, basePath, addPatientHref }: PatientsPro
     },
     { header: "Last watch data", width: "15%", render: (row) => row.lastWatchData ?? "No data yet" },
     { header: "Watch link", width: "13%", render: (row) => <LinkStatus isLinked={row.isLinked} /> },
-    { header: "Baseline", width: "18%", render: (row) => <BaselineStatus validDays={row.validDays} /> },
+    { header: "Baseline", width: "18%", render: (row) => <BaselineStatus validDays={row.validDays} isActive={row.isBaselineActive} /> },
     {
       header: "Action",
       width: "14%",
@@ -113,7 +113,7 @@ export default function Patients({ list, basePath, addPatientHref }: PatientsPro
         )}
       </Card>
       <p className="text-[13px] text-muted">
-        Showing {rows.length} of {list.patients.length} · a baseline needs {BASELINE.MIN_DAYS} days of watch data out of{" "}
+        Showing {rows.length} of {list.patients.length} · a baseline needs 14 days of history and {BASELINE.MIN_DAYS} days of watch data out of{" "}
         {BASELINE.WINDOW}
       </p>
     </>

@@ -1,6 +1,7 @@
 import "server-only";
 import type { CheckinDay, PatientHome, PatientProgress, PatientTrend, ReadingStatus } from "@/types/patient-type";
 import { requirePatient, unwrap, type PatientContext } from "./context";
+import { formatDuration } from "@/utils/format";
 import { dayKey, daysAgo, formatDate, greeting } from "./dates";
 import { getWatch } from "./profile-service";
 import { compare, getReadings, type DailyReading, type Measure } from "./readings";
@@ -52,13 +53,11 @@ export async function getHome(): Promise<PatientHome> {
   };
 }
 
-const duration = (minutes: number) => `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, "0")} m`;
-
 const FORMATS: Record<Measure, { label: string; value: (v: number) => string; unit: string; low: string; high: string }> = {
   spo2_overnight: { label: "Overnight SpO2", value: (v) => `${v}%`, unit: "", low: "Lower than usual", high: "Higher than usual" },
   resting_hr: { label: "Resting heart rate", value: String, unit: " beats a minute", low: "Lower than usual", high: "Higher than usual" },
   breathing_rate: { label: "Breathing rate", value: String, unit: " breaths a minute", low: "Lower than usual", high: "Higher than usual" },
-  sleep_minutes: { label: "Sleep last night", value: duration, unit: "", low: "Shorter than usual", high: "Longer than usual" },
+  sleep_minutes: { label: "Sleep last night", value: formatDuration, unit: "", low: "Shorter than usual", high: "Longer than usual" },
 };
 
 /** Turns one measure into the sparkline and plain words shown to the patient. */

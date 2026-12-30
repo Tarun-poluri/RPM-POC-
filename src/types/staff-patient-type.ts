@@ -1,3 +1,5 @@
+import type { Trend } from "./ui-type";
+
 /** One row of a care team's patient list. */
 export type PatientListItem = {
   id: string;
@@ -11,6 +13,8 @@ export type PatientListItem = {
   isLinked: boolean;
   /** Days with watch data in the last 14. */
   validDays: number;
+  /** At least one measurement has a baseline. */
+  isBaselineActive: boolean;
   isSettingUp: boolean;
 };
 
@@ -90,6 +94,34 @@ export type StaffAlert = {
   raisedAt: string | null;
 };
 
+/** One watch measurement against the patient's own usual range. */
+export type BaselineMeasure = {
+  key: string;
+  label: string;
+  isActive: boolean;
+  validDays: number;
+  /** The usual range in words. Empty while there is no baseline. */
+  usual: string;
+  /** The day an open alert holds the baseline at. */
+  frozenSince: string | null;
+  /** Null without watch data. */
+  chart: Pick<Trend, "points" | "band" | "description"> | null;
+};
+
+export type PatientBaseline = {
+  patientId: string;
+  fetchedAt: number;
+  /** YYYY-MM-DD in India: the latest day that can be left out. */
+  today: string;
+  isActive: boolean;
+  validDays: number;
+  measures: BaselineMeasure[];
+  excluded: { label: string; value: string }[];
+};
+
+/** What the "exclude from baseline" form sends. Days are YYYY-MM-DD. */
+export type ExclusionInput = { from: string; to: string; reason: string };
+
 export type StaffTask = { id: string; label: string; since: string };
 
 export type PatientDetail = {
@@ -100,7 +132,7 @@ export type PatientDetail = {
   phone: string;
   isSettingUp: boolean;
   isLinked: boolean;
-  validDays: number;
+  baseline: PatientBaseline;
   alerts: StaffAlert[];
   tasks: StaffTask[];
   details: { label: string; value: string }[];

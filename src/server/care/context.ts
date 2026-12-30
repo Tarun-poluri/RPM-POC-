@@ -55,7 +55,7 @@ export function formatWhen(value: string): string {
     : `${formatDate(date, { day: "numeric", month: "long" })}, ${time}`;
 }
 
-type DayRow = {
+export type DayRow = {
   day: string;
   resting_hr: number | null;
   spo2_overnight: number | null;

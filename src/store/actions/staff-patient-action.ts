@@ -1,6 +1,12 @@
 "use client";
 
-import type { CreatedPatient, NewPatientInput, Onboarding } from "@/types/staff-patient-type";
+import type {
+  CreatedPatient,
+  ExclusionInput,
+  NewPatientInput,
+  Onboarding,
+  PatientBaseline,
+} from "@/types/staff-patient-type";
 import { apiFailure } from "@/utils/api-failure";
 import { STAFF_PATIENT_API } from "@/utils/constant";
 import * as staffPatientReducer from "../reducers/staff-patient-reducer";
@@ -45,6 +51,18 @@ export const finishOnboarding = (id: string) => async (dispatch: AppDispatch) =>
     const res = await API.post<Onboarding>(STAFF_PATIENT_API.finish(id));
     if (res.data.data) {
       dispatch(staffPatientReducer.setOnboarding(res.data.data));
+    }
+    return res.data;
+  } catch (error) {
+    return apiFailure(error);
+  }
+};
+
+export const excludeBaselineDays = (id: string, input: ExclusionInput) => async (dispatch: AppDispatch) => {
+  try {
+    const res = await API.post<PatientBaseline>(STAFF_PATIENT_API.baselineExclusions(id), input);
+    if (res.data.data) {
+      dispatch(staffPatientReducer.setBaseline(res.data.data));
     }
     return res.data;
   } catch (error) {

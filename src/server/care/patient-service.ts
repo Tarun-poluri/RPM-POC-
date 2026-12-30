@@ -20,7 +20,9 @@ import {
   SMOKING_OPTIONS,
 } from "@/utils/constant";
 import { formatPhone, toE164 } from "@/utils/phone";
+import { formatDuration } from "@/utils/format";
 import { toAlert, toTask, type AlertRow, type TaskRow } from "./alerts";
+import { readBaseline } from "./baseline-service";
 import { NOT_FOUND, ageOn, careData, dayLabel, formatWhen, patientId, validDays } from "./context";
 
 const DAY_COLUMNS = "day, resting_hr, spo2_overnight, breathing_rate, sleep_minutes, steps";
@@ -60,7 +62,7 @@ export async function listPatients(): Promise<PatientList> {
       .from("rpm_patients")
       .select(
         `id, code, full_name, date_of_birth, onboarded_at, rpm_watch_links(linked),
-         rpm_checkins(created_at, breathing), rpm_watch_daily(${DAY_COLUMNS})`,
+         rpm_checkins(created_at, breathing), rpm_watch_daily(${DAY_COLUMNS}), rpm_baselines(measure)`,
       )
       .order("code")
       .order("created_at", { referencedTable: "rpm_checkins", ascending: false })
@@ -85,6 +87,7 @@ export async function listPatients(): Promise<PatientList> {
         lastWatchData: days[0] ? dayLabel(days[0].day) : null,
         isLinked: one<{ linked: boolean }>(row.rpm_watch_links)?.linked ?? false,
         validDays: validDays(days),
+        isBaselineActive: row.rpm_baselines.length > 0,
         isSettingUp: !row.onboarded_at,
       };
     }),
@@ -150,7 +153,7 @@ export async function getPatient(rawId: string): Promise<PatientDetail> {
     phone: toE164(`+${patient.phone}`),
     isSettingUp: !patient.onboarded_at,
     isLinked: one<{ linked: boolean }>(patient.rpm_watch_links)?.linked ?? false,
-    validDays: validDays(days),
+    baseline: await readBaseline(supabase, id),
     alerts: (patient.rpm_alerts as unknown as AlertRow[]).map(toAlert),
     tasks: (patient.rpm_tasks as TaskRow[]).map(toTask),
     details: [
@@ -198,10 +201,7 @@ export async function getPatient(rawId: string): Promise<PatientDetail> {
       spo2: show(row.spo2_overnight, "%"),
       restingHr: show(row.resting_hr),
       breathingRate: show(row.breathing_rate),
-      sleep:
-        row.sleep_minutes === null
-          ? "–"
-          : `${Math.floor(row.sleep_minutes / 60)} h ${String(row.sleep_minutes % 60).padStart(2, "0")} m`,
+      sleep: row.sleep_minutes === null ? "–" : formatDuration(row.sleep_minutes),
       steps: show(row.steps),
     })),
   };

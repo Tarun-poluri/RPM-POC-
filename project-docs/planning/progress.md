@@ -16,9 +16,9 @@ Already built before this run: patient module (sign-up, sign-in, setup, check-in
 ## Phases
 - [x] 1 Foundation
 - [x] 2 Patients
-- [ ] 3 Alert engine
+- [x] 3 Alert engine
   - [x] Alert rules and check-in alerts (feature/alert-rules)
-  - [ ] Personal baseline (feature/baseline)
+  - [x] Personal baseline (feature/baseline)
 - [ ] 4 Alert workflow
 - [ ] 5 Watch data
 - [ ] 6 Simulator and platform admin
@@ -40,6 +40,13 @@ Already built before this run: patient module (sign-up, sign-in, setup, check-in
 - Watch rules and tasks cover patients whose setup is finished. Tasks cannot be closed yet (phase 4).
 - Not built here: baseline rules (FEAT-02 6, BR-22-28), nudges (BR-13, BR-18), notifications, dashboards and alert page. Nurse and doctor Today and Alert screens still show sample data.
 - `patient_thresholds` is read by the engine; the doctor's screen that writes it comes later.
+
+## Phase 3 notes (personal baseline)
+- Thresholds version 2 (unsigned placeholders). "Far" is more than 3 times the patient's usual spread (median distance from the median, floors: SpO2 1, heart rate 3, breathing 1, sleep 30 min), 2 days in a row, one direction each. Always Review.
+- A measurement's baseline needs 14 days of watch history and 10 of the last 14 days with a value; it is the median of the last 14 usable days, and switches off again if either fails (OQ-32).
+- Alerts carry `first_window_start` and `outcome`. The resolve module must set `outcome = 'false_alarm'` for "false alarm or device problem".
+- Excluded days cannot be removed yet (OQ-18). One exclusion covers 31 days at most.
+- Not built here: doctor-entered starting baseline (BR-29, thresholds module). Patient screens still use their own display placeholder for "usual range".
 
 ## Known issues
 - Production build only: after staff sign-out the address can keep `?redirect=` (cached sign-in page). Test "staff sign in on the form and return to the page they asked for" fails there on that check.

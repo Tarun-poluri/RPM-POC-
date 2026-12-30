@@ -22,7 +22,7 @@ test("the list shows the care team's patients, with search and filters", async (
   await page.goto(NURSE_PATH.PATIENTS);
   const row = page.getByRole("row", { name: /P-0036/ });
   await expect(row).toContainText(/Linked|Not linked/);
-  await expect(row).toContainText(/Baseline (building|ready): \d+ of 14/);
+  await expect(row).toContainText(/Baseline (building|active): \d+ of 14/);
 
   await page.getByLabel("Search patients").fill("p-0036");
   await expect(page.getByRole("row")).toHaveCount(2);

@@ -86,6 +86,7 @@ export const STAFF_PATIENT_API = {
   /** The checklist alone: read to keep it current, and written by ticking. */
   onboarding: (id: string) => `/api/staff/patients/${id}/onboarding`,
   finish: (id: string) => `/api/staff/patients/${id}/onboarding/finish`,
+  baselineExclusions: (id: string) => `/api/staff/patients/${id}/baseline/exclusions`,
 };
 
 /** A patient's page and checklist page, under `NURSE_PATH.PATIENTS` or `DOCTOR_PATH.PATIENTS`. */
@@ -93,7 +94,21 @@ export const patientPath = (patients: string, id: string) => `${patients}/${id}`
 export const patientSetupPath = (patients: string, id: string) => `${patients}/${id}/setup`;
 
 /** A baseline needs this many days with watch data out of the last `WINDOW` (BR-23, BR-24). */
-export const BASELINE = { WINDOW: 14, MIN_DAYS: 10 };
+export const BASELINE = {
+  WINDOW: 14,
+  MIN_DAYS: 10,
+  /** Days that can be left out in one go. */
+  MAX_EXCLUDED_DAYS: 31,
+  REASON_MAX: 200,
+  EXCLUDED_LIST_LIMIT: 31,
+};
+/** The watch measurements a baseline is built for (BR-22). */
+export const BASELINE_MEASURES = [
+  { key: "spo2_overnight", label: "Overnight SpO2", unit: "%" },
+  { key: "resting_hr", label: "Resting heart rate", unit: "" },
+  { key: "breathing_rate", label: "Breathing rate", unit: "" },
+  { key: "sleep_minutes", label: "Sleep", unit: "" },
+] as const;
 
 /** How often the setup checklist reads the patient's progress. */
 export const CHECKLIST_REFRESH_MS = 5000;
@@ -209,6 +224,10 @@ export const ALERT_RULES: Record<string, string> = {
   watch_spo2: "Overnight SpO2 below the limit",
   watch_resting_hr: "Resting heart rate above the limit",
   watch_breathing_rate: "Breathing rate above the limit",
+  baseline_spo2: "Overnight SpO2 far below the patient's usual",
+  baseline_resting_hr: "Resting heart rate far above the patient's usual",
+  baseline_breathing_rate: "Breathing rate far above the patient's usual",
+  baseline_sleep: "Sleep far shorter than the patient's usual",
 };
 export const ALERT_LEVELS = { urgent: "Urgent", review: "Review" } as const;
 export const ALERT_STATUSES = { open: "Open", acknowledged: "Acknowledged", resolved: "Resolved" } as const;
