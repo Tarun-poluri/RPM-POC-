@@ -6,6 +6,10 @@ import { careTeams, medicines, patients, watchDaily } from "./schema";
 const PATIENTS = [
   { code: "P-0036", phone: "919000000001", fullName: "Lakshmi Iyer", dateOfBirth: "1958-03-14", city: "Chennai" },
   { code: "P-0037", phone: "919000000002", fullName: "Ramesh Kumar", dateOfBirth: "1955-07-02", city: "Pune" },
+  { code: "P-0038", phone: "919000000003", fullName: "Meena Sharma", dateOfBirth: "1961-11-20", city: "Jaipur" },
+  { code: "P-0039", phone: "919000000004", fullName: "Joseph Mathew", dateOfBirth: "1952-01-09", city: "Kochi" },
+  { code: "P-0040", phone: "919000000005", fullName: "Fatima Shaikh", dateOfBirth: "1959-05-27", city: "Mumbai" },
+  { code: "P-0041", phone: "919000000006", fullName: "Gurpreet Singh", dateOfBirth: "1964-09-03", city: "Ludhiana" },
 ];
 const MEDICINES = [
   { name: "Tiotropium inhaler", schedule: "Once a day" },

@@ -23,9 +23,9 @@ import WatchCard from "./ui/watch-card";
 import type { Answers, CheckInProps } from "@/types/components/patient-type";
 
 const YES_NO_QUESTIONS = [
-  { name: "phlegmChanged", question: "Has your phlegm changed colour or amount?" },
-  { name: "inhalerMore", question: "Are you using your rescue inhaler more than usual?" },
-  { name: "fever", question: "Do you have a fever?" },
+  { name: "phlegmChanged", label: "Phlegm change", question: "Has your phlegm changed colour or amount?" },
+  { name: "inhalerMore", label: "Rescue inhaler use", question: "Are you using your rescue inhaler more than usual?" },
+  { name: "fever", label: "Fever", question: "Do you have a fever?" },
 ] as const;
 
 export default function CheckIn({ initialData }: CheckInProps) {
@@ -88,7 +88,7 @@ export default function CheckIn({ initialData }: CheckInProps) {
                 onChange={() => setBreathing(option.value)}
               />
             ))}
-            {message("breathing answer", breathing, "required", "Choose one.")}
+            {message("Breathing answer", breathing, "required")}
             {isMuchWorse && (
               <Notice tone="danger" role="status">
                 <b>This is a warning sign. When you send, we&apos;ll show you who to call now.</b>
@@ -109,7 +109,7 @@ export default function CheckIn({ initialData }: CheckInProps) {
                   />
                 ))}
               </div>
-              {message(`answer ${index + 2}`, answers[item.name]?.toString() ?? "", "required", "Choose Yes or No.")}
+              {message(item.label, answers[item.name]?.toString() ?? "", "required")}
             </FieldGroup>
           ))}
           <div className="flex flex-col items-start gap-3.5 border-t border-line-soft pt-5">
@@ -139,7 +139,13 @@ export default function CheckIn({ initialData }: CheckInProps) {
               <TextButton onClick={() => setNote("")}>Add a note (optional)</TextButton>
             ) : (
               <div className="w-full">
-                <TextAreaField label="Note" maxLength={LIMITS.NOTE} value={note} onChange={(event) => setNote(event.target.value)} />
+                <TextAreaField
+                  label="Note"
+                  maxLength={LIMITS.NOTE}
+                  value={note}
+                  onChange={(event) => setNote(event.target.value)}
+                  hint={message("Note", note, `max:${LIMITS.NOTE}`)}
+                />
               </div>
             )}
           </div>

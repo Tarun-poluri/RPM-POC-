@@ -36,12 +36,31 @@ export const isBirthDate = (value: string) => {
 export const isSpo2 = (value: string) =>
   /^\d+$/.test(value) && Number(value) >= SPO2.MIN && Number(value) <= SPO2.MAX;
 
+/** What follows the input's label when a rule fails, e.g. "Mobile number is required". */
+export const FORM_MESSAGES = {
+  required: "is required",
+  accepted: "is required",
+  not_blank: "is required",
+  email: "must be a valid email address",
+  max: "is too long",
+  person_name: "must be at least 2 letters, with no numbers",
+  birth_date: `must be a real date, for an age of ${AGE.MIN} to ${AGE.MAX}`,
+  mobile: "must be 10 digits, starting 6, 7, 8 or 9",
+  otp: "must be 6 digits",
+  spo2: `must be a number from ${SPO2.MIN} to ${SPO2.MAX}`,
+};
+
+const custom = (name: keyof typeof FORM_MESSAGES, rule: (value: string) => boolean) => ({
+  message: FORM_MESSAGES[name],
+  rule,
+});
+
 /** Custom rules for `simple-react-validator`, used by name, e.g. `"required|person_name"`. */
 export const FORM_RULES = {
-  person_name: { message: "Use letters only, at least 2.", rule: isName },
-  not_blank: { message: "This can't be only spaces.", rule: isFilled },
-  birth_date: { message: `Enter a real date of birth. Age ${AGE.MIN} to ${AGE.MAX}.`, rule: isBirthDate },
-  mobile: { message: "Enter a 10-digit mobile number starting 6, 7, 8 or 9.", rule: isMobile },
-  otp: { message: "Enter the 6-digit code.", rule: isCode },
-  spo2: { message: `SpO2 should be a number from ${SPO2.MIN} to ${SPO2.MAX}.`, rule: isSpo2 },
+  person_name: custom("person_name", isName),
+  not_blank: custom("not_blank", isFilled),
+  birth_date: custom("birth_date", isBirthDate),
+  mobile: custom("mobile", isMobile),
+  otp: custom("otp", isCode),
+  spo2: custom("spo2", isSpo2),
 };

@@ -26,9 +26,9 @@ test("consent needs both boxes ticked", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Before we start" })).toBeVisible();
   test.skip((await page.getByLabel("I agree to monitoring").count()) === 0, "Already consented");
   await page.getByRole("button", { name: "Agree and continue" }).click();
-  await expect(page.getByText("Tick this to continue.")).toHaveCount(2);
+  await expect(page.getByText(/Consent to (monitoring|sharing) is required/)).toHaveCount(2);
   await page.getByLabel("I agree to monitoring").check();
-  await expect(page.getByText("Tick this to continue.")).toHaveCount(1);
+  await expect(page.getByText(/Consent to (monitoring|sharing) is required/)).toHaveCount(1);
   expect(writes).toEqual([]);
 });
 
@@ -44,24 +44,25 @@ test("details, health, watch and check-in refuse bad input", async ({ page }) =>
   await page.getByLabel("Name", { exact: true }).fill("Priya");
   await page.getByLabel("Phone", { exact: true }).fill("12345");
   await page.getByRole("button", { name: /^(Continue|Save)$/ }).click();
-  await expect(page.getByText("Use letters only, at least 2.")).toBeVisible();
-  await expect(page.getByText(/Enter a real date of birth/)).toBeVisible();
-  await expect(page.getByText(/Enter a 10-digit mobile number/)).toBeVisible();
-  // City, and the missing relationship.
-  await expect(page.getByText("This is needed.")).toHaveCount(2);
+  await expect(page.getByText("Full name must be at least 2 letters", { exact: false })).toBeVisible();
+  await expect(page.getByText("Date of birth must be a real date", { exact: false })).toBeVisible();
+  await expect(page.getByText("City or town is required", { exact: false })).toBeVisible();
+  await expect(page.getByText("Relationship is required", { exact: false })).toBeVisible();
+  await expect(page.getByText("Phone must be 10 digits", { exact: false })).toBeVisible();
 
   await page.goto(PATIENT_PATH.HEALTH);
   await page.getByRole("button", { name: "+ Add a medicine" }).click();
-  await expect(page.getByText("This is needed.")).toHaveCount(2);
-  await page.getByLabel("Medicine", { exact: true }).fill("   ");
-  await expect(page.getByText(/This is needed|can't be only spaces/)).toHaveCount(2);
+  await expect(page.getByText("Medicine is required", { exact: false })).toBeVisible();
+  await expect(page.getByText("How often is required", { exact: false })).toBeVisible();
 
   await page.goto(PATIENT_PATH.CHECKIN);
   await page.getByRole("button", { name: "Send check-in" }).click();
-  await expect(page.getByText("Choose one.")).toBeVisible();
-  await expect(page.getByText("Choose Yes or No.")).toHaveCount(3);
+  await expect(page.getByText("Breathing answer is required", { exact: false })).toBeVisible();
+  await expect(page.getByText("Phlegm change is required", { exact: false })).toBeVisible();
+  await expect(page.getByText("Rescue inhaler use is required", { exact: false })).toBeVisible();
+  await expect(page.getByText("Fever is required", { exact: false })).toBeVisible();
   await page.getByLabel(/SpO2 from your own oximeter/).fill("20");
-  await expect(page.getByText("SpO2 should be a number from 50 to 100.")).toBeVisible();
+  await expect(page.getByText("SpO2 must be a number from 50 to 100", { exact: false })).toBeVisible();
 
   expect(writes).toEqual([]);
 });

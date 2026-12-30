@@ -98,7 +98,7 @@ export default function Watch({ initialData, isSetup = true }: WatchProps) {
             <>
               No email? A family member&apos;s email can be used, with your written consent recorded by
               your nurse.
-              {message("email", email, `email|max:${LIMITS.EMAIL}`)}
+              {message("Email", email, `email|max:${LIMITS.EMAIL}`)}
             </>
           }
         />

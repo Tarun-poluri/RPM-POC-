@@ -129,7 +129,7 @@ export default function Health({ initialData }: HealthProps) {
                 onChange={() => setBreathlessness(index)}
               />
             ))}
-            {message("breathlessness", breathlessness < 0 ? "" : breathlessness, "required", "Choose one.")}
+            {message("Breathlessness", breathlessness < 0 ? "" : breathlessness, "required")}
           </FieldGroup>
         </Card>
         <Card>
@@ -144,17 +144,17 @@ export default function Health({ initialData }: HealthProps) {
                 onChange={() => toggle(condition)}
               />
             ))}
-            {message("other conditions", conditions.join(), "required", "Choose at least one, or None of these.")}
+            {message("Other conditions", conditions.join(), "required")}
           </FieldGroup>
         </Card>
         <Card className="flex flex-col gap-[18px]">
           <FieldGroup legend="Oxygen at home?" itemsClassName="grid gap-2 sm:grid-cols-3">
             {radios("oxygen", OXYGEN_OPTIONS, oxygen, setOxygen)}
-            {message("oxygen", oxygen, "required", "Choose one.")}
+            {message("Oxygen at home", oxygen, "required")}
           </FieldGroup>
           <FieldGroup legend="Smoking" itemsClassName="grid gap-2 sm:grid-cols-3">
             {radios("smoking", SMOKING_OPTIONS, smoking, setSmoking)}
-            {message("smoking", smoking, "required", "Choose one.")}
+            {message("Smoking", smoking, "required")}
           </FieldGroup>
         </Card>
         <Card title="Medicines you take" className="flex flex-col gap-3">
@@ -171,13 +171,13 @@ export default function Health({ initialData }: HealthProps) {
               label="Medicine"
               value={medicine.name}
               onChange={(event) => setMedicine({ ...medicine, name: event.target.value })}
-              hint={medicineForm.message("medicine", medicine.name, `required|not_blank|max:${LIMITS.MEDICINE}`)}
+              hint={medicineForm.message("Medicine", medicine.name, `required|not_blank|max:${LIMITS.MEDICINE}`)}
             />
             <TextField
               label="How often"
               value={medicine.schedule}
               onChange={(event) => setMedicine({ ...medicine, schedule: event.target.value })}
-              hint={medicineForm.message("how often", medicine.schedule, `required|not_blank|max:${LIMITS.MEDICINE}`)}
+              hint={medicineForm.message("How often", medicine.schedule, `required|not_blank|max:${LIMITS.MEDICINE}`)}
             />
           </div>
           <TextButton onClick={add} disabled={isLoading}>

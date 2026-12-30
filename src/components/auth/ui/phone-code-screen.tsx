@@ -98,7 +98,7 @@ export default function PhoneCodeScreen({
               hint={
                 <>
                   {codeSent && <TextButton onClick={changeNumber}>Change number</TextButton>}
-                  {message("mobile number", mobile, "required|mobile")}
+                  {message("Mobile number", mobile, "required|mobile")}
                 </>
               }
             />
@@ -117,7 +117,7 @@ export default function PhoneCodeScreen({
                     <TextButton onClick={requestCode} disabled={isLoading}>
                       Send it again
                     </TextButton>
-                    {message("code", code, "required|otp")}
+                    {message("6-digit code", code, "required|otp")}
                   </>
                 }
               />

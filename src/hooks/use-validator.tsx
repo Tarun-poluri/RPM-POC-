@@ -2,7 +2,7 @@
 
 import { useReducer, useState } from "react";
 import SimpleReactValidator from "simple-react-validator";
-import { FORM_RULES } from "@/utils/form-rules";
+import { FORM_MESSAGES, FORM_RULES } from "@/utils/form-rules";
 
 /** Form validation with `simple-react-validator`. */
 export function useValidator() {
@@ -15,7 +15,6 @@ export function useValidator() {
           </span>
         ),
         validators: FORM_RULES,
-        messages: { required: "This is needed." },
       }),
   );
   // The validator changes without React knowing, so the screen is redrawn by hand.
@@ -23,11 +22,13 @@ export function useValidator() {
 
   // Reading `version` gives a new function after each forceUpdate, so the React Compiler
   // runs every message again instead of reusing its cached result.
-  /** `text` replaces the library's wording, for choices where "field" reads badly. */
-  const message = (field: string, value: unknown, rules: string | string[], text?: string) =>
-    version >= 0
-      ? validator.message(field, value, rules, text ? { messages: { default: text } } : undefined)
-      : null;
+  /** `label` is the input's own label, and starts the message exactly as written. */
+  const message = (label: string, value: unknown, rules: string) => {
+    const messages = Object.fromEntries(
+      Object.entries(FORM_MESSAGES).map(([rule, text]) => [rule, `${label} ${text}`]),
+    );
+    return version >= 0 ? validator.message(label, value, rules, { messages }) : null;
+  };
 
   const isValid = () => {
     if (validator.allValid()) return true;

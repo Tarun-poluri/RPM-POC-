@@ -10,7 +10,7 @@ import {
   REMINDER_OPTIONS,
   SMOKING_OPTIONS,
 } from "@/utils/constant";
-import { FORM_RULES, LIMITS, isBirthDate, isFilled, isMobile, isName, isSpo2 } from "@/utils/form-rules";
+import { FORM_MESSAGES, LIMITS, isBirthDate, isFilled, isMobile, isName, isSpo2 } from "@/utils/form-rules";
 
 type Body = Record<string, unknown>;
 
@@ -83,7 +83,7 @@ export function parseCheckin(body: Body): CheckinInput {
   const spo2 = body.spo2 === null || body.spo2 === undefined ? null : Number(body.spo2);
   // A typing check only, not a clinical limit (OQ-17).
   if (spo2 !== null && !isSpo2(String(spo2))) {
-    throw invalid(FORM_RULES.spo2.message);
+    throw invalid(`SpO2 ${FORM_MESSAGES.spo2}`);
   }
   if (typeof body.note === "string" && body.note.length > LIMITS.NOTE) throw invalid("The note is too long.");
   return {

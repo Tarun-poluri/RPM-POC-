@@ -22,12 +22,12 @@ test("a wrong code is refused with a toast", async ({ page }) => {
 test("validation messages appear on submit and follow the typing", async ({ page }) => {
   await page.goto(PUBLIC_PATH.LOGIN);
   await page.getByRole("button", { name: "Send code" }).click();
-  await expect(page.getByText("This is needed.")).toBeVisible();
+  await expect(page.getByText("Mobile number is required")).toBeVisible();
   await page.getByLabel("Mobile number").fill("12");
-  await expect(page.getByText("This is needed.")).toBeHidden();
-  await expect(page.getByText(/Enter a 10-digit mobile number/)).toBeVisible();
+  await expect(page.getByText("Mobile number is required")).toBeHidden();
+  await expect(page.getByText(/Mobile number must be 10 digits/)).toBeVisible();
   await page.getByLabel("Mobile number").fill(PATIENT.mobile);
-  await expect(page.getByText(/Enter a 10-digit mobile number|This is needed/)).toBeHidden();
+  await expect(page.getByText(/Mobile number (must be|is required)/)).toBeHidden();
 });
 
 test("patient completes setup, checks in and manages the watch", async ({ page }) => {
