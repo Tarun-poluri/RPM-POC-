@@ -21,8 +21,10 @@ const CHOOSE = "Choose one";
 export default function StaffSignUp() {
   const router = useRouter();
   const dispatch = useAppDispatch();
+  const [, forceUpdate] = useState(0);
   const validator = useRef(
     new SimpleReactValidator({
+      autoForceUpdate: { forceUpdate: () => forceUpdate((prev) => prev + 1) },
       messages: {
         required: ":attribute is required",
         email: ":attribute must be a valid email address",
@@ -49,7 +51,6 @@ export default function StaffSignUp() {
       },
     }),
   );
-  const [, forceUpdate] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
   const [confirmPassword, setConfirmPassword] = useState("");
   const [form, setForm] = useState<AdminSignUpInput>({

@@ -124,6 +124,8 @@ test("the clinic admin adds a nurse, who signs in with the password", async ({ p
   const row = page.getByRole("row").filter({ hasText: madeEmail("nurse") });
   await expect(row).toContainText("Active");
   await expect(page.getByLabel("Full name")).toHaveValue("");
+  // Fields that were left before saving show no leftover messages.
+  await expect(page.getByRole("main").getByRole("alert")).toHaveCount(0);
 
   member = await request.newContext({ baseURL });
   const signIn = await member.post(STAFF_API.SIGN_IN, { data: { email: madeEmail("nurse"), password: PASSWORD } });
@@ -155,4 +157,17 @@ test("a deactivated nurse loses access at once, and the record is kept", async (
       WHERE s.email = ${madeEmail("nurse")} AND a.action LIKE '%' || s.id || '%' ORDER BY a.created_at`,
   );
   expect(actions.map((entry) => entry.action.split(" account")[0])).toEqual(["Created nurse", "Deactivated nurse"]);
+});
+
+test("the eye button shows and hides a password, and an empty field says so when left", async ({ page }) => {
+  await page.goto(PUBLIC_PATH.STAFF_LOGIN);
+  const password = page.getByLabel("Password", { exact: true });
+  await password.focus();
+  await password.blur();
+  await expect(page.getByText("Password is required")).toBeVisible();
+  await password.fill("abc12345");
+  await page.getByRole("button", { name: "Show password" }).click();
+  await expect(password).toHaveAttribute("type", "text");
+  await page.getByRole("button", { name: "Hide password" }).click();
+  await expect(password).toHaveAttribute("type", "password");
 });

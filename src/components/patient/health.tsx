@@ -28,8 +28,10 @@ export default function Health({ initialData }: HealthProps) {
     dispatch(setProfile(profile));
   }, [dispatch, profile]);
   const router = useRouter();
+  const [, forceUpdate] = useState(0);
   const validator = useRef(
     new SimpleReactValidator({
+      autoForceUpdate: { forceUpdate: () => forceUpdate((prev) => prev + 1) },
       messages: {
         required: ":attribute is required",
       },
@@ -43,6 +45,7 @@ export default function Health({ initialData }: HealthProps) {
   // Adding a medicine is checked on its own, so it never blocks saving the answers.
   const medicineValidator = useRef(
     new SimpleReactValidator({
+      autoForceUpdate: { forceUpdate: () => forceUpdate((prev) => prev + 1) },
       messages: {
         required: ":attribute is required",
         max: ":attribute is too long",
@@ -54,11 +57,11 @@ export default function Health({ initialData }: HealthProps) {
       ),
     }),
   );
-  const [, forceUpdate] = useState(0);
   /** Forgets the fields and hides their messages. */
   const resetMedicine = () => {
     medicineValidator.current.purgeFields();
     medicineValidator.current.hideMessages();
+    medicineValidator.current.visibleFields = [];
   };
   const [isLoading, setIsLoading] = useState(false);
   const [breathlessness, setBreathlessness] = useState(profile.health?.breathlessness ?? -1);

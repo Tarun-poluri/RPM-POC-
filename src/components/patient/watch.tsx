@@ -32,8 +32,10 @@ export default function Watch({ initialData, isSetup = true }: WatchProps) {
     dispatch(setProfile(profile));
   }, [dispatch, profile]);
   const router = useRouter();
+  const [, forceUpdate] = useState(0);
   const validator = useRef(
     new SimpleReactValidator({
+      autoForceUpdate: { forceUpdate: () => forceUpdate((prev) => prev + 1) },
       messages: {
         email: ":attribute must be a valid email address",
         max: ":attribute is too long",
@@ -45,7 +47,6 @@ export default function Watch({ initialData, isSetup = true }: WatchProps) {
       ),
     }),
   );
-  const [, forceUpdate] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
   const [email, setEmail] = useState(profile.email);
   const { linked } = profile.watch;

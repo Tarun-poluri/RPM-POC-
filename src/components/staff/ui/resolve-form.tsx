@@ -14,8 +14,10 @@ import { ALERT_OUTCOMES, LIMITS } from "@/utils/constant";
 /** One outcome and an optional note. Only the owner sees this. */
 export default function ResolveForm({ alertId }: ResolveFormProps) {
   const dispatch = useAppDispatch();
+  const [, forceUpdate] = useState(0);
   const validator = useRef(
     new SimpleReactValidator({
+      autoForceUpdate: { forceUpdate: () => forceUpdate((prev) => prev + 1) },
       messages: {
         required: ":attribute is required",
         max: ":attribute is too long",
@@ -27,7 +29,6 @@ export default function ResolveForm({ alertId }: ResolveFormProps) {
       ),
     }),
   );
-  const [, forceUpdate] = useState(0);
   const [outcome, setOutcome] = useState("");
   const [note, setNote] = useState("");
   const [isLoading, setIsLoading] = useState(false);

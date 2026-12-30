@@ -42,8 +42,10 @@ export default function Details({ initialData }: DetailsProps) {
     dispatch(setProfile(profile));
   }, [dispatch, profile]);
   const router = useRouter();
+  const [, forceUpdate] = useState(0);
   const validator = useRef(
     new SimpleReactValidator({
+      autoForceUpdate: { forceUpdate: () => forceUpdate((prev) => prev + 1) },
       messages: {
         required: ":attribute is required",
         max: ":attribute is too long",
@@ -68,7 +70,6 @@ export default function Details({ initialData }: DetailsProps) {
       },
     }),
   );
-  const [, forceUpdate] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
   const [form, setForm] = useState({
     name: profile.name,

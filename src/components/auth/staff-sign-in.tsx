@@ -16,8 +16,10 @@ import { safeRedirect } from "@/utils/safe-redirect";
 export default function StaffSignIn() {
   const router = useRouter();
   const dispatch = useAppDispatch();
+  const [, forceUpdate] = useState(0);
   const validator = useRef(
     new SimpleReactValidator({
+      autoForceUpdate: { forceUpdate: () => forceUpdate((prev) => prev + 1) },
       messages: {
         required: ":attribute is required",
         email: ":attribute must be a valid email address",
@@ -29,7 +31,6 @@ export default function StaffSignIn() {
       ),
     }),
   );
-  const [, forceUpdate] = useState(0);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);

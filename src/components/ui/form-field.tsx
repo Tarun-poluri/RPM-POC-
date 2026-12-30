@@ -1,4 +1,5 @@
 import { useId } from "react";
+import PasswordInput from "@/components/ui/password-input";
 import { cn } from "@/utils/class-names";
 import type { FieldProps, InlineSelectProps } from "@/types/components/ui-type";
 
@@ -38,7 +39,11 @@ export function TextField({
             {prefix}
           </span>
         )}
-        <input id={id} className={cn(CONTROL, className)} {...props} />
+        {props.type === "password" ? (
+          <PasswordInput id={id} className={cn(CONTROL, className)} {...props} />
+        ) : (
+          <input id={id} className={cn(CONTROL, className)} {...props} />
+        )}
       </div>
     </FieldShell>
   );

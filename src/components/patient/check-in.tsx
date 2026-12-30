@@ -32,8 +32,10 @@ const SPO2_MESSAGE = `SpO2 must be a number from ${SPO2.MIN} to ${SPO2.MAX}`;
 export default function CheckIn({ initialData }: CheckInProps) {
   const router = useRouter();
   const dispatch = useAppDispatch();
+  const [, forceUpdate] = useState(0);
   const validator = useRef(
     new SimpleReactValidator({
+      autoForceUpdate: { forceUpdate: () => forceUpdate((prev) => prev + 1) },
       messages: {
         required: ":attribute is required",
         max: ":attribute is too long",
@@ -45,7 +47,6 @@ export default function CheckIn({ initialData }: CheckInProps) {
       ),
     }),
   );
-  const [, forceUpdate] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
   const [breathing, setBreathing] = useState<CheckinInput["breathing"] | "">("");
   const [answers, setAnswers] = useState<Answers>({});

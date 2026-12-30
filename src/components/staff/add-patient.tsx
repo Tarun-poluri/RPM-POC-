@@ -31,8 +31,10 @@ const LATEST_BIRTH = yearsAgo(AGE.MIN);
 export default function AddPatient({ options, basePath }: AddPatientProps) {
   const router = useRouter();
   const dispatch = useAppDispatch();
+  const [, forceUpdate] = useState(0);
   const validator = useRef(
     new SimpleReactValidator({
+      autoForceUpdate: { forceUpdate: () => forceUpdate((prev) => prev + 1) },
       messages: {
         required: ":attribute is required",
         accepted: ":attribute is required",
@@ -58,7 +60,6 @@ export default function AddPatient({ options, basePath }: AddPatientProps) {
       },
     }),
   );
-  const [, forceUpdate] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
   const [form, setForm] = useState<NewPatientInput>({
     name: "",

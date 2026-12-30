@@ -5,6 +5,8 @@ declare module "simple-react-validator" {
       element?: (message: string) => React.ReactNode;
       validators?: Record<string, { message: string; rule: (value: string) => boolean }>;
       messages?: Record<string, string>;
+      /** Redraws the form when the validator shows or hides a message itself. */
+      autoForceUpdate?: { forceUpdate: () => void };
     });
     message(
       field: string,
@@ -17,5 +19,7 @@ declare module "simple-react-validator" {
     showMessageFor(field: string): void;
     hideMessages(): void;
     purgeFields(): void;
+    /** Fields whose messages `showMessageFor` has turned on. `hideMessages` leaves them on. */
+    visibleFields: string[];
   }
 }

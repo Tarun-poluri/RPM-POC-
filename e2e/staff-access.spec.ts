@@ -67,7 +67,7 @@ test("the sign-in fields are empty after a reload, with no sign-up link", async 
   await page.goto(PUBLIC_PATH.STAFF_LOGIN);
   await expect(page.getByRole("link", { name: "Create an account" })).toHaveCount(0);
   const email = page.getByLabel("Work email");
-  const password = page.getByLabel("Password");
+  const password = page.getByLabel("Password", { exact: true });
   await expect(email).toHaveAttribute("autocomplete", "off");
   await expect(password).toHaveAttribute("autocomplete", "new-password");
   await page.waitForLoadState("networkidle");
