@@ -16,6 +16,8 @@ export const ROLE_ROUTES: Record<Role, { root: string; home: string }> = {
  */
 export function roleFromClaims(claims: { app_metadata?: Record<string, unknown>; phone?: string }): Role | null {
   const role = claims.app_metadata?.role;
-  if (typeof role === "string") return role !== "patient" && role in ROLE_ROUTES ? (role as Role) : null;
+  if (typeof role === "string") {
+    return role !== "patient" && role in ROLE_ROUTES ? (role as Role) : null;
+  }
   return claims.phone ? "patient" : null;
 }

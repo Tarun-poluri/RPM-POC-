@@ -17,17 +17,23 @@ type Body = Record<string, unknown>;
 const invalid = (message: string) => new AppError(400, message);
 
 function text(value: unknown, label: string, max: number, rule: (text: string) => boolean = isFilled): string {
-  if (typeof value !== "string" || value.length > max || !rule(value)) throw invalid(`Check the ${label}.`);
+  if (typeof value !== "string" || value.length > max || !rule(value)) {
+    throw invalid(`Check the ${label}.`);
+  }
   return value.trim();
 }
 
 function oneOf<T extends string>(value: unknown, allowed: readonly T[], label: string): T {
-  if (!allowed.includes(value as T)) throw invalid(`Choose the ${label}.`);
+  if (!allowed.includes(value as T)) {
+    throw invalid(`Choose the ${label}.`);
+  }
   return value as T;
 }
 
 function flag(value: unknown, label: string): boolean {
-  if (typeof value !== "boolean") throw invalid(`Answer the ${label} question.`);
+  if (typeof value !== "boolean") {
+    throw invalid(`Answer the ${label} question.`);
+  }
   return value;
 }
 
@@ -59,7 +65,9 @@ export function parseHealth(body: Body): HealthAnswers {
   if (!Number.isInteger(breathlessness) || !(breathlessness in BREATHLESSNESS_OPTIONS)) {
     throw invalid("Choose when you get breathless.");
   }
-  if (!Array.isArray(body.conditions)) throw invalid("Choose your other conditions.");
+  if (!Array.isArray(body.conditions)) {
+    throw invalid("Choose your other conditions.");
+  }
   return {
     breathlessness,
     conditions: body.conditions.map((item) => oneOf(item, CONDITION_OPTIONS, "conditions")),
@@ -75,7 +83,9 @@ export const parseMedicine = (body: Body) => ({
 
 export function parseWatch(body: Body) {
   const email = typeof body.email === "string" && body.email.trim() ? body.email.trim() : null;
-  if (email && (email.length > LIMITS.EMAIL || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))) throw invalid("Check the email address.");
+  if (email && (email.length > LIMITS.EMAIL || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))) {
+    throw invalid("Check the email address.");
+  }
   return { linked: flag(body.linked, "watch"), email };
 }
 
@@ -85,7 +95,9 @@ export function parseCheckin(body: Body): CheckinInput {
   if (spo2 !== null && !isSpo2(String(spo2))) {
     throw invalid(`SpO2 ${FORM_MESSAGES.spo2}`);
   }
-  if (typeof body.note === "string" && body.note.length > LIMITS.NOTE) throw invalid("The note is too long.");
+  if (typeof body.note === "string" && body.note.length > LIMITS.NOTE) {
+    throw invalid("The note is too long.");
+  }
   return {
     breathing: oneOf(body.breathing, values(BREATHING_OPTIONS), "breathing answer"),
     phlegmChanged: flag(body.phlegmChanged, "phlegm"),

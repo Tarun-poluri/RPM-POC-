@@ -22,7 +22,9 @@ export default function WatchCard({ watch, fetchedAt }: WatchCardProps) {
     setIsLoading(true);
     try {
       const res = await dispatch(setWatchLink(false));
-      if (!res.success) return;
+      if (!res.success) {
+        return;
+      }
       forSuccess(res.message);
     } catch (error) {
       forError((error as Error).message);

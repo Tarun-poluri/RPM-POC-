@@ -34,7 +34,9 @@ export async function getHome(): Promise<PatientHome> {
   ]);
   const statuses = MEASURES.map((measure) => compare(readings, measure).status);
   let overall: ReadingStatus = statuses.includes("outside") ? "outside" : "within";
-  if (statuses.every((status) => status === "unknown")) overall = "unknown";
+  if (statuses.every((status) => status === "unknown")) {
+    overall = "unknown";
+  }
 
   return {
     fetchedAt: Date.now(),
@@ -62,7 +64,9 @@ const FORMATS: Record<Measure, { label: string; value: (v: number) => string; un
 /** Turns one measure into the sparkline and plain words shown to the patient. */
 function toTrend(readings: DailyReading[], measure: Measure): PatientTrend | null {
   const { values, latest, range, status } = compare(readings, measure);
-  if (latest === null) return null;
+  if (latest === null) {
+    return null;
+  }
   const format = FORMATS[measure];
   const shown = values.slice(-PERIOD);
   const bounds = [...shown, ...(range ? [range.low, range.high] : [])];

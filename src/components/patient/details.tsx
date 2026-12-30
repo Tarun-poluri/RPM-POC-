@@ -57,11 +57,15 @@ export default function Details({ initialData }: DetailsProps) {
 
   const save = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!isValid()) return;
+    if (!isValid()) {
+      return;
+    }
     setIsLoading(true);
     try {
       const res = await dispatch(saveDetails({ ...form, family: hasFamily ? family : null }));
-      if (!res.success) return;
+      if (!res.success) {
+        return;
+      }
       forSuccess(res.message);
       router.push(inSetup ? PATIENT_PATH.HEALTH : PATIENT_PATH.PROFILE);
     } catch (error) {

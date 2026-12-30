@@ -15,8 +15,11 @@ export default function clientErrorHandler(error: ApiResult<unknown>) {
     const isStaffPage = Object.entries(ROLE_ROUTES).some(
       ([role, { root }]) => role !== "patient" && pathname.startsWith(`${root}/`),
     );
-    if (pathname.startsWith(patientRoot)) window.location.assign(PUBLIC_PATH.LOGIN);
-    else if (isStaffPage) window.location.assign(PUBLIC_PATH.STAFF_LOGIN);
+    if (pathname.startsWith(patientRoot)) {
+      window.location.assign(PUBLIC_PATH.LOGIN);
+    } else if (isStaffPage) {
+      window.location.assign(PUBLIC_PATH.STAFF_LOGIN);
+    }
   }
   return message;
 }

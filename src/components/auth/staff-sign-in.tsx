@@ -29,11 +29,15 @@ export default function StaffSignIn() {
 
   const signIn = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!isValid()) return;
+    if (!isValid()) {
+      return;
+    }
     setIsLoading(true);
     try {
       const res = await dispatch(signInStaff(email, password));
-      if (!res.success || !res.data) return;
+      if (!res.success || !res.data) {
+        return;
+      }
       forSuccess(res.message);
       // The page they asked for is carried on to the code screen.
       const back = new URLSearchParams(window.location.search).get(REDIRECT_PARAM);

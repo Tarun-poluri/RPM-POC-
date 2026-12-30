@@ -12,7 +12,9 @@ const NEW_PATIENT = { mobile: "+919000000006", code: "123456" };
 function watchWrites(page: Page) {
   const writes: string[] = [];
   page.on("request", (request) => {
-    if (request.method() !== "GET" && request.url().includes("/api/")) writes.push(request.url());
+    if (request.method() !== "GET" && request.url().includes("/api/")) {
+      writes.push(request.url());
+    }
   });
   return writes;
 }

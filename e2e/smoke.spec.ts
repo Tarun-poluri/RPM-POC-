@@ -25,7 +25,9 @@ async function expectRenders(page: Page, route: string) {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("console", (message) => {
-    if (message.type() === "error") errors.push(message.text());
+    if (message.type() === "error") {
+      errors.push(message.text());
+    }
   });
 
   const response = await page.goto(route);
@@ -40,7 +42,9 @@ test.describe("smoke: every open screen renders", () => {
   for (const route of OPEN_ROUTES) {
     test(`${route} renders without errors`, async ({ page }) => {
       // The code screen is shown to staff who have given their password.
-      if (route === PUBLIC_PATH.STAFF_CODE) await signInStaff(page, "code");
+      if (route === PUBLIC_PATH.STAFF_CODE) {
+        await signInStaff(page, "code");
+      }
       await expectRenders(page, route);
     });
   }
@@ -80,7 +84,9 @@ test.describe("smoke: signed-in patient screens", () => {
   for (const route of PATIENT_ROUTES) {
     test(`${route} renders with the emergency notice`, async ({ page }) => {
       await expectRenders(page, route);
-      if (route !== PATIENT_PATH.CALL_NOW) await expect(page.getByText(EMERGENCY_NOTICE).first()).toBeVisible();
+      if (route !== PATIENT_PATH.CALL_NOW) {
+        await expect(page.getByText(EMERGENCY_NOTICE).first()).toBeVisible();
+      }
       // Every screen has the sidebar, except "call now".
       const nav = page.getByRole("navigation", { name: "Main" });
       await expect(nav).toHaveCount(WITHOUT_NAV.includes(route) ? 0 : 1);

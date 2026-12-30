@@ -40,7 +40,9 @@ export default function PhoneCodeScreen({
     setIsLoading(true);
     try {
       const res = await dispatch(sendCode(mobile, mode));
-      if (!res.success) return;
+      if (!res.success) {
+        return;
+      }
       forSuccess(res.message);
       reset();
       setCodeSent(true);
@@ -55,9 +57,13 @@ export default function PhoneCodeScreen({
     setIsLoading(true);
     try {
       const res = await dispatch(verifyCode(mobile, code));
-      if (!res.success) return;
+      if (!res.success) {
+        return;
+      }
       forSuccess(res.message);
-      if (!res.data) return;
+      if (!res.data) {
+        return;
+      }
       // Back to the page they asked for, unless consent or setup still comes first.
       const asked = new URLSearchParams(window.location.search).get(REDIRECT_PARAM);
       const back = safeRedirect(asked, ROLE_ROUTES.patient.root);
@@ -71,9 +77,14 @@ export default function PhoneCodeScreen({
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
-    if (!isValid()) return;
-    if (!codeSent) requestCode();
-    else signIn();
+    if (!isValid()) {
+      return;
+    }
+    if (!codeSent) {
+      requestCode();
+    } else {
+      signIn();
+    }
   };
 
   const changeNumber = () => {

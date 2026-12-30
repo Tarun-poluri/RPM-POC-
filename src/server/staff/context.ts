@@ -8,7 +8,9 @@ import { ERROR_MESSAGE } from "@/utils/constant";
 export async function requireStaff() {
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
-  if (!data.user) throw new AppError(401, ERROR_MESSAGE.SIGNED_OUT);
+  if (!data.user) {
+    throw new AppError(401, ERROR_MESSAGE.SIGNED_OUT);
+  }
 
   const member = unwrap(
     await supabase
@@ -17,7 +19,9 @@ export async function requireStaff() {
       .eq("auth_user_id", data.user.id)
       .maybeSingle(),
   );
-  if (!member) throw new AppError(403, "This account has no staff access. Ask your clinic admin.");
+  if (!member) {
+    throw new AppError(403, "This account has no staff access. Ask your clinic admin.");
+  }
   if (member.status !== "active") {
     throw new AppError(403, "This account isn't active. Ask your clinic admin.");
   }

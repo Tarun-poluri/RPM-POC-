@@ -47,17 +47,23 @@ export default function Health({ initialData }: HealthProps) {
   const inSetup = !profile.setupCompleted;
 
   const toggle = (condition: string) => {
-    if (conditions.includes(condition)) return setConditions(conditions.filter((item) => item !== condition));
+    if (conditions.includes(condition)) {
+      return setConditions(conditions.filter((item) => item !== condition));
+    }
     // "None of these" cannot be combined with a condition.
     setConditions(condition === NONE ? [NONE] : [...conditions.filter((item) => item !== NONE), condition]);
   };
 
   const add = async () => {
-    if (!medicineForm.isValid()) return;
+    if (!medicineForm.isValid()) {
+      return;
+    }
     setIsLoading(true);
     try {
       const res = await dispatch(addMedicine(medicine.name, medicine.schedule));
-      if (!res.success) return;
+      if (!res.success) {
+        return;
+      }
       forSuccess(res.message);
       setMedicine({ name: "", schedule: "" });
       medicineForm.reset();
@@ -70,11 +76,15 @@ export default function Health({ initialData }: HealthProps) {
 
   const save = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!isValid()) return;
+    if (!isValid()) {
+      return;
+    }
     setIsLoading(true);
     try {
       const res = await dispatch(saveHealth({ breathlessness, conditions, oxygen, smoking }));
-      if (!res.success) return;
+      if (!res.success) {
+        return;
+      }
       forSuccess(res.message);
       router.push(inSetup ? PATIENT_PATH.WATCH : PATIENT_PATH.PROFILE);
     } catch (error) {

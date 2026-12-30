@@ -11,7 +11,9 @@ export const withErrorHandler =
     try {
       return await handler(request);
     } catch (error) {
-      if (error instanceof AppError) return fail(error.status, error.message);
+      if (error instanceof AppError) {
+        return fail(error.status, error.message);
+      }
       // Path and error type only: messages can carry patient data.
       console.error(
         `API error on ${new URL(request.url).pathname}:`,

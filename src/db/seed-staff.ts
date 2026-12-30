@@ -57,7 +57,9 @@ export async function seedStaff() {
     auth: { persistSession: false },
   });
   const { data, error } = await auth.admin.listUsers({ perPage: 200 });
-  if (error) throw error;
+  if (error) {
+    throw error;
+  }
 
   const teamIds = {} as Record<"A" | "B", string>;
   for (const [key, team] of Object.entries(TEAMS)) {
@@ -75,7 +77,9 @@ export async function seedStaff() {
     const result = found
       ? await auth.admin.updateUserById(found.id, attributes)
       : await auth.admin.createUser({ email, ...attributes });
-    if (result.error) throw result.error;
+    if (result.error) {
+      throw result.error;
+    }
     return result.data.user.id;
   };
 

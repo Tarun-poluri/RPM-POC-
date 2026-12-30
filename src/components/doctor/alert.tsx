@@ -27,7 +27,9 @@ export default function DoctorAlert({ outcomes }: DoctorAlertProps) {
     { time: "09:00", tone: "review", text: "Opened. Nurse Priya Nair told in the app and on WhatsApp." },
     { time: "11:00", tone: "urgent", text: "Not acknowledged, so it came to you." },
   ];
-  if (isAcknowledged) events.push({ time: "11:06", tone: "ok", text: "Acknowledged by you." });
+  if (isAcknowledged) {
+    events.push({ time: "11:06", tone: "ok", text: "Acknowledged by you." });
+  }
 
   const aside = (
     <>

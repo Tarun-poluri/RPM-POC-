@@ -23,15 +23,21 @@ const UNTOUCHED = ["setup"];
 async function resetAuthenticators(names: string[]) {
   const admin = adminClient();
   const { data, error } = await admin.auth.admin.listUsers({ perPage: 200 });
-  if (error) throw error;
+  if (error) {
+    throw error;
+  }
   const emails = names.map(staffEmail);
 
   for (const user of data.users.filter((item) => emails.includes(item.email!))) {
     const factors = await admin.auth.admin.mfa.listFactors({ userId: user.id });
-    if (factors.error) throw factors.error;
+    if (factors.error) {
+      throw factors.error;
+    }
     for (const factor of factors.data.factors) {
       const removed = await admin.auth.admin.mfa.deleteFactor({ id: factor.id, userId: user.id });
-      if (removed.error) throw removed.error;
+      if (removed.error) {
+        throw removed.error;
+      }
     }
   }
   await withDatabase(async (sql) => {

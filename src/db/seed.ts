@@ -37,7 +37,9 @@ async function seed() {
     const [{ id }] = await db.select().from(patients).where(eq(patients.phone, person.phone));
 
     const has = await db.select().from(medicines).where(eq(medicines.patientId, id)).limit(1);
-    if (!has.length) await db.insert(medicines).values(MEDICINES.map((item) => ({ ...item, patientId: id })));
+    if (!has.length) {
+      await db.insert(medicines).values(MEDICINES.map((item) => ({ ...item, patientId: id })));
+    }
 
     const readings = Array.from({ length: DAYS }, (_, offset) => {
       const day = new Date(Date.now() - (offset + 1) * 86_400_000);

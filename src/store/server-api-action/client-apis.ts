@@ -28,7 +28,9 @@ const handle = async <T>(url: string, send: () => Promise<unknown>) => {
     !url.startsWith(STAFF_AUTH_API_ROOT) && (await refreshSession())) {
     res = (await send()) as ApiResult<T>;
   }
-  if (res.success && res.data?.success) return { success: true, data: res.data as ApiResponse<T> };
+  if (res.success && res.data?.success) {
+    return { success: true, data: res.data as ApiResponse<T> };
+  }
   throw new Error(clientErrorHandler(res));
 };
 

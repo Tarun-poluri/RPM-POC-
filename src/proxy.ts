@@ -12,7 +12,9 @@ export default async function proxy(request: NextRequest) {
     action.type === "redirect"
       ? isSignInPage(new URL(action.to, request.url).pathname)
       : action.type === "allow" && isSignInPage(request.nextUrl.pathname);
-  if (isDead && goesToSignIn) clearAuthCookies(request, result);
+  if (isDead && goesToSignIn) {
+    clearAuthCookies(request, result);
+  }
   return result;
 }
 

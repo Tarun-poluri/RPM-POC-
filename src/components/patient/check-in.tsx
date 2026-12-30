@@ -42,7 +42,9 @@ export default function CheckIn({ initialData }: CheckInProps) {
 
   const send = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!isValid()) return;
+    if (!isValid()) {
+      return;
+    }
     // The validator has checked that every question is answered.
     const input = {
       ...(answers as Required<Answers>),
@@ -54,7 +56,9 @@ export default function CheckIn({ initialData }: CheckInProps) {
     setIsLoading(true);
     try {
       const res = await dispatch(sendCheckin(input));
-      if (!res.success) return;
+      if (!res.success) {
+        return;
+      }
       forSuccess(res.message);
       router.push(res.data?.urgent ? PATIENT_PATH.CALL_NOW : PATIENT_PATH.SAVED);
     } catch (error) {

@@ -33,7 +33,9 @@ export default function Profile({ initialData }: ProfileProps) {
     setIsLoading(true);
     try {
       const res = await dispatch(saveReminder(option.value));
-      if (!res.success) return;
+      if (!res.success) {
+        return;
+      }
       forSuccess(res.message);
     } catch (error) {
       forError((error as Error).message);

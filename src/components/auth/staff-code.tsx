@@ -30,7 +30,9 @@ export default function StaffCode({ email, isSetUp }: StaffCodeProps) {
     setIsLoading(true);
     try {
       const res = await dispatch(startStaffEnrolment());
-      if (!res.success || !res.data) return;
+      if (!res.success || !res.data) {
+        return;
+      }
       setEnrolment(res.data);
       forSuccess(res.message);
     } catch (error) {
@@ -42,11 +44,15 @@ export default function StaffCode({ email, isSetUp }: StaffCodeProps) {
 
   const verify = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!isValid()) return;
+    if (!isValid()) {
+      return;
+    }
     setIsLoading(true);
     try {
       const res = await dispatch(verifyStaffCode(code.replace(/\s/g, "")));
-      if (!res.success || !res.data) return;
+      if (!res.success || !res.data) {
+        return;
+      }
       forSuccess(res.message);
       // Back to the page they asked for, if it belongs to their role.
       const root = res.data.next.slice(0, res.data.next.indexOf("/", 1));

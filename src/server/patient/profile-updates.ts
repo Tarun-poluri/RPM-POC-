@@ -10,7 +10,9 @@ export async function giveConsent() {
     await supabase.from("rpm_consents").select("kind").eq("patient_id", patient.id).is("withdrawn_at", null),
   ) as { kind: string }[];
   const missing = ["monitoring", "care_team_sharing"].filter((kind) => !existing.some((row) => row.kind === kind));
-  if (!missing.length) return;
+  if (!missing.length) {
+    return;
+  }
   unwrap(
     await supabase
       .from("rpm_consents")
@@ -61,12 +63,16 @@ export async function addMedicine(name: string, schedule: string) {
 /** Records the link status. The real Garmin authorisation through ROOK is not built yet. */
 export async function setWatchLink(linked: boolean, email: string | null) {
   const { supabase, patient } = await requirePatient();
-  if (email) unwrap(await supabase.from("rpm_patients").update({ email }).eq("id", patient.id));
+  if (email) {
+    unwrap(await supabase.from("rpm_patients").update({ email }).eq("id", patient.id));
+  }
   unwrap(await supabase.rpc("rpm_set_watch_link", { p_linked: linked }));
 }
 
 export async function completeSetup() {
   const { supabase } = await requirePatient();
   const { error } = await supabase.rpc("rpm_complete_setup");
-  if (error) throw new AppError(409, "Finish your consent and health questions first.");
+  if (error) {
+    throw new AppError(409, "Finish your consent and health questions first.");
+  }
 }

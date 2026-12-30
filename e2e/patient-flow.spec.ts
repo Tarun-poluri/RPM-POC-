@@ -60,7 +60,9 @@ test("patient completes setup, checks in and manages the watch", async ({ page }
 
   await page.goto(PATIENT_PATH.WATCH);
   const connect = page.getByRole("button", { name: "Connect Garmin", exact: true });
-  if (await connect.isVisible()) await connect.click();
+  if (await connect.isVisible()) {
+    await connect.click();
+  }
   await expect(page.getByText("Watch linked.")).toBeVisible();
   await page.getByRole("button", { name: "Finish setup" }).click();
   // The next page is rendered on the server first, which is slow on a first dev compile.
@@ -70,7 +72,9 @@ test("patient completes setup, checks in and manages the watch", async ({ page }
   await page.getByRole("button", { name: "Disconnect Garmin" }).click();
   await expect(page.getByText("Garmin watch not connected")).toBeVisible();
   await page.getByLabel("Same as usual").check();
-  for (const no of await page.getByLabel("No", { exact: true }).all()) await no.check();
+  for (const no of await page.getByLabel("No", { exact: true }).all()) {
+    await no.check();
+  }
   await page.getByRole("button", { name: "Send check-in" }).click();
   await expect(page).toHaveURL(PATIENT_PATH.SAVED);
   await expect(page.getByText("Same as usual")).toBeVisible();

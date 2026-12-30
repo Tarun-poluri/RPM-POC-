@@ -14,7 +14,9 @@ function parseMobile(value: unknown): string {
 export function parseSendCode(body: Record<string, unknown>) {
   const mobile = parseMobile(body.mobile);
   const { mode } = body;
-  if (mode !== "signin" && mode !== "signup") throw new AppError(400, "Invalid request.");
+  if (mode !== "signin" && mode !== "signup") {
+    throw new AppError(400, "Invalid request.");
+  }
   return { mobile, mode: mode as PatientAuthMode };
 }
 
