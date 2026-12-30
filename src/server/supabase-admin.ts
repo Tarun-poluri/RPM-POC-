@@ -1,0 +1,18 @@
+import "server-only";
+import { createClient } from "@supabase/supabase-js";
+import { config } from "@/utils/config";
+
+/**
+ * Supabase with the service-role key, which skips row-level security. Only for creating and
+ * deactivating staff accounts, and only after the caller has been checked: a verified clinic
+ * admin, or the correct setup code. Read at run time, so the key never enters a bundle.
+ */
+export function createAdminClient() {
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!serviceKey) {
+    throw new Error("SUPABASE_SERVICE_ROLE_KEY is not set.");
+  }
+  return createClient(config.SUPABASE_URL, serviceKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+}

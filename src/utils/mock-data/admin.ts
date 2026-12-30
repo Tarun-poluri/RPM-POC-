@@ -1,31 +1,3 @@
-import type { KeyValue, Tone } from "@/types/ui-type";
-
-export type Member = {
-  name: string;
-  email: string;
-  role: string;
-  team: string;
-  status: { tone: Tone; label: string };
-  action: "Manage" | "Resend";
-};
-
-const active = { tone: "ok" as const, label: "Active" };
-
-export const MEMBERS: Member[] = [
-  { name: "Priya Nair", email: "priya.nair@clinic.example", role: "Nurse", team: "Pulmonary A", status: active, action: "Manage" },
-  { name: "Rahul Menon", email: "rahul.menon@clinic.example", role: "Nurse", team: "Pulmonary A", status: active, action: "Manage" },
-  { name: "Dr Arjun Rao", email: "arjun.rao@clinic.example", role: "Doctor", team: "Pulmonary A", status: active, action: "Manage" },
-  { name: "Dr Neha Sharma", email: "neha.sharma@clinic.example", role: "Doctor", team: "Pulmonary B", status: active, action: "Manage" },
-  { name: "Deepa Shetty", email: "deepa.shetty@clinic.example", role: "Nurse", team: "Pulmonary B", status: { tone: "info", label: "Invited 16 Dec" }, action: "Resend" },
-  { name: "Sunita Kulkarni", email: "sunita.k@clinic.example", role: "Clinic admin", team: "All", status: active, action: "Manage" },
-  { name: "Ravi Kumar", email: "ravi.kumar@clinic.example", role: "Nurse", team: "Pulmonary B", status: { tone: "gap", label: "Deactivated" }, action: "Manage" },
-];
-
-export const CARE_TEAMS: (KeyValue & { value: string })[] = [
-  { label: "Pulmonary A", value: "2 nurses · 1 doctor · 24 patients" },
-  { label: "Pulmonary B", value: "1 nurse · 1 doctor · 18 patients" },
-];
-
 export type Shift = { day: string; doctor: string; isToday?: boolean; warning?: string };
 
 export const ON_CALL_DOCTORS = ["Dr Arjun Rao", "Dr Neha Sharma"];

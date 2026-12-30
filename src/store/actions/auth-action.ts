@@ -2,10 +2,12 @@
 
 import type { PatientAuthMode } from "@/types/api-type";
 import type { StaffEnrolment } from "@/types/staff-type";
+import type { AdminSignUpInput } from "@/types/team-type";
 import { apiFailure } from "@/utils/api-failure";
 import { PATIENT_API, STAFF_API } from "@/utils/constant";
 import * as patientReducer from "../reducers/patient-reducer";
 import { clearStaffPatient } from "../reducers/staff-patient-reducer";
+import { clearTeam } from "../reducers/team-reducer";
 import * as API from "../server-api-action/client-apis";
 import type { AppDispatch } from "../store";
 
@@ -47,10 +49,20 @@ export const signInStaff = (email: string, password: string) => async () => {
   }
 };
 
+export const signUpStaff = (input: AdminSignUpInput) => async () => {
+  try {
+    const res = await API.post<null>(STAFF_API.SIGN_UP, input);
+    return res.data;
+  } catch (error) {
+    return apiFailure(error);
+  }
+};
+
 export const signOutStaff = () => async (dispatch: AppDispatch) => {
   try {
     const res = await API.post<null>(STAFF_API.SIGN_OUT);
     dispatch(clearStaffPatient());
+    dispatch(clearTeam());
     return res.data;
   } catch (error) {
     return apiFailure(error);
