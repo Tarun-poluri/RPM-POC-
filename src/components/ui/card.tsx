@@ -6,7 +6,7 @@ export default function Card({ children, title, aside, flush, className }: CardP
     <section
       className={cn(
         "min-w-0 rounded-2xl border border-line bg-white",
-        flush ? "overflow-x-auto" : "p-6",
+        flush ? "relative overflow-x-auto" : "p-6",
         className,
       )}
     >

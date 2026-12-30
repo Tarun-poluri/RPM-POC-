@@ -1,6 +1,8 @@
 import type { NavItem, Tone, KeyValue, Trend } from "@/types/ui-type";
 
 export interface AppNavProps {
+  /** For a blue background. */
+  inverted?: boolean;
   className?: string;
   label: string;
   items: NavItem[];
@@ -9,9 +11,11 @@ export interface AppNavProps {
 export interface BrandProps {
   /** Word after "RPM", e.g. "Care". */
   product: string;
+  /** For a blue background. */
+  inverted?: boolean;
 }
 
-export type ButtonVariant = "primary" | "ghost" | "danger" | "sky" | "inverse";
+export type ButtonVariant = "primary" | "ghost" | "danger" | "sky" | "inverse" | "outline-light";
 
 export type ButtonSize = "sm" | "md" | "lg";
 
@@ -140,4 +144,14 @@ export interface AppSidebarProps {
   /** Who is signed in, at the bottom of the menu. */
   account?: React.ReactNode;
   children: React.ReactNode;
+}
+
+export interface ConfirmDialogProps {
+  open: boolean;
+  title: string;
+  message: string;
+  confirmLabel: string;
+  isLoading?: boolean;
+  onConfirm: () => void;
+  onCancel: () => void;
 }

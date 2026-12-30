@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600" role="img">
+  <circle cx="300" cy="300" r="270" fill="#ffffff" opacity="0.07"/>
+  <circle cx="300" cy="300" r="200" fill="#ffffff" opacity="0.07"/>
+
+  <!-- Phone with a finished check-in -->
+  <g transform="translate(96 108)">
+    <rect width="220" height="392" rx="34" fill="#0a2540" stroke="#8fd3ff" stroke-width="6"/>
+    <rect x="12" y="12" width="196" height="368" rx="24" fill="#f6f8fb"/>
+    <rect x="80" y="22" width="60" height="10" rx="5" fill="#0a2540"/>
+    <rect x="34" y="56" width="104" height="14" rx="7" fill="#0a2540"/>
+    <rect x="34" y="80" width="70" height="10" rx="5" fill="#9fb0c3"/>
+    <g fill="#ffffff" stroke="#e3e9f0" stroke-width="2">
+      <rect x="30" y="112" width="160" height="50" rx="12"/>
+      <rect x="30" y="174" width="160" height="50" rx="12"/>
+      <rect x="30" y="236" width="160" height="50" rx="12"/>
+    </g>
+    <g fill="#1a7f4b">
+      <circle cx="54" cy="137" r="12"/>
+      <circle cx="54" cy="199" r="12"/>
+      <circle cx="54" cy="261" r="12"/>
+    </g>
+    <g fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M48 137l4 4 8-8"/>
+      <path d="M48 199l4 4 8-8"/>
+      <path d="M48 261l4 4 8-8"/>
+    </g>
+    <g fill="#cfd8e2">
+      <rect x="76" y="132" width="92" height="10" rx="5"/>
+      <rect x="76" y="194" width="70" height="10" rx="5"/>
+      <rect x="76" y="256" width="82" height="10" rx="5"/>
+    </g>
+    <rect x="30" y="316" width="160" height="42" rx="12" fill="#0b5cad"/>
+    <rect x="80" y="332" width="60" height="10" rx="5" fill="#ffffff"/>
+  </g>
+
+  <!-- Watch with a heart trace -->
+  <g transform="translate(330 196)">
+    <rect x="42" y="0" width="96" height="70" rx="20" fill="#2b5a8f"/>
+    <rect x="42" y="196" width="96" height="70" rx="20" fill="#2b5a8f"/>
+    <rect y="44" width="180" height="178" rx="48" fill="#0a2540" stroke="#8fd3ff" stroke-width="6"/>
+    <rect x="180" y="108" width="12" height="40" rx="6" fill="#8fd3ff"/>
+    <path d="M24 140h34l12-30 20 62 16-46 8 14h42" fill="none" stroke="#8fd3ff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M90 104c-22-13-22-32-9-32 5 0 8 3 9 7 1-4 4-7 9-7 13 0 13 19-9 32z" fill="#ff7aa2"/>
+  </g>
+
+  <!-- Breathing -->
+  <g fill="none" stroke="#b5e2ff" stroke-width="8" stroke-linecap="round">
+    <path d="M356 122c34-22 60 16 96-4"/>
+    <path d="M372 152c28-18 48 12 76-4" opacity="0.6"/>
+  </g>
+</svg>

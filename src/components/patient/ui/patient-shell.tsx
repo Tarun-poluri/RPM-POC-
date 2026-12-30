@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import Footer from "@/components/hoc/footer";
 import AppSidebar from "@/components/ui/app-sidebar";
+import SignOutButton from "@/components/patient/ui/sign-out-button";
 import { PATIENT_PATH } from "@/utils/constant";
 import type { ChildrenProps } from "@/types/components/common-type";
 
@@ -25,7 +26,7 @@ const WITHOUT_NAV = [
 /** Sidebar and emergency footer of the patient screens. */
 export function PatientFrame({ children }: ChildrenProps) {
   return (
-    <AppSidebar product="check-in" items={NAV}>
+    <AppSidebar product="check-in" items={NAV} account={<SignOutButton />}>
       <main className="flex-1">{children}</main>
       <Footer />
     </AppSidebar>

@@ -9,7 +9,12 @@ export const PATIENT = { mobile: "+919000000001", code: "123456" };
 
 /** Signs in through the endpoints, keeping the session cookies in `request`. */
 export async function signIn(request: APIRequestContext, patient = PATIENT) {
-  const send = () => request.post(PATIENT_API.SEND_CODE, { data: { ...patient, mode: "signup" } });
+  let mode = "signup";
+  const send = async () => {
+    const res = await request.post(PATIENT_API.SEND_CODE, { data: { ...patient, mode } });
+    if (res.status() === 409) mode = "signin";
+    return res;
+  };
   // Auth makes a number wait a few seconds between codes.
   await expect.poll(async () => (await send()).status(), { timeout: 90_000, intervals: [6000] }).toBe(200);
   const verify = await request.post(PATIENT_API.VERIFY_CODE, { data: patient });

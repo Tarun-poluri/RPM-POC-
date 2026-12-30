@@ -1,6 +1,6 @@
 import { expect, test, type BrowserContext } from "@playwright/test";
 import { DOCTOR_PATH, NURSE_PATH, PATIENT_API, PATIENT_DATA_API, PATIENT_PATH, PUBLIC_PATH } from "../src/utils/constant";
-import { signIn, signInStaff } from "./auth";
+import { PATIENT, signIn, signInStaff } from "./auth";
 
 test.describe.configure({ mode: "serial" });
 
@@ -31,6 +31,42 @@ test("signed out: pages go to the right sign-in and endpoints answer 401", async
   expect((await read.json()).success).toBe(false);
 });
 
+test("sign-up refuses a number that already has an account", async ({ page }) => {
+  await signIn(page.request);
+  await page.context().clearCookies();
+  await page.goto(PUBLIC_PATH.SIGNUP);
+  await page.getByLabel("Mobile number").fill(PATIENT.mobile.slice(3));
+  await page.getByRole("button", { name: "Send code" }).click();
+  await expect(page.getByText("This user already exists. Please sign in.")).toBeVisible();
+  await expect(page.getByLabel("6-digit code")).toHaveCount(0);
+});
+
+test("signing out asks first, then calls the sign-out endpoint", async ({ page }) => {
+  await signIn(page.request);
+  await page.goto(PATIENT_PATH.HOME);
+  const popup = page.getByRole("dialog", { name: "Sign out?" });
+
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await popup.getByRole("button", { name: "Cancel" }).click();
+  await expect(popup).toBeHidden();
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await page.keyboard.press("Escape");
+  await expect(popup).toBeHidden();
+  expect((await page.request.get(PATIENT_DATA_API.PROFILE)).status()).toBe(200);
+
+  await page.getByRole("button", { name: "Sign out" }).click();
+  const reply = page.waitForResponse((res) => res.url().endsWith(PATIENT_API.SIGN_OUT));
+  await popup.getByRole("button", { name: "Yes, sign out" }).click();
+  expect((await reply).status()).toBe(200);
+  await expect(page).toHaveURL(PUBLIC_PATH.LOGIN, { timeout: 30_000 });
+  expect((await page.request.get(PATIENT_DATA_API.PROFILE)).status()).toBe(401);
+});
+
+test("pictures load without a sign-in", async ({ request }) => {
+  const res = await request.get("/images/patient-check-in.svg", { maxRedirects: 0 });
+  expect(res.status()).toBe(200);
+});
+
 test("status codes: 400 for bad input, 404 for an unknown address", async ({ request }) => {
   const bad = await request.post(PATIENT_API.SEND_CODE, { data: {} });
   expect(bad.status()).toBe(400);
@@ -59,6 +95,7 @@ test("staff sign in on the form and return to the page they asked for", async ({
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(NURSE_PATH.PATIENTS, { timeout: 30_000 });
   await page.getByRole("button", { name: "Sign out" }).click();
+  await page.getByRole("button", { name: "Yes, sign out" }).click();
   await expect(page).toHaveURL(PUBLIC_PATH.STAFF_LOGIN, { timeout: 30_000 });
   await page.goto(NURSE_PATH.HOME);
   await expect(page).toHaveURL(loginFor(PUBLIC_PATH.STAFF_LOGIN, NURSE_PATH.HOME));

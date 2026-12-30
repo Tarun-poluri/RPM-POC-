@@ -7,6 +7,11 @@ import { ERROR_MESSAGE, PATIENT_PATH } from "@/utils/constant";
 
 export async function sendCode(mobile: string, mode: PatientAuthMode): Promise<void> {
   const supabase = await createClient();
+  if (mode === "signup") {
+    const { data: signedUp, error: lookupError } = await supabase.rpc("rpm_is_signed_up", { p_phone: mobile });
+    if (lookupError) throw lookupError;
+    if (signedUp) throw new AppError(409, "This user already exists. Please sign in.");
+  }
   const { error } = await supabase.auth.signInWithOtp({
     phone: mobile,
     options: { shouldCreateUser: mode === "signup" },
