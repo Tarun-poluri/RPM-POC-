@@ -1,20 +1,19 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useReducer, useState } from "react";
+import SimpleReactValidator from "simple-react-validator";
 import { Button, TextButton } from "@/components/ui/button";
 import Card from "@/components/ui/card";
 import ChoiceRow from "@/components/ui/choice-row";
 import { InlineInput, TextAreaField } from "@/components/ui/form-field";
 import Notice from "@/components/ui/notice";
 import OptionCard from "@/components/ui/option-card";
-import { useValidator } from "@/hooks/use-validator";
 import { sendCheckin } from "@/store/actions/patient-action";
 import { useAppDispatch } from "@/store/hooks";
-import { LIMITS } from "@/utils/form-rules";
 import type { CheckinInput } from "@/types/patient-type";
 import { forError, forSuccess } from "@/utils/common-service";
-import { BREATHING_OPTIONS, PATIENT_PATH } from "@/utils/constant";
+import { BREATHING_OPTIONS, PATIENT_PATH, LIMITS, SPO2 } from "@/utils/constant";
 import { formatDay } from "@/utils/format";
 import FieldGroup from "./ui/field-group";
 import PatientPage from "./ui/patient-page";
@@ -30,7 +29,38 @@ const YES_NO_QUESTIONS = [
 export default function CheckIn({ initialData }: CheckInProps) {
   const router = useRouter();
   const dispatch = useAppDispatch();
-  const { message, isValid } = useValidator();
+  const [validator] = useState(
+    () =>
+      new SimpleReactValidator({
+        element: (text: string) => (
+          <span role="alert" className="mt-1.5 block text-sm font-medium text-urgent-dark">
+            {text}
+          </span>
+        ),
+      }),
+  );
+  // The validator changes without React knowing, so the screen is redrawn by hand. Reading
+  // `version` in the messages makes the React Compiler run them again.
+  const [version, forceUpdate] = useReducer((count: number) => count + 1, 0);
+  const message = (label: string, value: unknown, rules: string) =>
+    version >= 0
+      ? validator.message(label, value, rules, {
+          messages: {
+            required: `${label} is required`,
+            max: `${label === "SpO2" ? `SpO2 must be a number from ${SPO2.MIN} to ${SPO2.MAX}` : `${label} is too long`}`,
+            numeric: `${label} must be a number from ${SPO2.MIN} to ${SPO2.MAX}`,
+            min: `${label} must be a number from ${SPO2.MIN} to ${SPO2.MAX}`,
+          },
+        })
+      : null;
+  const isValid = () => {
+    if (validator.allValid()) {
+      return true;
+    }
+    validator.showMessages();
+    forceUpdate();
+    return false;
+  };
   const [isLoading, setIsLoading] = useState(false);
   const [breathing, setBreathing] = useState<CheckinInput["breathing"] | "">("");
   const [answers, setAnswers] = useState<Answers>({});
@@ -132,7 +162,7 @@ export default function CheckIn({ initialData }: CheckInProps) {
                   %
                 </span>
               </label>
-              {message("SpO2", spo2, "spo2")}
+              {message("SpO2", spo2, `numeric|min:${SPO2.MIN},num|max:${SPO2.MAX},num`)}
               <ChoiceRow
                 type="checkbox"
                 label="A family member filled this in"

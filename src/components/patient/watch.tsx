@@ -1,22 +1,21 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useReducer, useState } from "react";
+import SimpleReactValidator from "simple-react-validator";
 import { Button } from "@/components/ui/button";
 import Card from "@/components/ui/card";
 import { TextField } from "@/components/ui/form-field";
 import Notice from "@/components/ui/notice";
 import StatusIcon from "@/components/ui/status-icon";
-import { useValidator } from "@/hooks/use-validator";
 import { completeSetup, setWatchLink } from "@/store/actions/patient-action";
 import { forError, forSuccess } from "@/utils/common-service";
-import { PATIENT_PATH } from "@/utils/constant";
+import { PATIENT_PATH, LIMITS } from "@/utils/constant";
 import PatientPage from "./ui/patient-page";
 import StepProgress from "./ui/step-progress";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { setProfile } from "@/store/reducers/patient-reducer";
 import { newest } from "@/utils/newest";
-import { LIMITS } from "@/utils/form-rules";
 import type { WatchProps } from "@/types/components/patient-type";
 
 const STEPS = [
@@ -33,7 +32,36 @@ export default function Watch({ initialData, isSetup = true }: WatchProps) {
     dispatch(setProfile(profile));
   }, [dispatch, profile]);
   const router = useRouter();
-  const { message, isValid } = useValidator();
+  const [validator] = useState(
+    () =>
+      new SimpleReactValidator({
+        element: (text: string) => (
+          <span role="alert" className="mt-1.5 block text-sm font-medium text-urgent-dark">
+            {text}
+          </span>
+        ),
+      }),
+  );
+  // The validator changes without React knowing, so the screen is redrawn by hand. Reading
+  // `version` in the messages makes the React Compiler run them again.
+  const [version, forceUpdate] = useReducer((count: number) => count + 1, 0);
+  const message = (label: string, value: unknown, rules: string) =>
+    version >= 0
+      ? validator.message(label, value, rules, {
+          messages: {
+            email: `${label} must be a valid email address`,
+            max: `${label} is too long`,
+          },
+        })
+      : null;
+  const isValid = () => {
+    if (validator.allValid()) {
+      return true;
+    }
+    validator.showMessages();
+    forceUpdate();
+    return false;
+  };
   const [isLoading, setIsLoading] = useState(false);
   const [email, setEmail] = useState(profile.email);
   const { linked } = profile.watch;

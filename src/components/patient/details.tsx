@@ -1,15 +1,16 @@
 "use client";
 
+import { isValidPhoneNumber } from "libphonenumber-js";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useReducer, useState } from "react";
+import SimpleReactValidator from "simple-react-validator";
 import { Button, ButtonLink } from "@/components/ui/button";
 import Card from "@/components/ui/card";
 import { SelectField, TextField } from "@/components/ui/form-field";
 import Notice from "@/components/ui/notice";
-import { useValidator } from "@/hooks/use-validator";
 import { saveDetails } from "@/store/actions/patient-action";
 import { forError, forSuccess } from "@/utils/common-service";
-import { GENDER_OPTIONS, PATIENT_PATH, REMINDER_OPTIONS } from "@/utils/constant";
+import { GENDER_OPTIONS, PATIENT_PATH, REMINDER_OPTIONS, AGE, LIMITS, MOBILE_PATTERN } from "@/utils/constant";
 import PatientPage from "./ui/patient-page";
 import StepProgress from "./ui/step-progress";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
@@ -17,9 +18,16 @@ import { setProfile } from "@/store/reducers/patient-reducer";
 import { newest } from "@/utils/newest";
 import { toE164 } from "@/utils/phone";
 import PhoneField from "@/components/ui/phone-field";
-import { AGE, LIMITS, yearsAgo } from "@/utils/form-rules";
 import type { DetailsProps } from "@/types/components/patient-type";
 
+/** YYYY-MM-DD of the day `years` years before today, in India. */
+const yearsAgo = (years: number) => {
+  const date = new Date();
+  date.setFullYear(date.getFullYear() - years);
+  return date.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+};
+const EARLIEST_BIRTH = yearsAgo(AGE.MAX);
+const LATEST_BIRTH = yearsAgo(AGE.MIN);
 const CHOOSE = "Choose one";
 const labelOf = (options: { value: string; label: string }[], value: string) =>
   options.find((option) => option.value === value)?.label ?? CHOOSE;
@@ -34,7 +42,49 @@ export default function Details({ initialData }: DetailsProps) {
     dispatch(setProfile(profile));
   }, [dispatch, profile]);
   const router = useRouter();
-  const { message, isValid } = useValidator();
+  const [validator] = useState(
+    () =>
+      new SimpleReactValidator({
+        element: (text: string) => (
+          <span role="alert" className="mt-1.5 block text-sm font-medium text-urgent-dark">
+            {text}
+          </span>
+        ),
+        validators: {
+          person_name: { message: "", rule: (value: string) => /^\p{L}[\p{L}\p{M} .'-]+$/u.test(value.trim()) },
+          // India: 10 digits starting 6 to 9. Other countries: the numbering plan.
+          mobile: {
+            message: "",
+            rule: (value: string) =>
+              value.startsWith("+91") ? MOBILE_PATTERN.test(value.slice(3)) : isValidPhoneNumber(value),
+          },
+          birth_date: { message: "", rule: (value: string) => value >= EARLIEST_BIRTH && value <= LATEST_BIRTH },
+        },
+      }),
+  );
+  // The validator changes without React knowing, so the screen is redrawn by hand. Reading
+  // `version` in the messages makes the React Compiler run them again.
+  const [version, forceUpdate] = useReducer((count: number) => count + 1, 0);
+  const message = (label: string, value: unknown, rules: string) =>
+    version >= 0
+      ? validator.message(label, value, rules, {
+          messages: {
+            required: `${label} is required`,
+            max: `${label} is too long`,
+            person_name: `${label} must be at least 2 letters, with no numbers`,
+            mobile: `${label} must be a valid number for the chosen country`,
+            birth_date: `${label} must be a real date, for an age of ${AGE.MIN} to ${AGE.MAX}`,
+          },
+        })
+      : null;
+  const isValid = () => {
+    if (validator.allValid()) {
+      return true;
+    }
+    validator.showMessages();
+    forceUpdate();
+    return false;
+  };
   const [isLoading, setIsLoading] = useState(false);
   const [form, setForm] = useState({
     name: profile.name,
@@ -97,8 +147,8 @@ export default function Details({ initialData }: DetailsProps) {
               <TextField
                 label="Date of birth"
                 type="date"
-                min={yearsAgo(AGE.MAX)}
-                max={yearsAgo(AGE.MIN)}
+                min={EARLIEST_BIRTH}
+                max={LATEST_BIRTH}
                 value={form.dateOfBirth}
                 onChange={(event) => set("dateOfBirth")(event.target.value)}
                 hint={message("Date of birth", form.dateOfBirth, "required|birth_date")}

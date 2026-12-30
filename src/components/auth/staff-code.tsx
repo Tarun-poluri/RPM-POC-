@@ -3,12 +3,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useReducer, useState } from "react";
+import SimpleReactValidator from "simple-react-validator";
 import { Button } from "@/components/ui/button";
 import Card from "@/components/ui/card";
 import { TextField } from "@/components/ui/form-field";
 import PageHeader from "@/components/ui/page-header";
-import { useValidator } from "@/hooks/use-validator";
 import { startStaffEnrolment, verifyStaffCode } from "@/store/actions/auth-action";
 import { useAppDispatch } from "@/store/hooks";
 import type { StaffCodeProps } from "@/types/components/auth-type";
@@ -20,7 +20,36 @@ import { safeRedirect } from "@/utils/safe-redirect";
 export default function StaffCode({ email, isSetUp }: StaffCodeProps) {
   const router = useRouter();
   const dispatch = useAppDispatch();
-  const { message, isValid } = useValidator();
+  const [validator] = useState(
+    () =>
+      new SimpleReactValidator({
+        element: (text: string) => (
+          <span role="alert" className="mt-1.5 block text-sm font-medium text-urgent-dark">
+            {text}
+          </span>
+        ),
+      }),
+  );
+  // The validator changes without React knowing, so the screen is redrawn by hand. Reading
+  // `version` in the messages makes the React Compiler run them again.
+  const [version, forceUpdate] = useReducer((count: number) => count + 1, 0);
+  const message = (label: string, value: unknown, rules: string) =>
+    version >= 0
+      ? validator.message(label, value, rules, {
+          messages: {
+            required: `${label} is required`,
+            regex: `${label} must be 6 digits`,
+          },
+        })
+      : null;
+  const isValid = () => {
+    if (validator.allValid()) {
+      return true;
+    }
+    validator.showMessages();
+    forceUpdate();
+    return false;
+  };
   const [code, setCode] = useState("");
   const [enrolment, setEnrolment] = useState<StaffEnrolment | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -103,7 +132,7 @@ export default function StaffCode({ email, isSetUp }: StaffCodeProps) {
               value={code}
               onChange={(event) => setCode(event.target.value)}
               className="text-2xl! font-semibold tracking-[0.3em]"
-              hint={message("6-digit code", code, "required|otp")}
+              hint={message("6-digit code", code.replace(/\s/g, ""), "required|regex:^\\d{6}$")}
             />
             <Button type="submit" size="lg" disabled={isLoading}>
               {isLoading ? "Please wait…" : "Sign in"}

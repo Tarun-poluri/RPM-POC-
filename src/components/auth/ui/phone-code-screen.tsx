@@ -1,8 +1,10 @@
 "use client";
 
 import Image from "next/image";
+import { isValidPhoneNumber } from "libphonenumber-js";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useReducer, useState } from "react";
+import SimpleReactValidator from "simple-react-validator";
 import Footer from "@/components/hoc/footer";
 import Header from "@/components/hoc/header";
 import PhoneField from "@/components/ui/phone-field";
@@ -12,9 +14,8 @@ import { TextField } from "@/components/ui/form-field";
 import Notice from "@/components/ui/notice";
 import { sendCode, verifyCode } from "@/store/actions/auth-action";
 import { forError, forSuccess } from "@/utils/common-service";
-import { useValidator } from "@/hooks/use-validator";
 import { useAppDispatch } from "@/store/hooks";
-import { REDIRECT_PARAM } from "@/utils/constant";
+import { REDIRECT_PARAM, MOBILE_PATTERN } from "@/utils/constant";
 import { ROLE_ROUTES } from "@/utils/roles";
 import { safeRedirect } from "@/utils/safe-redirect";
 import type { PhoneCodeScreenProps } from "@/types/components/auth-type";
@@ -29,7 +30,51 @@ export default function PhoneCodeScreen({
   alternate,
 }: PhoneCodeScreenProps) {
   const router = useRouter();
-  const { message, isValid, reset } = useValidator();
+  const [validator] = useState(
+    () =>
+      new SimpleReactValidator({
+        element: (text: string) => (
+          <span role="alert" className="mt-1.5 block text-sm font-medium text-urgent-dark">
+            {text}
+          </span>
+        ),
+        validators: {
+          // India: 10 digits starting 6 to 9. Other countries: the numbering plan.
+          mobile: {
+            message: "",
+            rule: (value: string) =>
+              value.startsWith("+91") ? MOBILE_PATTERN.test(value.slice(3)) : isValidPhoneNumber(value),
+          },
+        },
+      }),
+  );
+  // The validator changes without React knowing, so the screen is redrawn by hand. Reading
+  // `version` in the messages makes the React Compiler run them again.
+  const [version, forceUpdate] = useReducer((count: number) => count + 1, 0);
+  const message = (label: string, value: unknown, rules: string) =>
+    version >= 0
+      ? validator.message(label, value, rules, {
+          messages: {
+            required: `${label} is required`,
+            mobile: `${label} must be a valid number for the chosen country`,
+            regex: `${label} must be 6 digits`,
+          },
+        })
+      : null;
+  const isValid = () => {
+    if (validator.allValid()) {
+      return true;
+    }
+    validator.showMessages();
+    forceUpdate();
+    return false;
+  };
+  /** Forgets the fields and hides their messages. */
+  const reset = () => {
+    validator.purgeFields();
+    validator.hideMessages();
+    forceUpdate();
+  };
   const [mobile, setMobile] = useState("");
   const [code, setCode] = useState("");
   const [codeSent, setCodeSent] = useState(false);
@@ -136,7 +181,7 @@ export default function PhoneCodeScreen({
                         <TextButton onClick={requestCode} disabled={isLoading}>
                           Send it again
                         </TextButton>
-                        {message("6-digit code", code, "required|otp")}
+                        {message("6-digit code", code, "required|regex:^\\d{6}$")}
                       </>
                     }
                   />

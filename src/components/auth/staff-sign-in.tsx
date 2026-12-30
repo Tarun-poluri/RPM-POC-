@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useReducer, useState } from "react";
+import SimpleReactValidator from "simple-react-validator";
 import { Button } from "@/components/ui/button";
 import Card from "@/components/ui/card";
 import { TextField } from "@/components/ui/form-field";
 import PageHeader from "@/components/ui/page-header";
-import { useValidator } from "@/hooks/use-validator";
 import { signInStaff } from "@/store/actions/auth-action";
 import { useAppDispatch } from "@/store/hooks";
 import { forError, forSuccess, forWarning } from "@/utils/common-service";
@@ -16,7 +16,36 @@ import { PUBLIC_PATH, REDIRECT_PARAM, SESSION_ENDED_PARAM, SESSION_IDLE } from "
 export default function StaffSignIn() {
   const router = useRouter();
   const dispatch = useAppDispatch();
-  const { message, isValid } = useValidator();
+  const [validator] = useState(
+    () =>
+      new SimpleReactValidator({
+        element: (text: string) => (
+          <span role="alert" className="mt-1.5 block text-sm font-medium text-urgent-dark">
+            {text}
+          </span>
+        ),
+      }),
+  );
+  // The validator changes without React knowing, so the screen is redrawn by hand. Reading
+  // `version` in the messages makes the React Compiler run them again.
+  const [version, forceUpdate] = useReducer((count: number) => count + 1, 0);
+  const message = (label: string, value: unknown, rules: string) =>
+    version >= 0
+      ? validator.message(label, value, rules, {
+          messages: {
+            required: `${label} is required`,
+            email: `${label} must be a valid email address`,
+          },
+        })
+      : null;
+  const isValid = () => {
+    if (validator.allValid()) {
+      return true;
+    }
+    validator.showMessages();
+    forceUpdate();
+    return false;
+  };
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);

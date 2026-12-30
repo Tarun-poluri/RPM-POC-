@@ -1,12 +1,8 @@
 "use client";
 
-// simple-react-validator is kept in a ref and asked for its messages while drawing. "use no memo" below
-// and the forced redraw keep them current.
-/* eslint-disable react-hooks/refs */
-
 import { isValidPhoneNumber } from "libphonenumber-js";
 import { useRouter } from "next/navigation";
-import { useReducer, useRef, useState } from "react";
+import { useReducer, useState } from "react";
 import SimpleReactValidator from "simple-react-validator";
 import { Button, ButtonLink } from "@/components/ui/button";
 import Card from "@/components/ui/card";
@@ -19,7 +15,7 @@ import { useAppDispatch } from "@/store/hooks";
 import type { AddPatientProps } from "@/types/components/staff-type";
 import type { NewPatientInput } from "@/types/staff-patient-type";
 import { forError, forSuccess } from "@/utils/common-service";
-import { MOBILE_PATTERN, REMINDER_OPTIONS, patientSetupPath } from "@/utils/constant";
+import { MOBILE_PATTERN, REMINDER_OPTIONS, patientSetupPath, AGE } from "@/utils/constant";
 
 const DEFAULT_REMINDER = "09:00";
 
@@ -29,39 +25,56 @@ const yearsAgo = (years: number) => {
   date.setFullYear(date.getFullYear() - years);
   return date.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
 };
-const EARLIEST_BIRTH = yearsAgo(110);
-const LATEST_BIRTH = yearsAgo(18);
+const EARLIEST_BIRTH = yearsAgo(AGE.MAX);
+const LATEST_BIRTH = yearsAgo(AGE.MIN);
 
 export default function AddPatient({ options, basePath }: AddPatientProps) {
-  // The validator changes without React knowing, so this screen is not memoised.
-  "use no memo";
   const router = useRouter();
   const dispatch = useAppDispatch();
-  const [, forceUpdate] = useReducer((count: number) => count + 1, 0);
-  const validator = useRef(
-    new SimpleReactValidator({
-      element: (message) => (
-        <span role="alert" className="mt-1.5 block text-sm font-medium text-urgent-dark">
-          {message}
-        </span>
-      ),
-      validators: {
-        person_name: {
-          message: "",
-          rule: (value) => /^\p{L}[\p{L}\p{M} .'-]+$/u.test(value.trim()),
+  const [validator] = useState(
+    () =>
+      new SimpleReactValidator({
+        element: (text: string) => (
+          <span role="alert" className="mt-1.5 block text-sm font-medium text-urgent-dark">
+            {text}
+          </span>
+        ),
+        validators: {
+          person_name: { message: "", rule: (value: string) => /^\p{L}[\p{L}\p{M} .'-]+$/u.test(value.trim()) },
+          // India: 10 digits starting 6 to 9. Other countries: the numbering plan.
+          mobile: {
+            message: "",
+            rule: (value: string) =>
+              value.startsWith("+91") ? MOBILE_PATTERN.test(value.slice(3)) : isValidPhoneNumber(value),
+          },
+          birth_date: { message: "", rule: (value: string) => value >= EARLIEST_BIRTH && value <= LATEST_BIRTH },
         },
-        mobile: {
-          message: "",
-          rule: (value) =>
-            value.startsWith("+91") ? MOBILE_PATTERN.test(value.slice(3)) : isValidPhoneNumber(value),
-        },
-        birth_date: {
-          message: "",
-          rule: (value) => value >= EARLIEST_BIRTH && value <= LATEST_BIRTH,
-        },
-      },
-    }),
+      }),
   );
+  // The validator changes without React knowing, so the screen is redrawn by hand. Reading
+  // `version` in the messages makes the React Compiler run them again.
+  const [version, forceUpdate] = useReducer((count: number) => count + 1, 0);
+  const message = (label: string, value: unknown, rules: string) =>
+    version >= 0
+      ? validator.message(label, value, rules, {
+          messages: {
+            required: `${label} is required`,
+            accepted: `${label} is required`,
+            max: `${label} is too long`,
+            person_name: `${label} must be at least 2 letters, with no numbers`,
+            mobile: `${label} must be a valid number for the chosen country`,
+            birth_date: `${label} must be a real date, for an age of ${AGE.MIN} to ${AGE.MAX}`,
+          },
+        })
+      : null;
+  const isValid = () => {
+    if (validator.allValid()) {
+      return true;
+    }
+    validator.showMessages();
+    forceUpdate();
+    return false;
+  };
   const [isLoading, setIsLoading] = useState(false);
   const [form, setForm] = useState<NewPatientInput>({
     name: "",
@@ -78,9 +91,7 @@ export default function AddPatient({ options, basePath }: AddPatientProps) {
 
   const save = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!validator.current.allValid()) {
-      validator.current.showMessages();
-      forceUpdate();
+    if (!isValid()) {
       return;
     }
     setIsLoading(true);
@@ -107,24 +118,13 @@ export default function AddPatient({ options, basePath }: AddPatientProps) {
             label="Full name"
             value={form.name}
             onChange={(event) => set("name", event.target.value)}
-            hint={validator.current.message("Full name", form.name, "required|person_name|max:100", {
-              messages: {
-                required: "Full name is required",
-                person_name: "Full name must be at least 2 letters, with no numbers",
-                max: "Full name is too long",
-              },
-            })}
+            hint={message("Full name", form.name, "required|person_name|max:100")}
           />
           <PhoneField
             label="Mobile number"
             value={form.mobile}
             onChange={(mobile) => set("mobile", mobile)}
-            hint={validator.current.message("Mobile number", form.mobile, "required|mobile", {
-              messages: {
-                required: "Mobile number is required",
-                mobile: "Mobile number must be a valid number for the chosen country",
-              },
-            })}
+            hint={message("Mobile number", form.mobile, "required|mobile")}
           />
           <div className="grid gap-3 sm:grid-cols-2">
             <TextField
@@ -134,12 +134,7 @@ export default function AddPatient({ options, basePath }: AddPatientProps) {
               max={LATEST_BIRTH}
               value={form.dateOfBirth}
               onChange={(event) => set("dateOfBirth", event.target.value)}
-              hint={validator.current.message("Date of birth", form.dateOfBirth, "required|birth_date", {
-                messages: {
-                  required: "Date of birth is required",
-                  birth_date: "Date of birth must be a real date, for an age of 18 to 110",
-                },
-              })}
+              hint={message("Date of birth", form.dateOfBirth, "required|birth_date")}
             />
             <SelectField
               label="Reminder time"
@@ -148,9 +143,7 @@ export default function AddPatient({ options, basePath }: AddPatientProps) {
               onChange={(event) =>
                 set("reminderTime", REMINDER_OPTIONS.find((option) => option.label === event.target.value)!.value)
               }
-              hint={validator.current.message("Reminder time", form.reminderTime, "required", {
-                messages: { required: "Reminder time is required" },
-              })}
+              hint={message("Reminder time", form.reminderTime, "required")}
             />
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
@@ -162,18 +155,14 @@ export default function AddPatient({ options, basePath }: AddPatientProps) {
               onChange={(event) =>
                 set("doctorId", options.doctors.find((doctor) => doctor.name === event.target.value)?.id ?? "")
               }
-              hint={validator.current.message("Doctor", form.doctorId, "required", {
-                messages: { required: "Doctor is required" },
-              })}
+              hint={message("Doctor", form.doctorId, "required")}
             />
           </div>
           <TextField
             label="Watch on loan (optional)"
             value={form.watchLoan}
             onChange={(event) => set("watchLoan", event.target.value)}
-            hint={validator.current.message("Watch on loan", form.watchLoan, "max:100", {
-              messages: { max: "Watch on loan is too long" },
-            })}
+            hint={message("Watch on loan", form.watchLoan, "max:100")}
           />
           <div>
             <ChoiceRow
@@ -182,9 +171,7 @@ export default function AddPatient({ options, basePath }: AddPatientProps) {
               checked={form.hasGarminPhone}
               onChange={(event) => set("hasGarminPhone", event.target.checked)}
             />
-            {validator.current.message("Garmin Connect check", form.hasGarminPhone, "accepted", {
-              messages: { accepted: "Garmin Connect check is required" },
-            })}
+            {message("Garmin Connect check", form.hasGarminPhone, "accepted")}
           </div>
           <div className="flex flex-wrap gap-2.5">
             <Button type="submit" disabled={isLoading}>
