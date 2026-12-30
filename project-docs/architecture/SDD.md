@@ -79,6 +79,31 @@ within 30 minutes. The idle clock starts at sign-in (`rpm_staff_session`).
   `notifications`; each staff member reads their own through `/api/staff/notifications`, and screens poll it.
 - Demo teams use 1 and 3 minutes for the doctor and on-call steps; no setting can give a real team these.
 
+## Acknowledge, hand over and resolve
+- `rpm_acknowledge_alert`, `rpm_hand_over_alert` and `rpm_resolve_alert` are database functions. Each checks the care
+  team, locks the alert row, writes an `alert_events` row and an audit row (patient code, never the note). Staff
+  cannot write the tables.
+- The first acknowledgement wins and makes that person the owner; a later one answers 409 with the owner's name.
+  Time to acknowledge is `acknowledged_at - opened_at`.
+- Only the owner resolves, with one outcome (`called_no_action`, `self_management`, `clinic_visit`,
+  `emergency_care`, `false_alarm`, `unreachable`) and an optional note of up to 500 characters. `false_alarm` lets
+  the days back into the baseline. Resolving works the baselines out again at once.
+- Handover: the owner, to an active nurse or doctor of the care team, who gets an in-app notice. If the owner's
+  account is deactivated, anyone in the care team may hand it over, to themselves included (our answer to part of
+  OQ-18: confirm).
+- **A repeat red-flag check-in on an acknowledged alert** (decision): the alert stays acknowledged with the same
+  owner and the same 60-minute clock, the new answers are added to it, and no second alert or escalation starts
+  (BR-16, BR-45). The owner is told at once, in the app and on WhatsApp, SMS and email (test mode), each time. The
+  same applies when an acknowledged Review alert becomes Urgent. If the owner is deactivated, the care team's
+  nurses and doctors are told instead. Reason: silence would hide a patient who is still getting worse, and
+  reopening would take the alert from its owner.
+- Reminder (BR-53): an Urgent alert still unresolved 60 minutes after the first acknowledgement sends one reminder
+  to the current owner only, from the engine tick. Demo teams use 60 minutes too. An alert has one reminder, so a
+  later handover does not repeat it.
+- The alert page is `/nurse/alert/[id]` and `/doctor/alert/[id]`; SMS and email links point there. Opening it is
+  audited. It does not refresh by itself.
+- WhatsApp acknowledgement (BR-46, BR-47) is not built: there are no WhatsApp credentials.
+
 ## Integrations
 ROOK, WhatsApp, SMS and email have no credentials. Each sits behind one adapter with a test implementation:
 messages are recorded in `outbox` and shown as "test mode". ROOK events arrive at a signed webhook; the

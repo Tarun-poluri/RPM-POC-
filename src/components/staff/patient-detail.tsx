@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ButtonLink } from "@/components/ui/button";
 import Card from "@/components/ui/card";
 import Chip from "@/components/ui/chip";
@@ -7,13 +8,13 @@ import PageHeader from "@/components/ui/page-header";
 import type { PatientDetailProps } from "@/types/components/staff-type";
 import type { Column } from "@/types/components/ui-type";
 import type { StaffAlert, StaffCheckin, WatchDay } from "@/types/staff-patient-type";
-import { ALERT_LEVELS, ALERT_STATUSES, patientSetupPath } from "@/utils/constant";
+import { ALERT_LEVELS, ALERT_STATUSES, alertPath, patientSetupPath } from "@/utils/constant";
 import BaselineSection from "./ui/baseline-section";
 import LinkStatus from "./ui/link-status";
 
 const enteredBy = (row: StaffCheckin) => (row.byFamily ? "Filled in by family member" : "Entered by patient");
 
-const ALERT_COLUMNS: Column<StaffAlert>[] = [
+const alertColumns = (basePath: string): Column<StaffAlert>[] => [
   {
     header: "Level",
     width: "12%",
@@ -39,6 +40,11 @@ const ALERT_COLUMNS: Column<StaffAlert>[] = [
         {ALERT_STATUSES[row.status]}
         <span className="block text-[13px] text-muted">Opened {row.openedAt}</span>
         {row.raisedAt && <span className="block text-[13px] text-muted">Raised to Urgent {row.raisedAt}</span>}
+        {row.owner && <span className="block text-[13px] text-muted">Owner: {row.owner}</span>}
+        {row.outcome && <span className="block text-[13px] text-muted">{row.outcome}</span>}
+        <Link href={alertPath(basePath, row.id)} className="text-sm font-semibold">
+          Open alert
+        </Link>
       </>
     ),
   },
@@ -102,7 +108,7 @@ export default function PatientDetail({ patient, basePath }: PatientDetailProps)
       </div>
       <Card title="Alerts" flush>
         {patient.alerts.length ? (
-          <DataTable columns={ALERT_COLUMNS} rows={patient.alerts} rowKey={(row) => row.id} minWidth={720} />
+          <DataTable columns={alertColumns(basePath)} rows={patient.alerts} rowKey={(row) => row.id} minWidth={720} />
         ) : (
           <Empty text="No alerts." />
         )}

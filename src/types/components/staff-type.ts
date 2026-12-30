@@ -1,5 +1,6 @@
 import type { QueueItem } from "@/utils/mock-data/staff";
-import type { NewPatientOptions, PatientBaseline, PatientDetail, PatientList, PatientSetup } from "@/types/staff-patient-type";
+import type { AlertColleague, AlertDetail } from "@/types/staff-alert-type";
+import type { BaselineMeasure, NewPatientOptions, PatientBaseline, PatientDetail, PatientList, PatientSetup } from "@/types/staff-patient-type";
 import type { Tone } from "@/types/ui-type";
 
 export interface AddPatientProps {
@@ -46,6 +47,7 @@ export interface BaselineExclusionFormProps {
 
 export interface AlertLayoutProps {
   backHref: string;
+  backLabel: string;
   tone: Tone;
   severity: string;
   name: string;
@@ -61,13 +63,27 @@ export interface QueueRowProps {
   item: QueueItem;
 }
 
-export interface ResolveFieldsProps {
-  outcomes: string[];
-  selected: string;
-  note: string;
+export interface AlertDetailProps {
+  initialData: AlertDetail;
+  /** The role's patient list, e.g. "/nurse/patients". */
+  basePath: string;
+}
+
+export interface ResolveFormProps {
+  alertId: string;
+}
+
+export interface HandoverFormProps {
+  alertId: string;
+  colleagues: AlertColleague[];
+}
+
+export interface MeasureGridProps {
+  measures: BaselineMeasure[];
 }
 
 export type TimelineEvent = {
+  id: string;
   time: string;
   text: string;
   tone: "urgent" | "review" | "ok";
@@ -77,7 +93,7 @@ export interface TimelineProps {
   events: TimelineEvent[];
 }
 
-/** A staff page under `patients/[id]`. */
+/** A staff page for one patient or one alert. */
 export interface PatientPageProps {
   params: Promise<{ id: string }>;
 }

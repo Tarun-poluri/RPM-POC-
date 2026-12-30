@@ -1,6 +1,6 @@
 import "server-only";
 import type { StaffAlert, StaffTask } from "@/types/staff-patient-type";
-import { ALERT_RULES, BREATHING_OPTIONS, TASK_KINDS } from "@/utils/constant";
+import { ALERT_OUTCOMES, ALERT_RULES, BREATHING_OPTIONS, TASK_KINDS } from "@/utils/constant";
 import { formatDuration } from "@/utils/format";
 import { dayLabel, formatWhen } from "./context";
 
@@ -33,6 +33,8 @@ export type AlertRow = {
   window_start: string;
   window_end: string;
   opened_at: string;
+  outcome: string | null;
+  owner: { full_name: string } | null;
   rpm_threshold_versions: { is_signed_off: boolean } | null;
   rpm_alert_events: { kind: string; created_at: string }[];
 };
@@ -90,6 +92,8 @@ export function toAlert(row: AlertRow): StaffAlert {
     limits: `${source} v${row.threshold_version}${unsigned}`,
     openedAt: formatWhen(row.opened_at),
     raisedAt: raised.length ? formatWhen(raised.sort().at(-1)!) : null,
+    owner: row.owner?.full_name ?? null,
+    outcome: ALERT_OUTCOMES.find((item) => item.value === row.outcome)?.label ?? null,
   };
 }
 

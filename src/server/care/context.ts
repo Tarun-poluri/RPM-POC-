@@ -14,6 +14,11 @@ const REFUSALS: Record<string, [number, string]> = {
   RP404: [404, NOT_FOUND],
   RP409: [409, "Finish every checklist item first."],
   RP410: [409, "Setup is already finished."],
+  RP420: [404, "Alert not found."],
+  RP421: [409, "This alert is already resolved."],
+  RP422: [403, "Only the owner of this alert can do that."],
+  RP423: [409, "Acknowledge this alert first."],
+  RP424: [400, "Choose another nurse or doctor from this patient's care team."],
 };
 
 /** `unwrap` for staff calls. */

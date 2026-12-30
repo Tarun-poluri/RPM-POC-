@@ -15,7 +15,7 @@ export default function NurseToday({ queue }: NurseTodayProps) {
         <span className="flex-[1_1_320px] text-[15px]">
           P-0042 Ramesh Kumar · check-in: breathing much worse · just now
         </span>
-        <ButtonLink href={NURSE_PATH.ALERT} variant="inverse" size="sm">
+        <ButtonLink href={NURSE_PATH.PATIENTS} variant="inverse" size="sm">
           Open
         </ButtonLink>
       </div>

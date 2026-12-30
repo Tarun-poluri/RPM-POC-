@@ -1,6 +1,7 @@
 import { Action, configureStore, ThunkAction } from "@reduxjs/toolkit";
 import notificationReducer from "./reducers/notification-reducer";
 import patientReducer from "./reducers/patient-reducer";
+import staffAlertReducer from "./reducers/staff-alert-reducer";
 import staffPatientReducer from "./reducers/staff-patient-reducer";
 import teamReducer from "./reducers/team-reducer";
 
@@ -8,6 +9,7 @@ export const store = configureStore({
   reducer: {
     notification: notificationReducer,
     patient: patientReducer,
+    staffAlert: staffAlertReducer,
     staffPatient: staffPatientReducer,
     team: teamReducer,
   },

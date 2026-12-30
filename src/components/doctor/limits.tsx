@@ -56,8 +56,8 @@ const COLUMNS: Column<LimitRow>[] = [
 export default function Limits() {
   return (
     <div className="mx-auto flex w-full max-w-[944px] flex-col gap-[18px]">
-      <Link href={DOCTOR_PATH.ALERT} className="text-[15px] font-semibold">
-        ← Meena Pillai&apos;s alert
+      <Link href={DOCTOR_PATH.PATIENTS} className="text-[15px] font-semibold">
+        ← Patients
       </Link>
       <PageHeader
         title="Limits for Meena Pillai"
@@ -73,8 +73,8 @@ export default function Limits() {
               defaultValue="Higher resting rate expected on current medicine. Avoid repeat Review alerts."
             />
             <div className="flex flex-wrap gap-2.5">
-              <ButtonLink href={DOCTOR_PATH.ALERT}>Save limits</ButtonLink>
-              <ButtonLink href={DOCTOR_PATH.ALERT} variant="ghost">
+              <ButtonLink href={DOCTOR_PATH.PATIENTS}>Save limits</ButtonLink>
+              <ButtonLink href={DOCTOR_PATH.PATIENTS} variant="ghost">
                 Cancel
               </ButtonLink>
             </div>

@@ -4,6 +4,7 @@ import type { AlertLayoutProps } from "@/types/components/staff-type";
 
 export default function AlertLayout({
   backHref,
+  backLabel,
   tone,
   severity,
   name,
@@ -15,7 +16,7 @@ export default function AlertLayout({
   return (
     <>
       <Link href={backHref} className="text-[15px] font-semibold">
-        ← Today
+        ← {backLabel}
       </Link>
       <div className="flex flex-wrap items-center gap-x-[18px] gap-y-2.5">
         <Chip tone={tone} className="text-sm!">
