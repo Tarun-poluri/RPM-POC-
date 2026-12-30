@@ -34,8 +34,10 @@ export default function Team({ initialData }: TeamProps) {
   const dispatch = useAppDispatch();
   const stored = useAppSelector((state) => state.team.team);
   const { members, careTeams } = newest(stored, initialData);
+  const [, forceUpdate] = useState(0);
   const validator = useRef(
     new SimpleReactValidator({
+      autoForceUpdate: { forceUpdate: () => forceUpdate((prev) => prev + 1) },
       messages: {
         required: ":attribute is required",
         email: ":attribute must be a valid email address",
@@ -61,7 +63,6 @@ export default function Team({ initialData }: TeamProps) {
       },
     }),
   );
-  const [, forceUpdate] = useState(0);
   const emptyForm: NewMemberInput = {
     name: "",
     email: "",
@@ -88,6 +89,7 @@ export default function Team({ initialData }: TeamProps) {
         }
         forSuccess(res.message);
         validator.current.hideMessages();
+        validator.current.visibleFields = [];
         setForm(emptyForm);
       } catch (error) {
         forError((error as Error).message);

@@ -83,7 +83,7 @@ test("staff sign in on the form and return to the page they asked for", async ({
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByText("Work email is required")).toBeVisible();
   await page.getByLabel("Work email").fill(staffEmail("form"));
-  await page.getByLabel("Password").fill(process.env.SEED_USER_PASSWORD!);
+  await page.getByLabel("Password", { exact: true }).fill(process.env.SEED_USER_PASSWORD!);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(NURSE_PATH.PATIENTS, { timeout: 30_000 });
   await page.getByRole("button", { name: "Sign out" }).click();

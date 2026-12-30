@@ -30,8 +30,10 @@ export default function PhoneCodeScreen({
   alternate,
 }: PhoneCodeScreenProps) {
   const router = useRouter();
+  const [, forceUpdate] = useState(0);
   const validator = useRef(
     new SimpleReactValidator({
+      autoForceUpdate: { forceUpdate: () => forceUpdate((prev) => prev + 1) },
       messages: {
         required: ":attribute is required",
         mobile: ":attribute must be a valid number for the chosen country",
@@ -52,11 +54,11 @@ export default function PhoneCodeScreen({
       },
     }),
   );
-  const [, forceUpdate] = useState(0);
   /** Forgets the fields and hides their messages. */
   const reset = () => {
     validator.current.purgeFields();
     validator.current.hideMessages();
+    validator.current.visibleFields = [];
   };
   const [mobile, setMobile] = useState("");
   const [code, setCode] = useState("");
