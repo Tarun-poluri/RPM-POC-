@@ -13,6 +13,8 @@ export const formatDate = (date: Date, options: Intl.DateTimeFormatOptions) =>
 
 export const greeting = () => {
   const hour = Number(new Date().toLocaleTimeString("en-GB", { timeZone: TIME_ZONE, hour: "2-digit" }));
-  if (hour < 12) return "Good morning";
+  if (hour < 12) {
+    return "Good morning";
+  }
   return hour < 17 ? "Good afternoon" : "Good evening";
 };

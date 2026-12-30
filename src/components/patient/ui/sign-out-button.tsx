@@ -18,7 +18,9 @@ export default function SignOutButton() {
     setIsLoading(true);
     try {
       const res = await dispatch(signOut());
-      if (!res.success) return;
+      if (!res.success) {
+        return;
+      }
       router.replace(PUBLIC_PATH.LOGIN);
     } catch (error) {
       forError((error as Error).message);

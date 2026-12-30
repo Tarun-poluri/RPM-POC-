@@ -36,7 +36,9 @@ export function PatientFrame({ children }: ChildrenProps) {
 /** Gives the main patient screens their sidebar. */
 export default function PatientShell({ children }: ChildrenProps) {
   const pathname = usePathname();
-  if (WITHOUT_NAV.includes(pathname)) return children;
+  if (WITHOUT_NAV.includes(pathname)) {
+    return children;
+  }
 
   return <PatientFrame>{children}</PatientFrame>;
 }

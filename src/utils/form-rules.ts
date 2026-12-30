@@ -24,7 +24,9 @@ export const isName = (value: string) => NAME_PATTERN.test(value.trim());
 export const isFilled = (value: string) => value.trim().length > 0;
 /** A number in E.164 form, e.g. "+919000000001". */
 export const isMobile = (value: string) => {
-  if (!value.startsWith("+")) return false;
+  if (!value.startsWith("+")) {
+    return false;
+  }
   return value.startsWith("+91") ? MOBILE_PATTERN.test(value.slice(3)) : isValidPhoneNumber(value);
 };
 export const isCode = (value: string) => CODE_PATTERN.test(value);

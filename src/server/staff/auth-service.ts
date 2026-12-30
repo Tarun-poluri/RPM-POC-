@@ -14,8 +14,12 @@ const WRONG_CODE = "That code is wrong or has already been used. Wait for the ne
 export async function signInStaff(email: string, password: string): Promise<{ next: string }> {
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error?.status === 429) throw new AppError(429, "Too many attempts. Please wait a minute.");
-  if (error || !data.user) throw new AppError(401, "Wrong email or password.");
+  if (error?.status === 429) {
+    throw new AppError(429, "Too many attempts. Please wait a minute.");
+  }
+  if (error || !data.user) {
+    throw new AppError(401, "Wrong email or password.");
+  }
 
   try {
     const role = roleFromClaims(data.user);
@@ -35,7 +39,9 @@ async function readFactors() {
   const { supabase, member } = await requireStaff();
   const pinned: string | null = unwrap(await supabase.rpc("rpm_my_factor"));
   const { data, error } = await supabase.auth.mfa.listFactors();
-  if (error) throw new AppError(401, "Please sign in again.");
+  if (error) {
+    throw new AppError(401, "Please sign in again.");
+  }
   const factors = data.all.filter((factor) => factor.factor_type === "totp");
   return { supabase, member, pinned, factors };
 }
@@ -54,14 +60,18 @@ export async function startEnrolment(): Promise<StaffEnrolment> {
   // A set-up that was started and left is replaced.
   for (const factor of factors) {
     const { error } = await supabase.auth.mfa.unenroll({ factorId: factor.id });
-    if (error) throw error;
+    if (error) {
+      throw error;
+    }
   }
   const { data, error } = await supabase.auth.mfa.enroll({
     factorType: "totp",
     issuer: "RPM",
     friendlyName: `RPM ${Date.now()}`,
   });
-  if (error) throw new AppError(400, "We couldn't start the set-up. Please try again.");
+  if (error) {
+    throw new AppError(400, "We couldn't start the set-up. Please try again.");
+  }
   const svg = data.totp.qr_code.slice(data.totp.qr_code.indexOf("<"));
   return { qrCode: `data:image/svg+xml;utf-8,${encodeURIComponent(svg)}`, secret: data.totp.secret };
 }
@@ -78,11 +88,17 @@ export async function verifyStaffCode(code: string): Promise<{ next: string }> {
       pinned ? "Your login code needs resetting. Ask your clinic admin." : "Set up your authenticator app first.",
     );
   }
-  if (!unwrap(await supabase.rpc("rpm_claim_code", { p_code: code }))) throw new AppError(401, WRONG_CODE);
+  if (!unwrap(await supabase.rpc("rpm_claim_code", { p_code: code }))) {
+    throw new AppError(401, WRONG_CODE);
+  }
 
   const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: factor.id, code });
-  if (error?.status === 429) throw new AppError(429, "Too many attempts. Please wait a minute.");
-  if (error) throw new AppError(401, WRONG_CODE);
+  if (error?.status === 429) {
+    throw new AppError(429, "Too many attempts. Please wait a minute.");
+  }
+  if (error) {
+    throw new AppError(401, WRONG_CODE);
+  }
 
   const isRegistered = unwrap(await supabase.rpc("rpm_register_factor"));
   const state = isRegistered ? unwrap(await supabase.rpc("rpm_staff_session", { p_touch: true })) : "refused";

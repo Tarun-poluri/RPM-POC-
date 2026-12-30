@@ -32,7 +32,9 @@ export default function StaffIdle() {
     const mark = () => localStorage.setItem(STAFF_ACTIVITY_KEY, String(Date.now()));
 
     const endIfIdle = async () => {
-      if (isEnding || Date.now() - lastActive() < STAFF_IDLE_LIMIT_MS) return isEnding;
+      if (isEnding || Date.now() - lastActive() < STAFF_IDLE_LIMIT_MS) {
+        return isEnding;
+      }
       isEnding = true;
       try {
         await dispatch(signOutStaff());
@@ -46,9 +48,13 @@ export default function StaffIdle() {
 
     const onActivity = async () => {
       // A screen woken after the limit is signed out, not revived.
-      if (await endIfIdle()) return;
+      if (await endIfIdle()) {
+        return;
+      }
       mark();
-      if (Date.now() - lastPing < STAFF_ACTIVITY_PING_MS) return;
+      if (Date.now() - lastPing < STAFF_ACTIVITY_PING_MS) {
+        return;
+      }
       lastPing = Date.now();
       try {
         await dispatch(reportStaffActivity());

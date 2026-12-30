@@ -15,7 +15,9 @@ export async function signIn(request: APIRequestContext, patient = PATIENT) {
   let mode = "signup";
   const send = async () => {
     const res = await request.post(PATIENT_API.SEND_CODE, { data: { ...patient, mode } });
-    if (res.status() === 409) mode = "signin";
+    if (res.status() === 409) {
+      mode = "signin";
+    }
     return res;
   };
   // Auth makes a number wait a few seconds between codes.

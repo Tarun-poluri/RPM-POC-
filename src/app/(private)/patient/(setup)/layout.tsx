@@ -10,7 +10,9 @@ import type { ChildrenProps } from "@/types/components/common-type";
 export default async function SetupLayout({ children }: ChildrenProps) {
   const profile = serverData(await get<PatientProfile>(PATIENT_DATA_API.PROFILE));
   // Opened again after setup, from the profile: the usual sidebar.
-  if (profile.setupCompleted) return <PatientFrame>{children}</PatientFrame>;
+  if (profile.setupCompleted) {
+    return <PatientFrame>{children}</PatientFrame>;
+  }
   return (
     <div className="flex min-h-screen flex-col">
       <Header product="check-in">

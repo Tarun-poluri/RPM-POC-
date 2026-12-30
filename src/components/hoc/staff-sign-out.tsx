@@ -19,7 +19,9 @@ export default function StaffSignOut() {
     setIsLoading(true);
     try {
       const res = await dispatch(signOutStaff());
-      if (!res.success) return;
+      if (!res.success) {
+        return;
+      }
       forSuccess(res.message);
       router.replace(PUBLIC_PATH.STAFF_LOGIN);
     } catch (error) {

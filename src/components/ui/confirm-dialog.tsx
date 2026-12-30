@@ -20,8 +20,12 @@ export default function ConfirmDialog({
   useEffect(() => {
     const dialog = ref.current;
     // `showModal` keeps the keyboard inside the popup and dims the page.
-    if (open && !dialog?.open) dialog?.showModal();
-    if (!open && dialog?.open) dialog.close();
+    if (open && !dialog?.open) {
+      dialog?.showModal();
+    }
+    if (!open && dialog?.open) {
+      dialog.close();
+    }
   }, [open]);
 
   return (

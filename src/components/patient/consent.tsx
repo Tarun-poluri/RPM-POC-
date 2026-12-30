@@ -33,11 +33,15 @@ export default function Consent({ initialData, readOnly = false }: ConsentProps)
   const { consentedOn } = profile;
 
   const agree = async () => {
-    if (!isValid()) return;
+    if (!isValid()) {
+      return;
+    }
     setIsLoading(true);
     try {
       const res = await dispatch(giveConsent());
-      if (!res.success) return;
+      if (!res.success) {
+        return;
+      }
       forSuccess(res.message);
       router.push(PATIENT_PATH.DETAILS);
     } catch (error) {

@@ -34,13 +34,18 @@ const overflowing = (page: Page) =>
 for (const { name, paths } of MODULES) {
   test(`${name} screens fit every width`, async ({ page }) => {
     test.setTimeout(180_000);
-    if (name === "patient") await signIn(page.request);
-    else if (name !== "public") await signInStaff(page, name);
+    if (name === "patient") {
+      await signIn(page.request);
+    } else if (name !== "public") {
+      await signInStaff(page, name);
+    }
 
     const problems: string[] = [];
     for (const path of Object.values(paths)) {
       // The code screen is shown to staff who have given their password.
-      if (path === PUBLIC_PATH.STAFF_CODE) await signInStaff(page, "code");
+      if (path === PUBLIC_PATH.STAFF_CODE) {
+        await signInStaff(page, "code");
+      }
       await page.goto(path);
       await expect(page).toHaveURL(path);
       await expect(page.locator("h1").first()).toBeVisible();
@@ -50,10 +55,16 @@ for (const { name, paths } of MODULES) {
         const sideways = await page.evaluate(
           () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
         );
-        if (sideways) found.push("the page scrolls sideways");
-        if (found.length) problems.push(`${path} @${width}: ${found.join(" ")}`);
+        if (sideways) {
+          found.push("the page scrolls sideways");
+        }
+        if (found.length) {
+          problems.push(`${path} @${width}: ${found.join(" ")}`);
+        }
       }
-      if (path === PUBLIC_PATH.STAFF_CODE) await page.context().clearCookies();
+      if (path === PUBLIC_PATH.STAFF_CODE) {
+        await page.context().clearCookies();
+      }
     }
     expect(problems).toEqual([]);
   });

@@ -31,7 +31,9 @@ export function useValidator() {
   };
 
   const isValid = () => {
-    if (validator.allValid()) return true;
+    if (validator.allValid()) {
+      return true;
+    }
     validator.showMessages();
     forceUpdate();
     return false;

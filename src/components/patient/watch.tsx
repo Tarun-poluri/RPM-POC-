@@ -39,11 +39,15 @@ export default function Watch({ initialData, isSetup = true }: WatchProps) {
   const { linked } = profile.watch;
 
   const toggle = async () => {
-    if (!linked && !isValid()) return;
+    if (!linked && !isValid()) {
+      return;
+    }
     setIsLoading(true);
     try {
       const res = await dispatch(setWatchLink(!linked, email));
-      if (!res.success) return;
+      if (!res.success) {
+        return;
+      }
       forSuccess(res.message);
     } catch (error) {
       forError((error as Error).message);
@@ -53,11 +57,15 @@ export default function Watch({ initialData, isSetup = true }: WatchProps) {
   };
 
   const next = async () => {
-    if (!isSetup) return router.push(PATIENT_PATH.CHECKIN);
+    if (!isSetup) {
+      return router.push(PATIENT_PATH.CHECKIN);
+    }
     setIsLoading(true);
     try {
       const res = await dispatch(completeSetup());
-      if (!res.success) return;
+      if (!res.success) {
+        return;
+      }
       forSuccess(res.message);
       router.push(PATIENT_PATH.HOME);
     } catch (error) {
