@@ -384,6 +384,9 @@ export const outbox = table(
     /** `test_mode`: recorded only, as no provider is connected. */
     status: text("status").notNull(),
     attempts: integer("attempts").notNull().default(0),
+    /** Set on staff alert messages. */
+    alertId: uuid("alert_id").references((): AnyPgColumn => alerts.id, { onDelete: "cascade" }),
+    recipientStaffId: uuid("recipient_staff_id").references(() => staff.id),
     createdAt: createdAt(),
   },
   (t) => [
@@ -453,6 +456,8 @@ export const alerts = table(
     firstWindowStart: stamp("first_window_start"),
     /** How the alert was resolved. `false_alarm` lets its days back into the baseline (BR-26). */
     outcome: text("outcome"),
+    /** When it became Urgent, which is where the escalation clock starts (BR-31). Set by the database. */
+    urgentAt: stamp("urgent_at"),
     updatedAt: stamp("updated_at").notNull().defaultNow(),
   },
   (t) => [
@@ -471,7 +476,7 @@ export const alertEvents = table(
       .notNull()
       .references(() => alerts.id, { onDelete: "cascade" }),
     patientId: patientId(),
-    /** `opened`, `updated` or `raised`. */
+    /** `opened`, `updated`, `raised` or `notified`. */
     kind: text("kind").notNull(),
     level: alertLevel("level").notNull(),
     details: jsonb("details").notNull(),
@@ -550,4 +555,53 @@ export const baselineExclusions = table(
     createdAt: createdAt(),
   },
   (t) => [primaryKey({ columns: [t.patientId, t.day] }), teamReads("baseline_exclusions", t.patientId)],
+);
+
+/** In-app alert notices (BR-32, BR-33). Each staff member reads their own, by patient code only. */
+export const notifications = table(
+  "notifications",
+  {
+    id: id(),
+    staffId: uuid("staff_id")
+      .notNull()
+      .references(() => staff.id),
+    patientId: patientId(),
+    patientCode: text("patient_code").notNull(),
+    alertId: uuid("alert_id")
+      .notNull()
+      .references(() => alerts.id, { onDelete: "cascade" }),
+    /** The escalation step that sent it, e.g. `urgent_doctor`. */
+    step: text("step").notNull(),
+    createdAt: createdAt(),
+    readAt: stamp("read_at"),
+  },
+  (t) => [
+    uniqueIndex("rpm_notifications_one_per_step").on(t.alertId, t.staffId, t.step),
+    index().on(t.staffId, t.readAt),
+    select("notifications_read_own", sql`${t.staffId} = (SELECT private.staff_id())`),
+  ],
+);
+
+/** Who is on call and when (BR-41). The rota screen comes later; the POC holds one test shift. */
+export const onCallShifts = table(
+  "on_call_shifts",
+  {
+    id: id(),
+    staffId: uuid("staff_id")
+      .notNull()
+      .references(() => staff.id),
+    startsAt: stamp("starts_at").notNull(),
+    endsAt: stamp("ends_at").notNull(),
+  },
+  () => [select("on_call_shifts_staff_read", sql`${clinicalTeam} IS NOT NULL OR ${isClinicAdmin}`)],
+);
+
+/** Days that are not working days (BR-34). Read by the engine; its screen comes later. */
+export const publicHolidays = table(
+  "public_holidays",
+  {
+    day: date("day").primaryKey(),
+    name: text("name").notNull(),
+  },
+  () => [select("public_holidays_staff_read", sql`${clinicalTeam} IS NOT NULL OR ${isClinicAdmin}`)],
 );

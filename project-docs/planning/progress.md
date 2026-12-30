@@ -20,6 +20,10 @@ Already built before this run: patient module (sign-up, sign-in, setup, check-in
   - [x] Alert rules and check-in alerts (feature/alert-rules)
   - [x] Personal baseline (feature/baseline)
 - [ ] 4 Alert workflow
+  - [x] Escalation and notifications (feature/escalation)
+  - [ ] Acknowledge, handover and resolve
+  - [ ] Dashboard and task list
+  - [ ] Thresholds
 - [ ] 5 Watch data
 - [ ] 6 Simulator and platform admin
 - [ ] 7 Clinic admin
@@ -49,12 +53,22 @@ Already built before this run: patient module (sign-up, sign-in, setup, check-in
 - Excluded days cannot be removed yet (OQ-18). One exclusion covers 31 days at most.
 - Not built here: doctor-entered starting baseline (BR-29, thresholds module). Patient screens still use their own display placeholder for "usual range".
 
+## Phase 4 notes (escalation and notifications)
+- Runs in the database: the first step goes when an alert opens or becomes Urgent, the rest on the 30-second tick. Only `open` alerts escalate, so acknowledge and resolve only need to change the status.
+- Urgent: nurses at once, doctors at 10 minutes, on-call at 30; demo teams 1 and 3 minutes (our reading of "1/2/3-minute steps": confirm). Review: nurses in working hours, doctors from the next 11 am on a working day (OQ-14).
+- Everyone active in that role in the care team is told (OQ-12). On-call is one test shift for `doctor@clinic.example` (`npm run db:seed`).
+- WhatsApp, SMS and email are `test_mode` rows from one adapter (`private.send_message`); nothing is sent. Links are relative paths to the patient page: a provider needs the app's address added, and the link should move to the alert page when that is built.
+- In-app notices show on nurse and doctor screens and refresh every 10 seconds. Reading one is not an acknowledgement.
+- An urgent check-in raises an open Review alert instead of opening a second one. A later urgent check-in, with no Review alert left, opens its own.
+- `rpm_public_holidays` is empty until its screen (or an insert) fills it.
+- Alerts already open when the migration ran were escalated by the next tick.
+- Not built here: WhatsApp Acknowledge button, nudges, failed-message page (BR-42), 60-minute reminder, on-call and holiday screens. Nurse Today still shows its sample "New Urgent alert" banner until the dashboard module.
+
 ## Phase 7 notes (team)
 - Developer's decisions replace the invitations: see "Staff accounts" in the SDD. Staff self sign-up was removed.
 - Still to do: on-call rota, public holidays, access and audit view.
 - Not built: password change or reset, resetting a member's authenticator, reactivating, adding care teams,
   deactivating an admin.
-- Later module: an urgent check-in should raise an open Review alert to Urgent instead of opening a second alert.
 - `e2e/team.spec.ts` leaves its accounts as deactivated staff rows with no sign-in (audit records are
   append-only), and closes sign-up on the tested server for 15 minutes. Use a fresh server for each run.
 

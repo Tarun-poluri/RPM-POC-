@@ -5,6 +5,7 @@ import type { StaffEnrolment } from "@/types/staff-type";
 import type { AdminSignUpInput } from "@/types/team-type";
 import { apiFailure } from "@/utils/api-failure";
 import { PATIENT_API, STAFF_API } from "@/utils/constant";
+import { clearNotifications } from "../reducers/notification-reducer";
 import * as patientReducer from "../reducers/patient-reducer";
 import { clearStaffPatient } from "../reducers/staff-patient-reducer";
 import { clearTeam } from "../reducers/team-reducer";
@@ -63,6 +64,7 @@ export const signOutStaff = () => async (dispatch: AppDispatch) => {
     const res = await API.post<null>(STAFF_API.SIGN_OUT);
     dispatch(clearStaffPatient());
     dispatch(clearTeam());
+    dispatch(clearNotifications());
     return res.data;
   } catch (error) {
     return apiFailure(error);

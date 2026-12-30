@@ -21,7 +21,8 @@ const evaluate = (sql: Sql, id: string) => sql`SELECT private.evaluate_watch(${i
 const addTasks = (sql: Sql, id: string) => sql`SELECT private.add_tasks(${id})`;
 
 const events = async (sql: Sql, id: string) => {
-  const rows = await sql`SELECT kind FROM rpm_alert_events WHERE patient_id = ${id}`;
+  // Escalation steps have their own tests in escalation.spec.ts.
+  const rows = await sql`SELECT kind FROM rpm_alert_events WHERE patient_id = ${id} AND kind <> 'notified'`;
   return rows.map((row) => row.kind as string).sort();
 };
 
@@ -94,12 +95,9 @@ test("BR-09, BR-19: a check-in raises an open Review alert to Urgent", async () 
     await checkin(sql, id, { breathing: "worse", hoursAgo: 2 });
     expect(await alerts(sql, id)).toEqual(["watch_resting_hr review open", "watch_spo2 urgent open"]);
     await checkin(sql, id, { breathing: "much_worse" });
-    expect(await alerts(sql, id)).toEqual([
-      "red_flag urgent open",
-      "watch_resting_hr urgent open",
-      "watch_spo2 urgent open",
-    ]);
-    expect(await events(sql, id)).toEqual(["opened", "opened", "opened", "raised", "raised"]);
+    // The open Review alert is raised, instead of a second alert for the red flag.
+    expect(await alerts(sql, id)).toEqual(["watch_resting_hr urgent open", "watch_spo2 urgent open"]);
+    expect(await events(sql, id)).toEqual(["opened", "opened", "raised", "raised"]);
   });
 });
 

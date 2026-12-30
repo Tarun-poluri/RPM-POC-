@@ -67,9 +67,14 @@ member's `rpm_staff_security` row and their Supabase factors.
 - Passwords: 8 to 72 characters with a letter and a number. Never logged or returned. A used email answers 409.
 - Staff creation and deactivation are audited with the staff id, never a name.
 
-## For a later module (decided, not built)
-- An urgent check-in raises an open Review alert to Urgent instead of opening a second alert. The alert engine
-  still does both today.
+## Escalation and notifications
+- An urgent check-in raises an open Review alert to Urgent instead of opening a second alert; with none open it
+  opens an Urgent one (developer's decision).
+- Escalation is SQL: `private.escalate` runs when an alert opens or becomes Urgent and on every engine tick, under
+  a row lock on the alert, for `open` alerts only. Each step taken is one `notified` row in `alert_events`.
+- Messages go through `private.send_message`, which records them in `outbox` as test mode. In-app notices are in
+  `notifications`; each staff member reads their own through `/api/staff/notifications`, and screens poll it.
+- Demo teams use 1 and 3 minutes for the doctor and on-call steps; no setting can give a real team these.
 
 ## Integrations
 ROOK, WhatsApp, SMS and email have no credentials. Each sits behind one adapter with a test implementation:

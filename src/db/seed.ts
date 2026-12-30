@@ -1,5 +1,6 @@
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import { client, db } from "./index";
+import { seedOnCall } from "./seed-on-call";
 import { seedStaff } from "./seed-staff";
 import { seedThresholds } from "./seed-thresholds";
 import { careTeams, medicines, patients, staff, watchDaily } from "./schema";
@@ -61,6 +62,7 @@ async function seed() {
 
   console.log(`Seeded ${PATIENTS.length} demo patients.`);
   await seedStaff();
+  await seedOnCall();
   // The demo patients are under the demo doctor and already set up. Blanks only, as above.
   const [doctor] = await db.select({ id: staff.id }).from(staff).where(eq(staff.email, "doctor@clinic.example"));
   const codes = PATIENTS.map((person) => person.code);
