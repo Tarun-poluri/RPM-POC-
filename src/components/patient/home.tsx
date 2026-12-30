@@ -31,56 +31,62 @@ export default function Home({ initialData }: HomeProps) {
 
   return (
     <PatientPage title={`${home.greeting}, ${home.firstName}`} subtitle={home.today}>
-      <section className="flex flex-col gap-[18px] rounded-[18px] bg-navy p-[26px] text-white">
-        <div>
-          <p className="text-[15px] font-semibold text-sky">Today&apos;s check-in</p>
-          <p className="mt-1 text-[28px] font-bold">{home.checkedInToday ? "Done" : "Not done yet"}</p>
-          <p className="mt-1 text-on-navy">4 questions · takes under a minute</p>
-        </div>
-        <ButtonLink href={PATIENT_PATH.CHECKIN} variant="sky" size="lg">
-          {home.checkedInToday ? "Check in again" : "Start check-in"}
-        </ButtonLink>
-      </section>
-      <WatchCard watch={home.watch} fetchedAt={home.fetchedAt} />
-      <Card
-        title="This week"
-        aside={
-          <Link href={PATIENT_PATH.PROGRESS} className="text-[15px] font-semibold">
-            See my progress
-          </Link>
-        }
-      >
-        <ul className="mt-2 divide-y divide-line-soft">
-          <li className="flex justify-between gap-3 py-3.5">
-            <span>Check-ins</span>
-            <b>{home.checkinDays} of 7 days</b>
-          </li>
-          <li className="flex justify-between gap-3 py-3.5">
-            <span>Watch worn at night</span>
-            <b>{home.nightsWorn} of 7 nights</b>
-          </li>
-          <li className="flex items-center justify-between gap-3 py-3.5">
-            <span>Your readings</span>
-            <Chip tone={readings.tone}>{readings.label}</Chip>
-          </li>
-        </ul>
-      </Card>
-      <Card title="Need help?" className="flex flex-col gap-3">
-        <p className="leading-normal">
-          Your care team reviews your check-ins and readings. <b>No alert does not mean you are well.</b>{" "}
-          If you feel worse, call your nurse.
-        </p>
-        <div className="flex flex-wrap gap-2.5">
-          {home.clinicPhone && (
-            <ButtonLink href={`tel:${home.clinicPhone}`} variant="ghost">
-              Call your nurse
+      <div className="grid items-start gap-5 lg:grid-cols-3">
+        <div className="flex flex-col gap-5 lg:col-span-2">
+          <section className="flex flex-col gap-[18px] rounded-[18px] bg-navy p-[26px] text-white">
+            <div>
+              <p className="text-[15px] font-semibold text-sky">Today&apos;s check-in</p>
+              <p className="mt-1 text-[28px] font-bold">{home.checkedInToday ? "Done" : "Not done yet"}</p>
+              <p className="mt-1 text-on-navy">4 questions · takes under a minute</p>
+            </div>
+            <ButtonLink href={PATIENT_PATH.CHECKIN} variant="sky" size="lg">
+              {home.checkedInToday ? "Check in again" : "Start check-in"}
             </ButtonLink>
-          )}
-          <ButtonLink href={`tel:${EMERGENCY_NUMBERS[0]}`} variant="danger">
-            Emergency: call {EMERGENCY_NUMBERS[0]}
-          </ButtonLink>
+          </section>
+          <Card
+            title="This week"
+            aside={
+              <Link href={PATIENT_PATH.PROGRESS} className="text-[15px] font-semibold">
+                See my progress
+              </Link>
+            }
+          >
+            <ul className="mt-2 divide-y divide-line-soft">
+              <li className="flex justify-between gap-3 py-3.5">
+                <span>Check-ins</span>
+                <b>{home.checkinDays} of 7 days</b>
+              </li>
+              <li className="flex justify-between gap-3 py-3.5">
+                <span>Watch worn at night</span>
+                <b>{home.nightsWorn} of 7 nights</b>
+              </li>
+              <li className="flex items-center justify-between gap-3 py-3.5">
+                <span>Your readings</span>
+                <Chip tone={readings.tone}>{readings.label}</Chip>
+              </li>
+            </ul>
+          </Card>
         </div>
-      </Card>
+        <div className="flex flex-col gap-5">
+          <WatchCard watch={home.watch} fetchedAt={home.fetchedAt} />
+          <Card title="Need help?" className="flex flex-col gap-3">
+            <p className="leading-normal">
+              Your care team reviews your check-ins and readings. <b>No alert does not mean you are well.</b>{" "}
+              If you feel worse, call your nurse.
+            </p>
+            <div className="flex flex-wrap gap-2.5">
+              {home.clinicPhone && (
+                <ButtonLink href={`tel:${home.clinicPhone}`} variant="ghost">
+                  Call your nurse
+                </ButtonLink>
+              )}
+              <ButtonLink href={`tel:${EMERGENCY_NUMBERS[0]}`} variant="danger">
+                Emergency: call {EMERGENCY_NUMBERS[0]}
+              </ButtonLink>
+            </div>
+          </Card>
+        </div>
+      </div>
     </PatientPage>
   );
 }

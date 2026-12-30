@@ -6,5 +6,5 @@ import { parseSendCode } from "@/server/patient/auth-validation";
 export const POST = withErrorHandler(async (request) => {
   const { mobile, mode } = parseSendCode(await readBody(request));
   await sendCode(mobile, mode);
-  return ok(null);
+  return ok(null, "We've sent a code to your phone.");
 });

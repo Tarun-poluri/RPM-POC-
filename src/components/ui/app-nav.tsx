@@ -6,14 +6,14 @@ import { cn } from "@/utils/class-names";
 import type { AppNavProps } from "@/types/components/ui-type";
 
 /** Highlights the item with the longest path matching the current URL. */
-export default function AppNav({ label, items }: AppNavProps) {
+export default function AppNav({ label, items, className }: AppNavProps) {
   const pathname = usePathname();
   const active = items
     .filter(({ href }) => pathname === href || pathname.startsWith(`${href}/`))
     .sort((a, b) => b.href.length - a.href.length)[0]?.href;
 
   return (
-    <nav aria-label={label} className="flex flex-wrap gap-1">
+    <nav aria-label={label} className={cn("flex flex-wrap gap-1", className)}>
       {items.map((item) => (
         <Link
           key={item.href}

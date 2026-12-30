@@ -2,16 +2,16 @@
 
 import type { PatientAuthMode } from "@/types/api-type";
 import { apiFailure } from "@/utils/api-failure";
-import { PATIENT_API } from "@/utils/constant";
+import { PATIENT_API, STAFF_API } from "@/utils/constant";
 import * as patientReducer from "../reducers/patient-reducer";
 import * as API from "../server-api-action/client-apis";
 import type { AppDispatch } from "../store";
 
-export const sendCode = (mobile: string, mode: PatientAuthMode) => async () => {debugger
+export const sendCode = (mobile: string, mode: PatientAuthMode) => async () => {
   try {
     const res = await API.post<null>(PATIENT_API.SEND_CODE, { mobile, mode });
     return res.data;
-  } catch (error) {debugger
+  } catch (error) {
     return apiFailure(error);
   }
 };
@@ -30,6 +30,24 @@ export const signOut = () => async (dispatch: AppDispatch) => {
   try {
     const res = await API.post<null>(PATIENT_API.SIGN_OUT);
     dispatch(patientReducer.clearPatient());
+    return res.data;
+  } catch (error) {
+    return apiFailure(error);
+  }
+};
+
+export const signInStaff = (email: string, password: string) => async () => {
+  try {
+    const res = await API.post<{ next: string }>(STAFF_API.SIGN_IN, { email, password });
+    return res.data;
+  } catch (error) {
+    return apiFailure(error);
+  }
+};
+
+export const signOutStaff = () => async () => {
+  try {
+    const res = await API.post<null>(STAFF_API.SIGN_OUT);
     return res.data;
   } catch (error) {
     return apiFailure(error);

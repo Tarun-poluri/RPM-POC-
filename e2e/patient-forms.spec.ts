@@ -6,7 +6,7 @@ import { PATIENT, signIn } from "./auth";
 test.describe.configure({ mode: "serial" });
 
 /** Has not given consent, so the consent boxes are shown. */
-const NEW_PATIENT = { mobile: "9000000002", code: "123456" };
+const NEW_PATIENT = { mobile: "+919000000006", code: "123456" };
 
 /** Fails the test if a form lets a request through to an endpoint. */
 function watchWrites(page: Page) {
@@ -48,7 +48,7 @@ test("details, health, watch and check-in refuse bad input", async ({ page }) =>
   await expect(page.getByText("Date of birth must be a real date", { exact: false })).toBeVisible();
   await expect(page.getByText("City or town is required", { exact: false })).toBeVisible();
   await expect(page.getByText("Relationship is required", { exact: false })).toBeVisible();
-  await expect(page.getByText("Phone must be 10 digits", { exact: false })).toBeVisible();
+  await expect(page.getByText("Phone must be a valid number", { exact: false })).toBeVisible();
 
   await page.goto(PATIENT_PATH.HEALTH);
   await page.getByRole("button", { name: "+ Add a medicine" }).click();

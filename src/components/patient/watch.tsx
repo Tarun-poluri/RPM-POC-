@@ -2,7 +2,6 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import ErrorNotice from "@/components/ui/error-notice";
 import { Button } from "@/components/ui/button";
 import Card from "@/components/ui/card";
 import { TextField } from "@/components/ui/form-field";
@@ -10,7 +9,7 @@ import Notice from "@/components/ui/notice";
 import StatusIcon from "@/components/ui/status-icon";
 import { useValidator } from "@/hooks/use-validator";
 import { completeSetup, setWatchLink } from "@/store/actions/patient-action";
-import { forSuccess } from "@/utils/common-service";
+import { forError, forSuccess } from "@/utils/common-service";
 import { PATIENT_PATH } from "@/utils/constant";
 import PatientPage from "./ui/patient-page";
 import StepProgress from "./ui/step-progress";
@@ -36,20 +35,18 @@ export default function Watch({ initialData, isSetup = true }: WatchProps) {
   const router = useRouter();
   const { message, isValid } = useValidator();
   const [isLoading, setIsLoading] = useState(false);
-  const [errorMessage, setErrorMessage] = useState("");
   const [email, setEmail] = useState(profile.email);
   const { linked } = profile.watch;
 
   const toggle = async () => {
     if (!linked && !isValid()) return;
     setIsLoading(true);
-    setErrorMessage("");
     try {
       const res = await dispatch(setWatchLink(!linked, email));
-      if (!res.success) return setErrorMessage(res.message);
+      if (!res.success) return;
       forSuccess(res.message);
     } catch (error) {
-      setErrorMessage((error as Error).message);
+      forError((error as Error).message);
     } finally {
       setIsLoading(false);
     }
@@ -58,14 +55,13 @@ export default function Watch({ initialData, isSetup = true }: WatchProps) {
   const next = async () => {
     if (!isSetup) return router.push(PATIENT_PATH.CHECKIN);
     setIsLoading(true);
-    setErrorMessage("");
     try {
       const res = await dispatch(completeSetup());
-      if (!res.success) return setErrorMessage(res.message);
+      if (!res.success) return;
       forSuccess(res.message);
       router.push(PATIENT_PATH.HOME);
     } catch (error) {
-      setErrorMessage((error as Error).message);
+      forError((error as Error).message);
     } finally {
       setIsLoading(false);
     }
@@ -78,47 +74,50 @@ export default function Watch({ initialData, isSetup = true }: WatchProps) {
         <h1 className="text-[34px] font-bold leading-[1.1]">Link your Garmin watch</h1>
         <p className="mt-2 text-[17px] text-muted">Your nurse can do this with you.</p>
       </div>
-      <Card className="flex flex-col gap-4">
-        <ol className="flex flex-col gap-4">
-          {STEPS.map((step, index) => (
-            <li key={step} className="flex items-start gap-3.5 leading-normal">
-              <span className="flex size-8 flex-none items-center justify-center rounded-full bg-info-soft font-bold">
-                {index + 1}
-              </span>
-              {step}
-            </li>
-          ))}
-        </ol>
-        <TextField
-          label="Email for your Garmin account"
-          type="email"
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-          hint={
-            <>
-              No email? A family member&apos;s email can be used, with your written consent recorded by
-              your nurse.
-              {message("Email", email, `email|max:${LIMITS.EMAIL}`)}
-            </>
-          }
-        />
-        <Button variant="ghost" size="lg" onClick={toggle} disabled={isLoading}>
-          {linked ? "Disconnect Garmin" : "Connect Garmin"}
-        </Button>
-      </Card>
-      {linked && (
-        <Notice tone="success" role="status" icon={<StatusIcon status="success" size={26} />}>
-          <b>Watch linked.</b>
-        </Notice>
-      )}
-      <ErrorNotice message={errorMessage} />
-      <Card title="What happens next">
-        <ul className="mt-2.5 list-disc pl-5 leading-relaxed">
-          <li>Check in once a day. It takes under a minute.</li>
-          <li>Wear your watch at night. Charge it while you have your morning bath.</li>
-        </ul>
-      </Card>
-      <Button size="lg" onClick={next} disabled={isLoading}>
+      <div className="grid items-start gap-5 lg:grid-cols-2">
+        <Card className="flex flex-col gap-4">
+          <ol className="flex flex-col gap-4">
+            {STEPS.map((step, index) => (
+              <li key={step} className="flex items-start gap-3.5 leading-normal">
+                <span className="flex size-8 flex-none items-center justify-center rounded-full bg-info-soft font-bold">
+                  {index + 1}
+                </span>
+                {step}
+              </li>
+            ))}
+          </ol>
+          <TextField
+            label="Email for your Garmin account"
+            type="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            hint={
+              <>
+                No email? A family member&apos;s email can be used, with your written consent recorded by
+                your nurse.
+                {message("Email", email, `email|max:${LIMITS.EMAIL}`)}
+              </>
+            }
+          />
+          <Button variant="ghost" size="lg" onClick={toggle} disabled={isLoading}>
+            {linked ? "Disconnect Garmin" : "Connect Garmin"}
+          </Button>
+        </Card>
+        <div className="flex flex-col gap-5">
+          {linked && (
+            <Notice tone="success" role="status" icon={<StatusIcon status="success" size={26} />}>
+              <b>Watch linked.</b>
+            </Notice>
+          )}
+          <Card title="What happens next">
+            <ul className="mt-2.5 list-disc pl-5 leading-relaxed">
+              <li>Check in once a day. It takes under a minute.</li>
+              <li>Wear your watch at night. Charge it while you have your morning bath.</li>
+            </ul>
+          </Card>
+        </div>
+      </div>
+      <Button size="lg" className="lg:w-auto! lg:min-w-[260px] lg:self-end" onClick={next} disabled={isLoading}>
         {isSetup ? "Finish setup" : "Go to check-in"}
       </Button>
     </PatientPage>

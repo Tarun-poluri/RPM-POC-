@@ -9,6 +9,8 @@ if (missing.length) {
 
 const nextConfig: NextConfig = {
   reactCompiler: true,
+  // The bottom-left corner holds the account and sign-out of the side menu.
+  devIndicators: { position: "bottom-right" },
   images: {
     dangerouslyAllowSVG: true,
     unoptimized: true,

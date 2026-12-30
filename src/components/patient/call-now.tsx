@@ -8,7 +8,7 @@ import type { CallNowProps } from "@/types/components/patient-type";
 
 export default function CallNow({ initialData }: CallNowProps) {
   return (
-    <PatientPage className="gap-[22px]! pt-12!">
+    <PatientPage narrow className="pt-12!">
       <StatusIcon status="warning" label="Warning" size={64} />
       <div>
         <h1 className="text-[38px] font-bold leading-[1.1] text-urgent-dark">Please get help now</h1>

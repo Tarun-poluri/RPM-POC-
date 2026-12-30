@@ -60,12 +60,27 @@ export const limit = 10;
 export const APP_PREFIX = "rpm";
 
 /** Endpoint paths, relative to `/api`. */
+export const PATIENT_API_ROOT = "/api/patient";
+export const PATIENT_AUTH_API_ROOT = "/api/patient/auth";
+
+export const STAFF_AUTH_API_ROOT = "/api/staff/auth";
+export const STAFF_API = {
+  SIGN_IN: "/api/staff/auth/sign-in",
+  SIGN_OUT: "/api/staff/auth/sign-out",
+};
+
+/** Query values on a sign-in address. */
+export const REDIRECT_PARAM = "redirect";
+export const SESSION_ENDED_PARAM = "session";
+
 export const PATIENT_API = {
+  REFRESH: "/api/patient/auth/refresh",
   SEND_CODE: "/api/patient/auth/send-code",
   VERIFY_CODE: "/api/patient/auth/verify-code",
   SIGN_OUT: "/api/patient/auth/sign-out",
 };
 
+/** Indian mobile numbers. Other countries are checked by the phone library. */
 export const MOBILE_PATTERN = /^[6-9]\d{9}$/;
 export const CODE_PATTERN = /^\d{6}$/;
 
@@ -125,4 +140,6 @@ export const NOTICE_VERSION = "2026-12";
 export const ERROR_MESSAGE = {
   OFFLINE: "No connection. Please try again.",
   UNKNOWN: "Something went wrong. Please try again.",
+  SIGNED_OUT: "Please sign in again.",
+  FORBIDDEN: "Your account can't open this.",
 };

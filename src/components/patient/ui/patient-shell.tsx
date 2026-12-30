@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import Footer from "@/components/hoc/footer";
-import Header from "@/components/hoc/header";
+import AppSidebar from "@/components/ui/app-sidebar";
 import { PATIENT_PATH } from "@/utils/constant";
 import type { ChildrenProps } from "@/types/components/common-type";
 
@@ -22,16 +22,20 @@ const WITHOUT_NAV = [
   PATIENT_PATH.CALL_NOW,
 ];
 
-/** Header, navigation and footer of the main patient screens. */
+/** Sidebar and emergency footer of the patient screens. */
+export function PatientFrame({ children }: ChildrenProps) {
+  return (
+    <AppSidebar product="check-in" items={NAV}>
+      <main className="flex-1">{children}</main>
+      <Footer />
+    </AppSidebar>
+  );
+}
+
+/** Gives the main patient screens their sidebar. */
 export default function PatientShell({ children }: ChildrenProps) {
   const pathname = usePathname();
   if (WITHOUT_NAV.includes(pathname)) return children;
 
-  return (
-    <div className="flex min-h-screen flex-col">
-      <Header product="check-in" nav={NAV} />
-      <main className="flex-1">{children}</main>
-      <Footer />
-    </div>
-  );
+  return <PatientFrame>{children}</PatientFrame>;
 }

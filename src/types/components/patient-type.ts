@@ -54,6 +54,8 @@ export interface FieldGroupProps {
 
 export interface PatientPageProps {
   children: React.ReactNode;
+  /** Keeps the content in one readable column. */
+  narrow?: boolean;
   title?: string;
   subtitle?: React.ReactNode;
   /** Small print under the content. */

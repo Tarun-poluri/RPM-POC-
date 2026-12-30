@@ -2,7 +2,6 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import ErrorNotice from "@/components/ui/error-notice";
 import { Button, TextButton } from "@/components/ui/button";
 import Card from "@/components/ui/card";
 import ChoiceRow from "@/components/ui/choice-row";
@@ -14,7 +13,7 @@ import { sendCheckin } from "@/store/actions/patient-action";
 import { useAppDispatch } from "@/store/hooks";
 import { LIMITS } from "@/utils/form-rules";
 import type { CheckinInput } from "@/types/patient-type";
-import { forSuccess } from "@/utils/common-service";
+import { forError, forSuccess } from "@/utils/common-service";
 import { BREATHING_OPTIONS, PATIENT_PATH } from "@/utils/constant";
 import { formatDay } from "@/utils/format";
 import FieldGroup from "./ui/field-group";
@@ -33,7 +32,6 @@ export default function CheckIn({ initialData }: CheckInProps) {
   const dispatch = useAppDispatch();
   const { message, isValid } = useValidator();
   const [isLoading, setIsLoading] = useState(false);
-  const [errorMessage, setErrorMessage] = useState("");
   const [breathing, setBreathing] = useState<CheckinInput["breathing"] | "">("");
   const [answers, setAnswers] = useState<Answers>({});
   const [spo2, setSpo2] = useState("");
@@ -54,14 +52,13 @@ export default function CheckIn({ initialData }: CheckInProps) {
       note: note ?? "",
     };
     setIsLoading(true);
-    setErrorMessage("");
     try {
       const res = await dispatch(sendCheckin(input));
-      if (!res.success) return setErrorMessage(res.message);
+      if (!res.success) return;
       forSuccess(res.message);
       router.push(res.data?.urgent ? PATIENT_PATH.CALL_NOW : PATIENT_PATH.SAVED);
     } catch (error) {
-      setErrorMessage((error as Error).message);
+      forError((error as Error).message);
     } finally {
       setIsLoading(false);
     }
@@ -73,88 +70,91 @@ export default function CheckIn({ initialData }: CheckInProps) {
       subtitle={`${today} · 4 questions`}
       footnote="Wording to be signed off by a clinician"
     >
-      <WatchCard watch={initialData.watch} fetchedAt={initialData.fetchedAt} />
-      <Card>
-        <form className="flex flex-col gap-[26px]" onSubmit={send} noValidate>
-          <FieldGroup legend="1. How is your breathing compared with usual?">
-            {BREATHING_OPTIONS.map((option) => (
-              <OptionCard
-                key={option.value}
-                type="radio"
-                name="breathing"
-                label={option.label}
-                danger={option.value === "much_worse"}
-                checked={breathing === option.value}
-                onChange={() => setBreathing(option.value)}
-              />
-            ))}
-            {message("Breathing answer", breathing, "required")}
-            {isMuchWorse && (
-              <Notice tone="danger" role="status">
-                <b>This is a warning sign. When you send, we&apos;ll show you who to call now.</b>
-              </Notice>
-            )}
-          </FieldGroup>
-          {YES_NO_QUESTIONS.map((item, index) => (
-            <FieldGroup key={item.name} legend={`${index + 2}. ${item.question}`}>
-              <div className="grid grid-cols-2 gap-2.5">
-                {[false, true].map((value) => (
-                  <OptionCard
-                    key={String(value)}
-                    type="radio"
-                    name={item.name}
-                    label={value ? "Yes" : "No"}
-                    checked={answers[item.name] === value}
-                    onChange={() => setAnswers({ ...answers, [item.name]: value })}
-                  />
-                ))}
-              </div>
-              {message(item.label, answers[item.name]?.toString() ?? "", "required")}
+      <div className="grid items-start gap-5 lg:grid-cols-3">
+        <div className="lg:order-2">
+          <WatchCard watch={initialData.watch} fetchedAt={initialData.fetchedAt} />
+        </div>
+        <Card className="lg:col-span-2">
+          <form className="flex flex-col gap-[26px]" onSubmit={send} noValidate>
+            <FieldGroup legend="1. How is your breathing compared with usual?">
+              {BREATHING_OPTIONS.map((option) => (
+                <OptionCard
+                  key={option.value}
+                  type="radio"
+                  name="breathing"
+                  label={option.label}
+                  danger={option.value === "much_worse"}
+                  checked={breathing === option.value}
+                  onChange={() => setBreathing(option.value)}
+                />
+              ))}
+              {message("Breathing answer", breathing, "required")}
+              {isMuchWorse && (
+                <Notice tone="danger" role="status">
+                  <b>This is a warning sign. When you send, we&apos;ll show you who to call now.</b>
+                </Notice>
+              )}
             </FieldGroup>
-          ))}
-          <div className="flex flex-col items-start gap-3.5 border-t border-line-soft pt-5">
-            <label className="flex w-full flex-wrap items-center justify-between gap-3 font-semibold">
-              <span>
-                SpO2 from your own oximeter <span className="font-normal text-muted">(optional)</span>
-              </span>
-              <span className="flex items-center gap-2 text-lg">
-                <InlineInput
-                  inputMode="numeric"
-                  maxLength={3}
-                  value={spo2}
-                  onChange={(event) => setSpo2(event.target.value.replace(/\D/g, ""))}
-                  className="w-[90px]! text-center"
-                />
-                %
-              </span>
-            </label>
-            {message("SpO2", spo2, "spo2")}
-            <ChoiceRow
-              type="checkbox"
-              label="A family member filled this in"
-              checked={byFamily}
-              onChange={(event) => setByFamily(event.target.checked)}
-            />
-            {note === null ? (
-              <TextButton onClick={() => setNote("")}>Add a note (optional)</TextButton>
-            ) : (
-              <div className="w-full">
-                <TextAreaField
-                  label="Note"
-                  maxLength={LIMITS.NOTE}
-                  value={note}
-                  onChange={(event) => setNote(event.target.value)}
-                  hint={message("Note", note, `max:${LIMITS.NOTE}`)}
-                />
-              </div>
-            )}
-          </div>
-          <ErrorNotice message={errorMessage} />
-          <Button type="submit" size="lg" disabled={isLoading}>
-            Send check-in
-          </Button>
-        </form>
-      </Card>
+            {YES_NO_QUESTIONS.map((item, index) => (
+              <FieldGroup key={item.name} legend={`${index + 2}. ${item.question}`}>
+                <div className="grid grid-cols-2 gap-2.5">
+                  {[false, true].map((value) => (
+                    <OptionCard
+                      key={String(value)}
+                      type="radio"
+                      name={item.name}
+                      label={value ? "Yes" : "No"}
+                      checked={answers[item.name] === value}
+                      onChange={() => setAnswers({ ...answers, [item.name]: value })}
+                    />
+                  ))}
+                </div>
+                {message(item.label, answers[item.name]?.toString() ?? "", "required")}
+              </FieldGroup>
+            ))}
+            <div className="flex flex-col items-start gap-3.5 border-t border-line-soft pt-5">
+              <label className="flex w-full flex-wrap items-center justify-between gap-3 font-semibold">
+                <span>
+                  SpO2 from your own oximeter <span className="font-normal text-muted">(optional)</span>
+                </span>
+                <span className="flex items-center gap-2 text-lg">
+                  <InlineInput
+                    inputMode="numeric"
+                    maxLength={3}
+                    value={spo2}
+                    onChange={(event) => setSpo2(event.target.value.replace(/\D/g, ""))}
+                    className="w-[90px]! text-center"
+                  />
+                  %
+                </span>
+              </label>
+              {message("SpO2", spo2, "spo2")}
+              <ChoiceRow
+                type="checkbox"
+                label="A family member filled this in"
+                checked={byFamily}
+                onChange={(event) => setByFamily(event.target.checked)}
+              />
+              {note === null ? (
+                <TextButton onClick={() => setNote("")}>Add a note (optional)</TextButton>
+              ) : (
+                <div className="w-full">
+                  <TextAreaField
+                    label="Note"
+                    maxLength={LIMITS.NOTE}
+                    value={note}
+                    onChange={(event) => setNote(event.target.value)}
+                    hint={message("Note", note, `max:${LIMITS.NOTE}`)}
+                  />
+                </div>
+              )}
+            </div>
+            <Button type="submit" size="lg" className="lg:w-auto! lg:min-w-[260px] lg:self-end" disabled={isLoading}>
+              Send check-in
+            </Button>
+          </form>
+        </Card>
+      </div>
     </PatientPage>
   );
 }

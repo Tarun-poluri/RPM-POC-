@@ -24,7 +24,7 @@ export default function Saved({ initialData }: SavedProps) {
   const hasCheckin = answers.length > 0;
 
   return (
-    <PatientPage className="gap-[22px]! pt-12!">
+    <PatientPage narrow className="pt-12!">
       {hasCheckin && <StatusIcon status="success" label="Saved" size={64} />}
       <div>
         <h1 className="text-[34px] font-bold leading-[1.1]">

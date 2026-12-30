@@ -1,5 +1,6 @@
 import Footer from "@/components/hoc/footer";
 import Header from "@/components/hoc/header";
+import { PatientFrame } from "@/components/patient/ui/patient-shell";
 import { get } from "@/store/server-api-action/server-apis";
 import type { PatientProfile } from "@/types/patient-type";
 import { PATIENT_DATA_API } from "@/utils/constant";
@@ -8,6 +9,8 @@ import type { ChildrenProps } from "@/types/components/common-type";
 
 export default async function SetupLayout({ children }: ChildrenProps) {
   const profile = serverData(await get<PatientProfile>(PATIENT_DATA_API.PROFILE));
+  // Opened again after setup, from the profile: the usual sidebar.
+  if (profile.setupCompleted) return <PatientFrame>{children}</PatientFrame>;
   return (
     <div className="flex min-h-screen flex-col">
       <Header product="check-in">

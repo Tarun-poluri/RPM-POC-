@@ -1,3 +1,4 @@
+import { isValidPhoneNumber } from "libphonenumber-js";
 import { CODE_PATTERN, MOBILE_PATTERN } from "@/utils/constant";
 
 /**
@@ -21,7 +22,11 @@ export const yearsAgo = (years: number) => {
 
 export const isName = (value: string) => NAME_PATTERN.test(value.trim());
 export const isFilled = (value: string) => value.trim().length > 0;
-export const isMobile = (value: string) => MOBILE_PATTERN.test(value);
+/** A number in E.164 form, e.g. "+919000000001". */
+export const isMobile = (value: string) => {
+  if (!value.startsWith("+")) return false;
+  return value.startsWith("+91") ? MOBILE_PATTERN.test(value.slice(3)) : isValidPhoneNumber(value);
+};
 export const isCode = (value: string) => CODE_PATTERN.test(value);
 
 export const isBirthDate = (value: string) => {
@@ -45,7 +50,7 @@ export const FORM_MESSAGES = {
   max: "is too long",
   person_name: "must be at least 2 letters, with no numbers",
   birth_date: `must be a real date, for an age of ${AGE.MIN} to ${AGE.MAX}`,
-  mobile: "must be 10 digits, starting 6, 7, 8 or 9",
+  mobile: "must be a valid number for the chosen country",
   otp: "must be 6 digits",
   spo2: `must be a number from ${SPO2.MIN} to ${SPO2.MAX}`,
 };

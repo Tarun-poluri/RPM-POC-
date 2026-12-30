@@ -4,5 +4,5 @@ import { signOut } from "@/server/patient/auth-service";
 
 export const POST = withErrorHandler(async () => {
   await signOut();
-  return ok(null);
+  return ok(null, "You've signed out.");
 });

@@ -1,12 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import ErrorNotice from "@/components/ui/error-notice";
 import { Button, ButtonLink } from "@/components/ui/button";
 import Card from "@/components/ui/card";
 import { setWatchLink } from "@/store/actions/patient-action";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import { forSuccess } from "@/utils/common-service";
+import { forError, forSuccess } from "@/utils/common-service";
 import { PATIENT_PATH } from "@/utils/constant";
 import { formatDay } from "@/utils/format";
 import WatchIcon from "./watch-icon";
@@ -18,17 +17,15 @@ export default function WatchCard({ watch, fetchedAt }: WatchCardProps) {
   const { linked, lastReadingDay } = saved && saved.fetchedAt > fetchedAt ? saved.watch : watch;
   const dispatch = useAppDispatch();
   const [isLoading, setIsLoading] = useState(false);
-  const [errorMessage, setErrorMessage] = useState("");
 
   const disconnect = async () => {
     setIsLoading(true);
-    setErrorMessage("");
     try {
       const res = await dispatch(setWatchLink(false));
-      if (!res.success) return setErrorMessage(res.message);
+      if (!res.success) return;
       forSuccess(res.message);
     } catch (error) {
-      setErrorMessage((error as Error).message);
+      forError((error as Error).message);
     } finally {
       setIsLoading(false);
     }
@@ -36,11 +33,6 @@ export default function WatchCard({ watch, fetchedAt }: WatchCardProps) {
 
   return (
     <Card className="flex flex-wrap items-center gap-3.5">
-      {errorMessage && (
-        <div className="w-full">
-          <ErrorNotice message={errorMessage} />
-        </div>
-      )}
       {linked && <WatchIcon />}
       <div className="min-w-0 flex-1" role="status">
         <p className="text-[17px] font-semibold">
