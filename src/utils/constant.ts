@@ -3,8 +3,7 @@ export const PUBLIC_PATH = {
   LOGIN: "/login",
   SIGNUP: "/signup",
   STAFF_LOGIN: "/staff/sign-in",
-  STAFF_CODE: "/staff/code",
-  /** Clinic and platform admins only, with the setup code. */
+  /** Clinic and platform admins only. Not linked from the sign-in page. */
   STAFF_SIGNUP: "/staff/sign-up",
 };
 
@@ -72,8 +71,6 @@ export const STAFF_API = {
   SIGN_IN: "/api/staff/auth/sign-in",
   SIGN_UP: "/api/staff/auth/sign-up",
   SIGN_OUT: "/api/staff/auth/sign-out",
-  FACTOR: "/api/staff/auth/factor",
-  CODE: "/api/staff/auth/code",
   /** GET: who is signed in. POST: the user is active. */
   SESSION: "/api/staff/session",
   /** The caller's unread in-app alert notices. */
@@ -90,8 +87,6 @@ export const TEAM_API = {
 export const TEAM_ROLES = ["nurse", "doctor"] as const;
 /** The only roles the sign-up page creates. */
 export const ADMIN_SIGNUP_ROLES = ["clinic_admin", "platform_admin"] as const;
-/** After this many wrong setup codes, sign-up is refused until the oldest is this old. */
-export const SIGNUP_ATTEMPTS = { MAX: 5, WINDOW_MS: 15 * 60 * 1000 };
 /** At least 8 characters with a letter and a number. 72 is the most Auth reads. */
 export const PASSWORD_PATTERN = /^(?=.*\p{L})(?=.*\d).{8,72}$/u;
 

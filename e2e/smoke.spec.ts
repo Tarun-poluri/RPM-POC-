@@ -41,10 +41,6 @@ async function expectRenders(page: Page, route: string) {
 test.describe("smoke: every open screen renders", () => {
   for (const route of OPEN_ROUTES) {
     test(`${route} renders without errors`, async ({ page }) => {
-      // The code screen is shown to staff who have given their password.
-      if (route === PUBLIC_PATH.STAFF_CODE) {
-        await signInStaff(page, "code");
-      }
       await expectRenders(page, route);
     });
   }

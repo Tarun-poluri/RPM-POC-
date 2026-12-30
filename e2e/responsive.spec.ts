@@ -42,10 +42,6 @@ for (const { name, paths } of MODULES) {
 
     const problems: string[] = [];
     for (const path of Object.values(paths)) {
-      // The code screen is shown to staff who have given their password.
-      if (path === PUBLIC_PATH.STAFF_CODE) {
-        await signInStaff(page, "code");
-      }
       await page.goto(path);
       await expect(page).toHaveURL(path);
       await expect(page.locator("h1").first()).toBeVisible();
@@ -61,9 +57,6 @@ for (const { name, paths } of MODULES) {
         if (found.length) {
           problems.push(`${path} @${width}: ${found.join(" ")}`);
         }
-      }
-      if (path === PUBLIC_PATH.STAFF_CODE) {
-        await page.context().clearCookies();
       }
     }
     expect(problems).toEqual([]);

@@ -1,6 +1,6 @@
 import { expect, test, type BrowserContext } from "@playwright/test";
 import { DOCTOR_PATH, NURSE_PATH, PATIENT_API, PATIENT_DATA_API, PATIENT_PATH, PUBLIC_PATH } from "../src/utils/constant";
-import { PATIENT, readSession, savedStaff, signIn, signInStaff, staffEmail, timeStep, totp } from "./auth";
+import { PATIENT, readSession, signIn, signInStaff, staffEmail } from "./auth";
 
 test.describe.configure({ mode: "serial" });
 
@@ -79,17 +79,11 @@ test("a staff role cannot open another module or patient data", async ({ page })
 
 test("staff sign in on the form and return to the page they asked for", async ({ page }) => {
   test.setTimeout(120_000);
-  const { secret, step } = savedStaff("form");
   await page.goto(NURSE_PATH.PATIENTS);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByText("Work email is required")).toBeVisible();
   await page.getByLabel("Work email").fill(staffEmail("form"));
   await page.getByLabel("Password").fill(process.env.SEED_USER_PASSWORD!);
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page).toHaveURL(loginFor(PUBLIC_PATH.STAFF_CODE, NURSE_PATH.PATIENTS), { timeout: 30_000 });
-  // A code works once, so wait for one the set-up did not use.
-  await expect.poll(timeStep, { timeout: 40_000 }).toBeGreaterThan(step!);
-  await page.getByLabel("6-digit code").fill(totp(secret!));
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(NURSE_PATH.PATIENTS, { timeout: 30_000 });
   await page.getByRole("button", { name: "Sign out" }).click();

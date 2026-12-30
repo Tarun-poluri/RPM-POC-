@@ -67,10 +67,16 @@ Already built before this run: patient module (sign-up, sign-in, setup, check-in
 ## Phase 7 notes (team)
 - Developer's decisions replace the invitations: see "Staff accounts" in the SDD. Staff self sign-up was removed.
 - Still to do: on-call rota, public holidays, access and audit view.
-- Not built: password change or reset, resetting a member's authenticator, reactivating, adding care teams,
+- Not built: password change or reset, reactivating, adding care teams,
   deactivating an admin.
 - `e2e/team.spec.ts` leaves its accounts as deactivated staff rows with no sign-in (audit records are
-  append-only), and closes sign-up on the tested server for 15 minutes. Use a fresh server for each run.
+  append-only).
+
+## Removed at the developer's request (restore before real patients or any public access)
+- [ ] Staff MFA (BR-77): sign-in is email and password only (migration `0019_staff_password_access`).
+- [ ] Protection of admin sign-up: no setup code or attempt limit, so anyone who can reach `/staff/sign-up` can
+  make an admin account.
+- Details and how to restore: "Removed protections" in the SDD. `ADMIN_SIGNUP_CODE` is no longer read.
 
 ## Known issues
 - Production build only: after staff sign-out the address can keep `?redirect=` (cached sign-in page). Test "staff sign in on the form and return to the page they asked for" fails there on that check.

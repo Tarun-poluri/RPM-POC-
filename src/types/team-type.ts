@@ -11,7 +11,7 @@ export type NewAccountInput = {
 export type NewMemberInput = NewAccountInput & { role: string; careTeamId: string };
 
 /** What the admin sign-up page sends. */
-export type AdminSignUpInput = NewAccountInput & { role: string; setupCode: string };
+export type AdminSignUpInput = NewAccountInput & { role: string };
 
 export type TeamMember = {
   id: string;

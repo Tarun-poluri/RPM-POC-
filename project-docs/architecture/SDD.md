@@ -28,7 +28,7 @@ The alert engine is SQL functions run by `pg_cron` inside the database.
 | tasks | Nurse task list: data gap, missed check-ins |
 | outbox | Messages to send, channel, status, attempts |
 | on_call_shifts, public_holidays | Rota and holidays |
-| staff_security, staff_sessions | The one authenticator each member may use; when each sign-in was last used. No user reads them |
+| staff_security, staff_sessions | Unused since MFA was removed (kept to restore it); when each sign-in was last used. No user reads them |
 | audit_log | Append-only: who, what, patient code, when |
 | heartbeats, scenario_runs | Engine ticks; scenario results with rule versions |
 
@@ -44,21 +44,24 @@ The alert engine is SQL functions run by `pg_cron` inside the database.
 The role is in `app_metadata` (route guard) and `staff` (RLS). Admins read patients only through functions that
 return codes. Break-glass is "before the pilot" and is not built; no admin can read clinical data.
 
-Staff data access needs all of: an active staff row, a code from the member's recorded authenticator, and use
-within 30 minutes. The database pins the first authenticator used, so one added later gives no access, and it
-refuses a repeated code, which Supabase would accept. Resetting one means deleting the
-member's `rpm_staff_security` row and their Supabase factors.
+Staff data access needs all of: an active staff row matching the role in the token, a live password session and use
+within 30 minutes. The idle clock starts at sign-in (`rpm_staff_session`).
+
+## Removed protections (developer's request) — restore before real patients or any public access
+- **Staff MFA (BR-77) is removed.** Email and password alone open staff screens and data (migration `0019`).
+  Anyone who learns or guesses a staff password gets that person's access. To restore: a new migration putting
+  back the `private.staff_verified()` check of `0007`, plus the code screen, its endpoints and the `aal2` route
+  guard from git history. `rpm_staff_security` and its functions are still in the database.
+- **Admin sign-up is unprotected.** The setup code and its attempt limit are removed. Anyone who can reach
+  `/staff/sign-up` or its endpoint can create a clinic admin, who can then create a nurse or doctor and read
+  patient records, or a platform admin. The page is no longer linked from sign-in, which protects nothing.
 
 ## Staff accounts (developer's decisions, replacing the invitations in the phase 7 spec)
-- Nurses and doctors never sign themselves up. A verified clinic admin creates them on the Team screen: full name,
-  email, mobile, role, care team, initial password. The authenticator is set up at first sign-in. There is no
-  forced password change yet.
-- `/staff/sign-up` creates clinic admins and platform admins only, and only with the setup code in the
-  server-only variable `ADMIN_SIGNUP_CODE`. Unset means closed. The code is compared in constant time; 5 wrong
-  codes in 15 minutes close sign-up for everyone until they age out. The count is held in the server process, so a
-  restart clears it and several instances count separately: move it to the database before running more than one.
-- The service-role key is read at run time by `src/server/supabase-admin.ts` only, after the caller is checked (a
-  verified, non-idle clinic admin, or the correct code). It creates the sign-in with the role in `app_metadata`,
+- Nurses and doctors never sign themselves up. A signed-in clinic admin creates them on the Team screen: full name,
+  email, mobile, role, care team, initial password. There is no forced password change yet.
+- `/staff/sign-up` creates clinic admins and platform admins only, and is open (see "Removed protections").
+- The service-role key is read at run time by `src/server/supabase-admin.ts` only, for the admin sign-up, or after the
+  caller is checked (a signed-in, non-idle clinic admin). It creates the sign-in with the role in `app_metadata`,
   writes the staff record and deactivates. No schema change was needed.
 - The team endpoint creates and deactivates nurses and doctors only. Admin accounts cannot be made or deactivated
   there, so nobody can deactivate themselves; removing an admin needs a database change for now.
@@ -86,7 +89,7 @@ simulator sends the same shape. Nothing claims a message was sent.
 |---|---|
 | A-01 | Engine is SQL plus `pg_cron`, not an Edge Function: deploying a function needs a developer login. |
 | A-02 | All admin screens already designed are built (OQ-15), because the developer asked for every role's flow. |
-| A-03 | Staff MFA is an authenticator-app code (TOTP), required before any staff page (BR-77). |
+| A-03 | Staff MFA (BR-77) removed at the developer's request; restore before real patients. |
 | A-04 | OQ-08: thresholds, windows and red flags are unsigned placeholders in one versioned file. |
 | A-05 | OQ-12: every active nurse, then doctor, of the care team is notified; all may acknowledge. |
 | A-06 | OQ-13: Urgent goes to all channels at once; Review is in-app plus WhatsApp. |

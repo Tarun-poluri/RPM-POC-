@@ -29,7 +29,7 @@ export async function requireStaff() {
 }
 
 /**
- * A clinic admin who has entered their code and is not idle. Checked here as well as in the route
+ * A clinic admin who is signed in and not idle. Checked here as well as in the route
  * guard, because what follows uses the service-role key.
  */
 export async function requireClinicAdmin() {

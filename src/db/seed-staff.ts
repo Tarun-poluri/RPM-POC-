@@ -23,7 +23,7 @@ const member = (login: string, role: Role, team: TeamKey, fullName: string) => (
 
 /**
  * Invented staff. The first five are for people to sign in with. The `e2e-` ones belong to the
- * tests, which reset their authenticators, so the demo accounts are never touched.
+ * tests, so the demo accounts are never touched.
  */
 const STAFF = [
   member("nurse", "nurse", "A", "Priya Nair"),
@@ -39,7 +39,6 @@ const STAFF = [
   member("e2e-nurse-b", "nurse", "B", "Test Nurse B"),
   member("e2e-form", "nurse", "A", "Test Form Nurse"),
   member("e2e-setup", "nurse", "A", "Test Setup Nurse"),
-  member("e2e-code", "nurse", "A", "Test Code Nurse"),
   member("e2e-leaver", "nurse", "A", "Test Leaver"),
   member("e2e-idle", "nurse", "A", "Test Idle Nurse"),
   member("e2e-stale", "nurse", "A", "Test Stale Nurse"),
@@ -47,7 +46,7 @@ const STAFF = [
 /** A login with a staff role but no staff record, which must be refused. */
 const WITHOUT_RECORD = { email: "e2e-no-record@clinic.example", role: "nurse" };
 
-/** Safe to run again: it resets passwords, roles and status, and keeps authenticators. */
+/** Safe to run again: it resets passwords, roles and status. */
 export async function seedStaff() {
   const password = process.env.SEED_USER_PASSWORD;
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;

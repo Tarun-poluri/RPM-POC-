@@ -5,7 +5,7 @@ import { config } from "@/utils/config";
 /**
  * Supabase with the service-role key, which skips row-level security. Only for creating and
  * deactivating staff accounts, and only after the caller has been checked: a verified clinic
- * admin, or the correct setup code. Read at run time, so the key never enters a bundle.
+ * admin, or the admin sign-up (open to anyone). Read at run time, so the key never enters a bundle.
  */
 export function createAdminClient() {
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
