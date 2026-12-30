@@ -1,9 +1,5 @@
 import type { QueueItem } from "@/utils/mock-data/staff";
 
-export interface DoctorAlertProps {
-  outcomes: string[];
-}
-
 export type LimitRow = {
   measure: string;
   source: string;

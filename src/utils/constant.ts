@@ -24,14 +24,12 @@ export const PATIENT_PATH = {
 
 export const NURSE_PATH = {
   HOME: "/nurse/today",
-  ALERT: "/nurse/alert",
   PATIENTS: "/nurse/patients",
   ADD_PATIENT: "/nurse/patients/add",
 };
 
 export const DOCTOR_PATH = {
   HOME: "/doctor/today",
-  ALERT: "/doctor/alert",
   LIMITS: "/doctor/limits",
   PATIENTS: "/doctor/patients",
   ADD_PATIENT: "/doctor/patients/add",
@@ -106,6 +104,30 @@ export const STAFF_PATIENT_API = {
 /** A patient's page and checklist page, under `NURSE_PATH.PATIENTS` or `DOCTOR_PATH.PATIENTS`. */
 export const patientPath = (patients: string, id: string) => `${patients}/${id}`;
 export const patientSetupPath = (patients: string, id: string) => `${patients}/${id}/setup`;
+
+/** A patient list's alert pages. */
+const ALERT_ROOTS: Record<string, string> = {
+  [NURSE_PATH.PATIENTS]: "/nurse/alert",
+  [DOCTOR_PATH.PATIENTS]: "/doctor/alert",
+};
+export const alertPath = (patients: string, id: string) => `${ALERT_ROOTS[patients]}/${id}`;
+
+/** One alert, and what its owner does with it. */
+export const STAFF_ALERT_API = {
+  detail: (id: string) => `/api/staff/alerts/${id}`,
+  acknowledge: (id: string) => `/api/staff/alerts/${id}/acknowledge`,
+  handover: (id: string) => `/api/staff/alerts/${id}/handover`,
+  resolve: (id: string) => `/api/staff/alerts/${id}/resolve`,
+};
+/** How an alert can be resolved (BR-51). The database accepts these values only. */
+export const ALERT_OUTCOMES = [
+  { value: "called_no_action", label: "Called patient, no action needed" },
+  { value: "self_management", label: "Advised rescue medicine or self-management plan" },
+  { value: "clinic_visit", label: "Asked to visit the clinic" },
+  { value: "emergency_care", label: "Sent to emergency care" },
+  { value: "false_alarm", label: "False alarm or device problem" },
+  { value: "unreachable", label: "Patient could not be reached" },
+] as const;
 
 /** A baseline needs this many days with watch data out of the last `WINDOW` (BR-23, BR-24). */
 export const BASELINE = {
@@ -251,6 +273,9 @@ export const NOTIFICATION_STEPS: Record<string, string> = {
   urgent_on_call: "Urgent alert not yet acknowledged, sent to you as on call",
   review_nurse: "Review alert",
   review_doctor: "Review alert not acknowledged by 11 am",
+  urgent_repeat: "New check-in on your alert",
+  urgent_reminder: "Your alert is still open 60 minutes after you acknowledged it",
+  handover: "Alert handed to you",
 };
 /** How often staff screens read new notices, and how many they list at once. */
 export const NOTIFICATION_REFRESH_MS = 10_000;

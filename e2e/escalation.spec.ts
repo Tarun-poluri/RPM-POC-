@@ -111,7 +111,8 @@ test("BR-32, BR-37, BR-40: every channel is queued as test mode, by patient code
     const rows = await sql`SELECT channel, status, body, recipient_staff_id FROM rpm_outbox
       WHERE patient_id = ${id} ORDER BY channel`;
     const text = `RPM: Urgent alert for patient code ${code}.`;
-    const link = `${text} Open: /nurse/patients/${id}`;
+    const [alert] = await sql`SELECT id FROM rpm_alerts WHERE patient_id = ${id}`;
+    const link = `${text} Open: /nurse/alert/${alert.id}`;
     expect(rows.map((row) => [row.channel, row.status, row.body])).toEqual([
       ["email", "test_mode", link],
       ["sms", "test_mode", link],

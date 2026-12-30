@@ -43,7 +43,7 @@ export const ROLE_FLOWS: RoleFlow[] = [
     steps: [
       staffSignIn,
       { label: "Today queue", href: NU.HOME },
-      { label: "Acknowledge, call, resolve", href: NU.ALERT },
+      { label: "Acknowledge, call, resolve", href: NU.PATIENTS },
     ],
     also: [
       { label: "Patients", href: NU.PATIENTS },
@@ -56,7 +56,7 @@ export const ROLE_FLOWS: RoleFlow[] = [
     steps: [
       staffSignIn,
       { label: "Needs you", href: DR.HOME },
-      { label: "Review and resolve", href: DR.ALERT },
+      { label: "Review and resolve", href: DR.PATIENTS },
       { label: "Change patient limits", href: DR.LIMITS },
     ],
   },

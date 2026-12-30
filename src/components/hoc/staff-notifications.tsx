@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { loadNotifications, markNotificationsRead } from "@/store/actions/notification-action";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { forError } from "@/utils/common-service";
-import { DOCTOR_PATH, NOTIFICATION_REFRESH_MS, NURSE_PATH, patientPath } from "@/utils/constant";
+import { DOCTOR_PATH, NOTIFICATION_REFRESH_MS, NURSE_PATH, alertPath } from "@/utils/constant";
 import { cn } from "@/utils/class-names";
 import { newest } from "@/utils/newest";
 import { ROLE_ROUTES } from "@/utils/roles";
@@ -78,7 +78,7 @@ export default function StaffNotifications({ initialData }: StaffNotificationsPr
             <li key={item.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
               <span className="flex-1">{item.text}</span>
               <span className="text-[13px] text-muted">{item.at}</span>
-              {item.patientId && <Link href={patientPath(patients, item.patientId)}>Open patient</Link>}
+              {item.alertId && <Link href={alertPath(patients, item.alertId)}>Open alert</Link>}
             </li>
           ))}
         </ul>

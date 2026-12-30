@@ -110,7 +110,8 @@ export async function getPatient(rawId: string): Promise<PatientDetail> {
          rpm_checkins(id, created_at, breathing, phlegm_changed, inhaler_more, fever, spo2, by_family, note),
          rpm_watch_daily(${DAY_COLUMNS}),
          rpm_alerts(id, rule, level, status, threshold_version, threshold_source, details, window_start, window_end,
-           opened_at, rpm_threshold_versions(is_signed_off), rpm_alert_events(kind, created_at)),
+           opened_at, outcome, owner:rpm_staff!owner_id(full_name), rpm_threshold_versions(is_signed_off),
+           rpm_alert_events(kind, created_at)),
          rpm_tasks(id, kind, since)`,
       )
       .eq("id", id)

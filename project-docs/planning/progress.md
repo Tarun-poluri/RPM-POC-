@@ -21,7 +21,7 @@ Already built before this run: patient module (sign-up, sign-in, setup, check-in
   - [x] Personal baseline (feature/baseline)
 - [ ] 4 Alert workflow
   - [x] Escalation and notifications (feature/escalation)
-  - [ ] Acknowledge, handover and resolve
+  - [x] Acknowledge, handover and resolve (feature/alerts)
   - [ ] Dashboard and task list
   - [ ] Thresholds
 - [ ] 5 Watch data
@@ -63,6 +63,15 @@ Already built before this run: patient module (sign-up, sign-in, setup, check-in
 - `rpm_public_holidays` is empty until its screen (or an insert) fills it.
 - Alerts already open when the migration ran were escalated by the next tick.
 - Not built here: WhatsApp Acknowledge button, nudges, failed-message page (BR-42), 60-minute reminder, on-call and holiday screens. Nurse Today still shows its sample "New Urgent alert" banner until the dashboard module.
+
+## Phase 4 notes (acknowledge, handover and resolve)
+- Alert page for nurse and doctor at `/nurse/alert/[id]` and `/doctor/alert/[id]`, reached from the patient page and
+  the in-app notices. Its sample screens are gone. Migrations `0020` and `0021`.
+- A repeat red-flag check-in on an acknowledged alert keeps the owner and tells the owner again: see the SDD.
+- Not built: WhatsApp Acknowledge (no credentials), live refresh of the alert page, undo or reopen (OQ-18), closing
+  tasks.
+- Nurse and doctor Today and the doctor's limits screen still show sample data; their old alert links now open the
+  patient list. Time to acknowledge and false-alarm rate come with the dashboard.
 
 ## Phase 7 notes (team)
 - Developer's decisions replace the invitations: see "Staff accounts" in the SDD. Staff self sign-up was removed.

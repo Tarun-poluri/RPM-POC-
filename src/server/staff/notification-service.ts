@@ -12,6 +12,8 @@ type Row = {
   created_at: string;
   /** Null when row-level security hides the patient from the reader. */
   rpm_patients: { id: string } | null;
+  alert_id: string;
+  rpm_alerts: { level: "urgent" | "review" } | null;
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -21,7 +23,7 @@ export async function listNotifications(): Promise<NotificationData> {
   const { supabase } = await requireStaff();
   const result = await supabase
     .from("rpm_notifications")
-    .select("id, step, patient_code, created_at, rpm_patients(id)", { count: "exact" })
+    .select("id, step, patient_code, created_at, alert_id, rpm_patients(id), rpm_alerts(level)", { count: "exact" })
     .is("read_at", null)
     .order("created_at", { ascending: false })
     .limit(NOTIFICATION_LIST_LIMIT);
@@ -30,10 +32,10 @@ export async function listNotifications(): Promise<NotificationData> {
   return {
     items: rows.map((row) => ({
       id: row.id,
-      level: row.step.startsWith("urgent") ? "urgent" : "review",
+      level: row.rpm_alerts?.level ?? (row.step.startsWith("urgent") ? "urgent" : "review"),
       text: `${NOTIFICATION_STEPS[row.step] ?? "Alert"}: ${row.patient_code}`,
       at: formatWhen(row.created_at),
-      patientId: row.rpm_patients?.id ?? null,
+      alertId: row.rpm_patients ? row.alert_id : null,
     })),
     unread: result.count ?? rows.length,
     fetchedAt: Date.now(),

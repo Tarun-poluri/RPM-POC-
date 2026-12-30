@@ -4,8 +4,8 @@ export type StaffNotice = {
   level: "urgent" | "review";
   text: string;
   at: string;
-  /** Null when the reader is not in the patient's care team. */
-  patientId: string | null;
+  /** Null when the reader can no longer see the patient. */
+  alertId: string | null;
 };
 
 export type NotificationData = {

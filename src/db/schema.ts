@@ -456,6 +456,12 @@ export const alerts = table(
     firstWindowStart: stamp("first_window_start"),
     /** How the alert was resolved. `false_alarm` lets its days back into the baseline (BR-26). */
     outcome: text("outcome"),
+    /** Whoever acknowledged first, or was handed the alert (BR-48-50). */
+    ownerId: uuid("owner_id").references(() => staff.id),
+    /** The first acknowledgement, which time to acknowledge is measured to (BR-54). */
+    acknowledgedAt: stamp("acknowledged_at"),
+    resolvedAt: stamp("resolved_at"),
+    resolveNote: text("resolve_note"),
     /** When it became Urgent, which is where the escalation clock starts (BR-31). Set by the database. */
     urgentAt: stamp("urgent_at"),
     updatedAt: stamp("updated_at").notNull().defaultNow(),
@@ -464,6 +470,10 @@ export const alerts = table(
     index().on(t.patientId),
     /** One alert that is not resolved per patient and rule (BR-16). */
     uniqueIndex("rpm_alerts_one_open").on(t.patientId, t.rule).where(sql`${t.status} <> 'resolved'`),
+    check(
+      "rpm_alerts_outcome",
+      sql`${t.outcome} IN ('called_no_action', 'self_management', 'clinic_visit', 'emergency_care', 'false_alarm', 'unreachable')`,
+    ),
     teamReads("alerts", t.patientId),
   ],
 );
@@ -476,7 +486,8 @@ export const alertEvents = table(
       .notNull()
       .references(() => alerts.id, { onDelete: "cascade" }),
     patientId: patientId(),
-    /** `opened`, `updated`, `raised` or `notified`. */
+    /** `opened`, `updated`, `raised`, `notified`, `acknowledged`, `handed_over`, `owner_told`,
+     * `reminded` or `resolved`. */
     kind: text("kind").notNull(),
     level: alertLevel("level").notNull(),
     details: jsonb("details").notNull(),

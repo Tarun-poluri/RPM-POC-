@@ -92,6 +92,10 @@ export type StaffAlert = {
   openedAt: string;
   /** When a check-in raised it from Review to Urgent. */
   raisedAt: string | null;
+  /** Who acknowledged it or was handed it. Null while open. */
+  owner: string | null;
+  /** How it was resolved, in words. */
+  outcome: string | null;
 };
 
 /** One watch measurement against the patient's own usual range. */

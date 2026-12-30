@@ -141,6 +141,20 @@
       "when": 1798629292234,
       "tag": "0019_staff_password_access",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1798630276557,
+      "tag": "0020_alert_workflow",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1798630281770,
+      "tag": "0021_alert_workflow_engine",
+      "breakpoints": true
     }
   ]
 }
