@@ -1,10 +1,11 @@
 import StaffIdle from "@/components/hoc/staff-idle";
+import StaffNotifications from "@/components/hoc/staff-notifications";
 import StaffSignOut from "@/components/hoc/staff-sign-out";
 import AppSidebar from "@/components/ui/app-sidebar";
 import type { StaffShellProps } from "@/types/components/hoc-type";
 
 /** Sidebar and page frame shared by every signed-in staff role. No emergency footer. */
-export default function StaffShell({ nav, user, badge, live, children }: StaffShellProps) {
+export default function StaffShell({ nav, user, badge, live, notifications, children }: StaffShellProps) {
   return (
     <AppSidebar
       product="Care"
@@ -27,6 +28,7 @@ export default function StaffShell({ nav, user, badge, live, children }: StaffSh
     >
       <StaffIdle />
       <main className="mx-auto flex w-full max-w-[1240px] flex-1 flex-col gap-[18px] px-7 pb-12 pt-7">
+        {notifications && <StaffNotifications initialData={notifications} />}
         {children}
       </main>
     </AppSidebar>

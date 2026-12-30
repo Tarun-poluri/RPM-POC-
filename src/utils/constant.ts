@@ -76,6 +76,9 @@ export const STAFF_API = {
   CODE: "/api/staff/auth/code",
   /** GET: who is signed in. POST: the user is active. */
   SESSION: "/api/staff/session",
+  /** The caller's unread in-app alert notices. */
+  NOTIFICATIONS: "/api/staff/notifications",
+  NOTIFICATIONS_READ: "/api/staff/notifications/read",
 };
 
 /** The clinic admin's staff list. */
@@ -246,6 +249,17 @@ export const ALERT_RULES: Record<string, string> = {
   baseline_sleep: "Sleep far shorter than the patient's usual",
 };
 export const ALERT_LEVELS = { urgent: "Urgent", review: "Review" } as const;
+/** What each escalation step tells the person it reaches, before the patient code. */
+export const NOTIFICATION_STEPS: Record<string, string> = {
+  urgent_nurse: "Urgent alert",
+  urgent_doctor: "Urgent alert not yet acknowledged",
+  urgent_on_call: "Urgent alert not yet acknowledged, sent to you as on call",
+  review_nurse: "Review alert",
+  review_doctor: "Review alert not acknowledged by 11 am",
+};
+/** How often staff screens read new notices, and how many they list at once. */
+export const NOTIFICATION_REFRESH_MS = 10_000;
+export const NOTIFICATION_LIST_LIMIT = 20;
 export const ALERT_STATUSES = { open: "Open", acknowledged: "Acknowledged", resolved: "Resolved" } as const;
 export const TASK_KINDS: Record<string, string> = {
   data_gap: "No watch data for 24 hours",
