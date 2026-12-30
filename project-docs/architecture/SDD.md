@@ -31,6 +31,7 @@ The alert engine is SQL functions run by `pg_cron` inside the database.
 | staff_security, staff_sessions | Unused since MFA was removed (kept to restore it); when each sign-in was last used. No user reads them |
 | audit_log | Append-only: who, what, patient code, when |
 | heartbeats, scenario_runs | Engine ticks; scenario results with rule versions |
+| engine_alarms | Missed heartbeats, one row per gap |
 
 ## Roles and permissions
 | Role | Reads | Writes |
@@ -137,6 +138,17 @@ simulator sends the same shape. Nothing claims a message was sent.
   engine never judges half of it.
 - The scenario library is `e2e/scenario-library.ts`: each states its expected result, and every alert rule is in at
   least one. `e2e/scenario-reporter.ts` stores each run; only a platform admin can read it.
+
+## System health and failed messages
+- The platform admin reads no clinical table. `rpm_platform_status()` returns counts and times, and
+  `rpm_failed_messages()` patient code, channel, time and attempts only: a message's text, kind and recipient say
+  how serious an alert was. Both, and `rpm_retry_message()`, check the role in the database.
+- Retry passes the message through the adapter again, which only records it: it becomes `test_mode`, never sent,
+  and the retry is audited. With no provider connected, nothing marks a message `failed` by itself.
+- `private.check_heartbeat` (`pg_cron`, every minute) records one `engine_alarms` row for a 2 minute gap (BR-98),
+  in test mode: nobody is told. It runs in the engine's own database, so it cannot report a stopped database or
+  scheduler. Before the pilot an outside monitor must watch the heartbeat and tell the dev team.
+- Not built: webhook region check (FEAT-16 4), break-glass request.
 
 ## Assumptions and open questions
 | Ref | Assumption |

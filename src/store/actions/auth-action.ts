@@ -7,6 +7,7 @@ import { PATIENT_API, STAFF_API } from "@/utils/constant";
 import { clearNotifications } from "../reducers/notification-reducer";
 import * as patientReducer from "../reducers/patient-reducer";
 import { clearStaffPatient } from "../reducers/staff-patient-reducer";
+import { clearSystemStatus } from "../reducers/system-reducer";
 import { clearTeam } from "../reducers/team-reducer";
 import { clearToday } from "../reducers/today-reducer";
 import * as API from "../server-api-action/client-apis";
@@ -66,6 +67,7 @@ export const signOutStaff = () => async (dispatch: AppDispatch) => {
     dispatch(clearTeam());
     dispatch(clearNotifications());
     dispatch(clearToday());
+    dispatch(clearSystemStatus());
     return res.data;
   } catch (error) {
     return apiFailure(error);

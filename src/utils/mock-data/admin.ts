@@ -30,35 +30,3 @@ export const AUDIT_LOG: AuditEntry[] = [
   { time: "09:15", who: "Priya Nair · Nurse", what: "Acknowledged an Urgent alert in the app", patient: "P-0042" },
   { time: "09:13", who: "Priya Nair · Nurse", what: "Viewed patient page", patient: "P-0042" },
 ];
-
-export type Service = { name: string; status: string; detail: string; needsLook?: boolean };
-
-export const SERVICES: Service[] = [
-  { name: "Garmin data (ROOK)", status: "Working", detail: "Last received 2 min ago · 41 of 42 watches sent data in the last 24 h" },
-  { name: "Alert engine", status: "Working", detail: "Runs every 30 s · last run 12 s ago" },
-  { name: "WhatsApp and SMS", status: "1 failed", detail: "412 delivered today · 1 failed after retries", needsLook: true },
-  { name: "Email", status: "Working", detail: "38 delivered today" },
-  { name: "Message queue", status: "Working", detail: "0 waiting · oldest 0 s" },
-  { name: "Database and sign-in", status: "Working", detail: "Mumbai region · backups done at 02:00" },
-];
-
-export type FailedMessage = { time: string; channel: string; to: string; about: string; problem: string };
-
-export const FAILED_MESSAGES: FailedMessage[] = [
-  { time: "08:47", channel: "SMS", to: "Rahul Menon (nurse)", about: "Review alert · P-0017", problem: "Provider timed out 3 times. WhatsApp and app copies were delivered." },
-];
-
-export type Scenario = { name: string; expected: string; failure?: string };
-
-export const SCENARIOS: Scenario[] = [
-  { name: 'Check-in says "Much worse"', expected: "Urgent alert, nurse paged at once" },
-  { name: "Urgent not acknowledged", expected: "Doctor at 10 min, on-call at 30 min" },
-  { name: "Two people press Acknowledge", expected: "First one owns it; second is told" },
-  { name: "Acknowledge from an unknown number", expected: "Ignored and logged" },
-  { name: "One low SpO2 night", expected: "No alert: needs a sustained breach" },
-  { name: "Review opens on Saturday", expected: "Waits until Monday 9:00" },
-  { name: "Review still open at 11:00", expected: "Goes to the doctor" },
-  { name: "No watch data for 12 h, then 24 h", expected: "WhatsApp reminder, then nurse task; nobody paged" },
-  { name: "No check-in for 2 days", expected: "Nurse task" },
-  { name: "Day with an open alert", expected: "Left out of the usual range, unless resolved as a false alarm", failure: "Day 16 Dec was counted in the usual range" },
-];

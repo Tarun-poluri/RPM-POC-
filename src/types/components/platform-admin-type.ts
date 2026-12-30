@@ -1,10 +1,11 @@
-import type { Service, FailedMessage, Scenario } from "@/utils/mock-data/admin";
+import type { ScenarioData, ServiceStatus, SystemStatus } from "@/types/system-type";
 
 export interface StatusProps {
-  services: Service[];
-  failures: FailedMessage[];
+  initialData: SystemStatus;
 }
 
+export type ServiceCardProps = ServiceStatus;
+
 export interface TestsProps {
-  scenarios: Scenario[];
+  data: ScenarioData;
 }
