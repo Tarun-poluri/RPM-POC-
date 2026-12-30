@@ -1,6 +1,7 @@
 import "server-only";
 import type { StaffAlert, StaffTask } from "@/types/staff-patient-type";
 import { ALERT_RULES, BREATHING_OPTIONS, TASK_KINDS } from "@/utils/constant";
+import { formatDuration } from "@/utils/format";
 import { dayLabel, formatWhen } from "./context";
 
 /** What the database stored as the reason: a check-in's answers, or a run of watch days. */
@@ -16,6 +17,9 @@ type Details = {
   days?: number;
   readings?: { day: string; value: number }[];
   symptomAt?: string | null;
+  /** Set only for a "far from baseline" alert. */
+  median?: number;
+  baselineDays?: string[];
 };
 
 export type AlertRow = {
@@ -53,10 +57,12 @@ function checkinValues(details: Details) {
 }
 
 function watchValues(rule: string, details: Details) {
-  const unit = rule === "watch_spo2" ? "%" : "";
-  const readings = details.readings!.map((item) => `${dayLabel(item.day)}: ${item.value}${unit}`).join(", ");
+  const unit = rule.endsWith("_spo2") ? "%" : "";
+  const show = (value: number) => (rule === "baseline_sleep" ? formatDuration(value) : `${value}${unit}`);
+  const readings = details.readings!.map((item) => `${dayLabel(item.day)}: ${show(item.value)}`).join(", ");
   return [
-    `${details.direction === "below" ? "Below" : "Above"} ${details.limit}${unit} for ${details.days} days or more`,
+    `${details.direction === "below" ? "Below" : "Above"} ${show(details.limit)} for ${details.days} days or more`,
+    details.median === undefined ? "" : `usual ${show(details.median)} over ${details.baselineDays!.length} days`,
     readings,
     details.symptomAt ? "a symptom was also reported in a check-in" : "",
   ]
@@ -66,7 +72,10 @@ function watchValues(rule: string, details: Details) {
 
 export function toAlert(row: AlertRow): StaffAlert {
   const isWatch = !!row.details.readings;
-  const source = row.threshold_source === "patient" ? "Limits set for this patient" : "Clinic default limits";
+  let source = row.threshold_source === "patient" ? "Limits set for this patient" : "Clinic default limits";
+  if (row.details.median !== undefined) {
+    source = "Patient's own baseline, clinic default rule";
+  }
   const unsigned = row.rpm_threshold_versions?.is_signed_off ? "" : " · placeholders, not signed off";
   const raised = row.rpm_alert_events.filter((event) => event.kind === "raised").map((event) => event.created_at);
   return {

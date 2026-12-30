@@ -1,5 +1,5 @@
 import type { QueueItem } from "@/utils/mock-data/staff";
-import type { NewPatientOptions, PatientDetail, PatientList, PatientSetup } from "@/types/staff-patient-type";
+import type { NewPatientOptions, PatientBaseline, PatientDetail, PatientList, PatientSetup } from "@/types/staff-patient-type";
 import type { Tone } from "@/types/ui-type";
 
 export interface AddPatientProps {
@@ -31,6 +31,17 @@ export interface LinkStatusProps {
 export interface BaselineStatusProps {
   /** Days with watch data in the last 14. */
   validDays: number;
+  isActive: boolean;
+}
+
+export interface BaselineSectionProps {
+  initialData: PatientBaseline;
+}
+
+export interface BaselineExclusionFormProps {
+  patientId: string;
+  /** YYYY-MM-DD. */
+  today: string;
 }
 
 export interface AlertLayoutProps {

@@ -1,37 +1,11 @@
 import { expect, test } from "@playwright/test";
 import type postgres from "postgres";
 import { NURSE_PATH, PATIENT_DATA_API, PATIENT_PATH, patientPath } from "../src/utils/constant";
+import { THRESHOLDS } from "../src/utils/thresholds";
 import { PATIENT, dataClient, savedStaff, signIn, signInStaff, staffEmail, withDatabase } from "./auth";
+import { addPatient, alerts, scenario, watch, type Sql } from "./scenario";
 
 /** One test per alert rule, against the database's own rule functions. */
-type Sql = postgres.TransactionSql;
-
-const ROLLBACK = new Error("rollback");
-
-/** Adds an invented, set-up patient inside a transaction that is always rolled back. */
-async function scenario(run: (sql: Sql, id: string) => Promise<void>) {
-  await withDatabase(async (database) => {
-    await database
-      .begin(async (sql) => {
-        await run(sql, await addPatient(sql));
-        throw ROLLBACK;
-      })
-      .catch((error) => {
-        if (error !== ROLLBACK) {
-          throw error;
-        }
-      });
-  });
-}
-
-async function addPatient(sql: postgres.Sql | Sql) {
-  const tag = `${Date.now()}${Math.floor(Math.random() * 1000)}`;
-  const [row] = await sql`INSERT INTO rpm_patients (care_team_id, code, phone, full_name, onboarded_at)
-    SELECT care_team_id, ${`T-${tag}`}, ${`90${tag.slice(-10)}`}, 'Test Alert Patient', now() - interval '30 days'
-    FROM rpm_staff WHERE email = ${staffEmail("nurse")} RETURNING id`;
-  return row.id as string;
-}
-
 type Answers = { breathing?: string; phlegm?: boolean; spo2?: number; hoursAgo?: number };
 
 async function checkin(sql: postgres.Sql | Sql, id: string, answers: Answers = {}) {
@@ -43,25 +17,8 @@ async function checkin(sql: postgres.Sql | Sql, id: string, answers: Answers = {
   return row.urgent_reasons as string[];
 }
 
-type Column = "spo2_overnight" | "resting_hr" | "breathing_rate";
-
-/** One watch value on each of the days, given as days before today in India. */
-async function watch(sql: Sql, id: string, column: Column, value: number, daysBefore: number[]) {
-  for (const before of daysBefore) {
-    const day = new Date(Date.now() - before * 86_400_000).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
-    await sql`INSERT INTO rpm_watch_daily ${sql({ patient_id: id, day, [column]: value })}
-      ON CONFLICT (patient_id, day) DO UPDATE SET ${sql({ [column]: value })}`;
-  }
-}
-
 const evaluate = (sql: Sql, id: string) => sql`SELECT private.evaluate_watch(${id})`;
 const addTasks = (sql: Sql, id: string) => sql`SELECT private.add_tasks(${id})`;
-
-async function alerts(sql: postgres.Sql | Sql, id: string) {
-  const rows = await sql`SELECT rule, level::text, status::text, threshold_source FROM rpm_alerts
-    WHERE patient_id = ${id} ORDER BY rule, opened_at, status`;
-  return rows.map((row) => `${row.rule} ${row.level} ${row.status}`);
-}
 
 const events = async (sql: Sql, id: string) => {
   const rows = await sql`SELECT kind FROM rpm_alert_events WHERE patient_id = ${id}`;
@@ -183,7 +140,7 @@ test("BR-65: a patient's own limit is used and named on the alert", async () => 
     await watch(sql, id, "resting_hr", 90, [1, 0]);
     await evaluate(sql, id);
     const [row] = await sql`SELECT threshold_source, threshold_version FROM rpm_alerts WHERE patient_id = ${id}`;
-    expect(row).toMatchObject({ threshold_source: "patient", threshold_version: 1 });
+    expect(row).toMatchObject({ threshold_source: "patient", threshold_version: THRESHOLDS.version });
   });
 });
 
@@ -270,7 +227,7 @@ test("only the care team reads alerts, and nobody writes them directly", async (
     await page.goto(patientPath(NURSE_PATH.PATIENTS, id));
     await expect(page.getByText("Red-flag answer in a check-in")).toBeVisible();
     await expect(page.getByText("Urgent", { exact: true })).toBeVisible();
-    await expect(page.getByText(/Clinic default limits v1 · placeholders, not signed off/)).toBeVisible();
+    await expect(page.getByText(new RegExp(`Clinic default limits v${THRESHOLDS.version} · placeholders, not signed off`))).toBeVisible();
   } finally {
     await withDatabase((sql) => sql`DELETE FROM rpm_patients WHERE id = ${id}`);
   }

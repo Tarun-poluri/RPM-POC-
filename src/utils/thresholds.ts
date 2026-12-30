@@ -6,7 +6,7 @@
  * where the engine reads the newest version. Any change needs a new `version`.
  */
 export const THRESHOLDS = {
-  version: 1,
+  version: 2,
   signedOff: false,
   /** Check-in answers that are red flags (BR-07). */
   redFlags: { breathing: ["much_worse"] },
@@ -19,6 +19,22 @@ export const THRESHOLDS = {
     watch_spo2: { column: "spo2_overnight", direction: "below", limit: 90, days: 2 },
     watch_resting_hr: { column: "resting_hr", direction: "above", limit: 100, days: 2 },
     watch_breathing_rate: { column: "breathing_rate", direction: "above", limit: 22, days: 2 },
+  },
+  /**
+   * Personal baseline (BR-23 to BR-25). A measurement's baseline needs `minDays` of the last `windowDays`,
+   * and is the median of the last `windowDays` usable days. "Far" is more than `spreads` times the
+   * patient's usual spread (median distance from the median, never taken as less than `minSpread`),
+   * in the one direction that matters, on `days` days in a row (BR-12).
+   */
+  baseline: {
+    windowDays: 14,
+    minDays: 10,
+    rules: {
+      baseline_spo2: { column: "spo2_overnight", direction: "below", spreads: 3, minSpread: 1, days: 2 },
+      baseline_resting_hr: { column: "resting_hr", direction: "above", spreads: 3, minSpread: 3, days: 2 },
+      baseline_breathing_rate: { column: "breathing_rate", direction: "above", spreads: 3, minSpread: 1, days: 2 },
+      baseline_sleep: { column: "sleep_minutes", direction: "below", spreads: 3, minSpread: 30, days: 2 },
+    },
   },
   /** Hours without watch data before a task (BR-14). */
   dataGapHours: 24,

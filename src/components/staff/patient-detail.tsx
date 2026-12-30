@@ -8,7 +8,7 @@ import type { PatientDetailProps } from "@/types/components/staff-type";
 import type { Column } from "@/types/components/ui-type";
 import type { StaffAlert, StaffCheckin, WatchDay } from "@/types/staff-patient-type";
 import { ALERT_LEVELS, ALERT_STATUSES, patientSetupPath } from "@/utils/constant";
-import BaselineStatus from "./ui/baseline-status";
+import BaselineSection from "./ui/baseline-section";
 import LinkStatus from "./ui/link-status";
 
 const enteredBy = (row: StaffCheckin) => (row.byFamily ? "Filled in by family member" : "Entered by patient");
@@ -99,7 +99,6 @@ export default function PatientDetail({ patient, basePath }: PatientDetailProps)
       />
       <div className="flex flex-wrap items-center gap-3 text-[15px]">
         <LinkStatus isLinked={patient.isLinked} />
-        <BaselineStatus validDays={patient.validDays} />
       </div>
       <Card title="Alerts" flush>
         {patient.alerts.length ? (
@@ -113,6 +112,7 @@ export default function PatientDetail({ patient, basePath }: PatientDetailProps)
           <KeyValueList items={patient.tasks.map((task) => ({ label: task.label, value: `Since ${task.since}` }))} />
         </Card>
       )}
+      <BaselineSection initialData={patient.baseline} />
       <Card title="Recent check-ins" flush>
         {patient.checkins.length ? (
           <DataTable columns={CHECKIN_COLUMNS} rows={patient.checkins} rowKey={(row) => row.id} minWidth={720} />

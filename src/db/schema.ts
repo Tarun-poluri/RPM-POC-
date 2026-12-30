@@ -449,6 +449,10 @@ export const alerts = table(
     windowStart: stamp("window_start").notNull(),
     windowEnd: stamp("window_end").notNull(),
     openedAt: stamp("opened_at").notNull().defaultNow(),
+    /** The earliest reading behind the alert. Set by the database and never moved (BR-26, BR-28). */
+    firstWindowStart: stamp("first_window_start"),
+    /** How the alert was resolved. `false_alarm` lets its days back into the baseline (BR-26). */
+    outcome: text("outcome"),
     updatedAt: stamp("updated_at").notNull().defaultNow(),
   },
   (t) => [
@@ -507,4 +511,43 @@ export const heartbeats = table(
     index().on(t.tickedAt),
     select("heartbeats_platform_read", sql`(SELECT private.staff_role()) = 'platform_admin'`),
   ],
+);
+
+/** The current baseline of each measurement that has one (BR-25, BR-30). Written only by the database. */
+export const baselines = table(
+  "baselines",
+  {
+    patientId: patientId(),
+    /** A column of `watch_daily`. */
+    measure: text("measure").notNull(),
+    median: numeric("median", { mode: "number" }).notNull(),
+    /** The patient's usual spread: the median distance from their median. */
+    spread: numeric("spread", { mode: "number" }).notNull(),
+    low: numeric("low", { mode: "number" }).notNull(),
+    high: numeric("high", { mode: "number" }).notNull(),
+    /** The days it was calculated from. */
+    sourceDays: date("source_days").array().notNull(),
+    /** The day an open alert froze it at (BR-28). */
+    frozenSince: date("frozen_since"),
+    thresholdVersion: integer("threshold_version")
+      .notNull()
+      .references(() => thresholdVersions.version),
+    computedAt: stamp("computed_at").notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.patientId, t.measure] }), teamReads("baselines", t.patientId)],
+);
+
+/** Days a nurse or doctor left out of the baseline (BR-27). Written only through `rpm_exclude_baseline_days`. */
+export const baselineExclusions = table(
+  "baseline_exclusions",
+  {
+    patientId: patientId(),
+    day: date("day").notNull(),
+    reason: text("reason").notNull(),
+    excludedBy: uuid("excluded_by")
+      .notNull()
+      .references(() => staff.id),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.patientId, t.day] }), teamReads("baseline_exclusions", t.patientId)],
 );
