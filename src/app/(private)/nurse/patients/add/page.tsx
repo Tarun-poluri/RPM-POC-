@@ -1,8 +1,9 @@
 import AddPatient from "@/components/staff/add-patient";
-import { NURSE_CHECKLIST, PHONE_CHECKLIST } from "@/utils/mock-data/staff";
+import type { NewPatientOptions } from "@/types/staff-patient-type";
+import { NURSE_PATH, STAFF_PATIENT_API } from "@/utils/constant";
+import { staffData } from "@/utils/staff-data";
 
-export default function NurseAddPatientPage() {
-  return (
-    <AddPatient phoneChecklist={PHONE_CHECKLIST} nurseChecklist={NURSE_CHECKLIST} />
-  );
+export default async function NurseAddPatientPage() {
+  const options = await staffData<NewPatientOptions>(STAFF_PATIENT_API.OPTIONS);
+  return <AddPatient options={options} basePath={NURSE_PATH.PATIENTS} />;
 }

@@ -1,0 +1,71 @@
+import "server-only";
+import { AppError } from "@/server/errors/app-error";
+import { unwrap } from "@/server/patient/context";
+import { daysAgo, dayKey, formatDate } from "@/server/patient/dates";
+import { BASELINE } from "@/utils/constant";
+
+export const NOT_FOUND = "Patient not found.";
+
+/** The database's own refusals, as the replies staff see. */
+const REFUSALS: Record<string, [number, string]> = {
+  "23505": [409, "This mobile number is already used by another patient."],
+  "42501": [403, "Your account can't do this."],
+  RP400: [400, "Choose a doctor from your care team."],
+  RP404: [404, NOT_FOUND],
+  RP409: [409, "Finish every checklist item first."],
+  RP410: [409, "Setup is already finished."],
+};
+
+/** `unwrap` for staff calls. */
+export function careData<T>(result: { data: T; error: { code?: string; message: string } | null }): T {
+  const refusal = REFUSALS[result.error?.code ?? ""];
+  if (refusal) {
+    throw new AppError(...refusal);
+  }
+  return unwrap(result);
+}
+
+/** A malformed id is an unknown patient, not a database error. */
+export function patientId(value: string): string {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value)) {
+    throw new AppError(404, NOT_FOUND);
+  }
+  return value;
+}
+
+export function ageOn(dateOfBirth: string | null): number | null {
+  if (!dateOfBirth) {
+    return null;
+  }
+  const today = dayKey(new Date());
+  const years = Number(today.slice(0, 4)) - Number(dateOfBirth.slice(0, 4));
+  return today.slice(5) < dateOfBirth.slice(5) ? years - 1 : years;
+}
+
+/** "Today 09:12" or "3 December, 09:12", in India. */
+export function formatWhen(value: string): string {
+  const date = new Date(value);
+  const time = date.toLocaleTimeString("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit" });
+  return dayKey(date) === daysAgo(0)
+    ? `Today ${time}`
+    : `${formatDate(date, { day: "numeric", month: "long" })}, ${time}`;
+}
+
+type DayRow = {
+  day: string;
+  resting_hr: number | null;
+  spo2_overnight: number | null;
+  breathing_rate: number | null;
+  sleep_minutes: number | null;
+};
+
+/** Days of the last 14 that carry at least one of the four baseline readings (BR-22). */
+export const validDays = (rows: DayRow[]) =>
+  Math.min(
+    rows.filter(
+      (row) =>
+        row.day >= daysAgo(BASELINE.WINDOW) &&
+        [row.resting_hr, row.spo2_overnight, row.breathing_rate, row.sleep_minutes].some((value) => value !== null),
+    ).length,
+    BASELINE.WINDOW,
+  );

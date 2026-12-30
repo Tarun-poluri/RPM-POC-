@@ -31,6 +31,7 @@ const STAFF = [
   member("clinic-admin", "clinic_admin", null, "Sunita Kulkarni"),
   member("platform-admin", "platform_admin", null, "Rahul S"),
   member("nurse-b", "nurse", "B", "Deepa Shetty"),
+  member("doctor-b", "doctor", "B", "Dr Kavya Menon"),
   member("e2e-nurse", "nurse", "A", "Test Nurse"),
   member("e2e-doctor", "doctor", "A", "Test Doctor"),
   member("e2e-clinic-admin", "clinic_admin", null, "Test Clinic Admin"),

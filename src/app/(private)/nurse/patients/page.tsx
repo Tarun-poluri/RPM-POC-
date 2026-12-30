@@ -1,9 +1,9 @@
 import Patients from "@/components/staff/patients";
-import { NURSE_PATH } from "@/utils/constant";
-import { PATIENT_ROWS } from "@/utils/mock-data/staff";
+import type { PatientList } from "@/types/staff-patient-type";
+import { NURSE_PATH, STAFF_PATIENT_API } from "@/utils/constant";
+import { staffData } from "@/utils/staff-data";
 
-export default function NursePatientsPage() {
-  return (
-    <Patients rows={PATIENT_ROWS} alertHref={NURSE_PATH.ALERT} addPatientHref={NURSE_PATH.ADD_PATIENT} />
-  );
+export default async function NursePatientsPage() {
+  const list = await staffData<PatientList>(STAFF_PATIENT_API.LIST);
+  return <Patients list={list} basePath={NURSE_PATH.PATIENTS} addPatientHref={NURSE_PATH.ADD_PATIENT} />;
 }

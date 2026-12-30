@@ -1,17 +1,36 @@
-import type { PatientRow, QueueItem } from "@/utils/mock-data/staff";
+import type { QueueItem } from "@/utils/mock-data/staff";
+import type { NewPatientOptions, PatientDetail, PatientList, PatientSetup } from "@/types/staff-patient-type";
 import type { Tone } from "@/types/ui-type";
 
-export type ChecklistItem = { label: string; note?: string; done: boolean };
-
 export interface AddPatientProps {
-  phoneChecklist: ChecklistItem[];
-  nurseChecklist: ChecklistItem[];
+  options: NewPatientOptions;
+  /** The role's patient list, e.g. "/nurse/patients". */
+  basePath: string;
 }
 
 export interface PatientsProps {
-  rows: PatientRow[];
-  alertHref: string;
+  list: PatientList;
+  basePath: string;
   addPatientHref: string;
+}
+
+export interface PatientSetupProps {
+  initialData: PatientSetup;
+  basePath: string;
+}
+
+export interface PatientDetailProps {
+  patient: PatientDetail;
+  basePath: string;
+}
+
+export interface LinkStatusProps {
+  isLinked: boolean;
+}
+
+export interface BaselineStatusProps {
+  /** Days with watch data in the last 14. */
+  validDays: number;
 }
 
 export interface AlertLayoutProps {
@@ -45,4 +64,9 @@ export type TimelineEvent = {
 
 export interface TimelineProps {
   events: TimelineEvent[];
+}
+
+/** A staff page under `patients/[id]`. */
+export interface PatientPageProps {
+  params: Promise<{ id: string }>;
 }

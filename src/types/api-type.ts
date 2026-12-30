@@ -14,3 +14,6 @@ export interface ApiResult<T> {
 }
 
 export type PatientAuthMode = "signin" | "signup";
+
+/** The second argument of an endpoint under `[id]`. */
+export type PatientRouteContext = { params: Promise<{ id: string }> };

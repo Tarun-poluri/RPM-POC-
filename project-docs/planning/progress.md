@@ -15,9 +15,16 @@ Already built before this run: patient module (sign-up, sign-in, setup, check-in
 
 ## Phases
 - [x] 1 Foundation
-- [ ] 2 Patients
+- [x] 2 Patients
 - [ ] 3 Alert engine
 - [ ] 4 Alert workflow
 - [ ] 5 Watch data
 - [ ] 6 Simulator and platform admin
 - [ ] 7 Clinic admin
+
+## Phase 2 notes
+- The checklist leaves out kit, loan form and day-3 call: FEAT-10 puts them before the pilot.
+- Sign-up links are written to `rpm_outbox` as `test_mode`. Nothing is sent.
+- "Finish setup" needs first watch data (BR-69). Watch data arrives only from phase 5, so until then a new
+  patient stays "Setting up".
+- Alert history on the patient page waits for phases 3 and 4.

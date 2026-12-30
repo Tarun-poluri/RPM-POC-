@@ -1,13 +1,23 @@
 # Phases
 
-One branch per phase, cut from `dev` and merged back when `tsc`, lint, build and tests pass.
+One branch per module (never per role), cut from `dev` and merged back when `tsc`, lint, build and tests
+pass, before the next one starts.
 
-| # | Phase | Branch | Spec |
-|---|---|---|---|
-| 1 | Foundation: staff, care teams, MFA, idle sign-out, RLS by team, audit log | feature/staff-foundation | specs/phase-1.md |
-| 2 | Patients: staff patient list, add patient, patient code, onboarding, patient page | feature/staff-patients | specs/phase-2.md |
-| 3 | Check-in rules, manual SpO2, baseline, alerts, tasks, engine | feature/alert-engine | specs/phase-3.md |
-| 4 | Escalation, acknowledge, handover, resolve, nurse and doctor dashboards, limits | feature/alert-workflow | specs/phase-4.md |
-| 5 | Watch data: ROOK webhook, link status, data gaps | feature/watch-data | specs/phase-5.md |
-| 6 | Simulator, scenario tests, platform admin screens | feature/simulator | specs/phase-6.md |
-| 7 | Clinic admin: team, invitations, on-call rota, holidays, audit view | feature/clinic-admin | specs/phase-7.md |
+| Phase | Module | Branch |
+|---|---|---|
+| 1 | Sign-in, access and audit (merged) | feature/staff-foundation |
+| 2 | Patients and onboarding | feature/patients |
+| 3 | Alert rules and check-in alerts | feature/alert-rules |
+| 3 | Personal baseline | feature/baseline |
+| 4 | Escalation and notifications | feature/escalation |
+| 4 | Acknowledge, handover and resolve | feature/alerts |
+| 4 | Dashboard and task list | feature/dashboard |
+| 4 | Thresholds | feature/thresholds |
+| 5 | Watch data | feature/watch-data |
+| 6 | Simulator and scenario tests | feature/simulator |
+| 6 | System health and failed messages | feature/system-health |
+| 7 | Team and invitations | feature/team |
+| 7 | On-call rota and holidays | feature/on-call |
+| 7 | Audit log view | feature/audit-log |
+
+Specs are per phase: `specs/phase-<n>.md`.

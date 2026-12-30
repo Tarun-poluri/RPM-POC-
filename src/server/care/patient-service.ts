@@ -1,0 +1,236 @@
+import "server-only";
+import { AppError } from "@/server/errors/app-error";
+import { formatDate } from "@/server/patient/dates";
+import { writeAudit } from "@/server/staff/audit";
+import { requireClinician } from "@/server/staff/context";
+import type {
+  CreatedPatient,
+  NewPatientInput,
+  NewPatientOptions,
+  PatientDetail,
+  PatientList,
+} from "@/types/staff-patient-type";
+import {
+  BASELINE,
+  BREATHING_OPTIONS,
+  BREATHLESSNESS_OPTIONS,
+  GENDER_OPTIONS,
+  OXYGEN_OPTIONS,
+  REMINDER_OPTIONS,
+  SMOKING_OPTIONS,
+} from "@/utils/constant";
+import { formatPhone, toE164 } from "@/utils/phone";
+import { NOT_FOUND, ageOn, careData, formatWhen, patientId, validDays } from "./context";
+
+const DAY_COLUMNS = "day, resting_hr, spo2_overnight, breathing_rate, sleep_minutes, steps";
+
+const labelOf = (options: readonly { value: string; label: string }[], value: string | null) =>
+  options.find((option) => option.value === value)?.label ?? "Not entered";
+
+/** "3 December" from a YYYY-MM-DD day. */
+const dayLabel = (day: string) => formatDate(new Date(`${day}T12:00:00+05:30`), { day: "numeric", month: "long" });
+
+/** An embedded row that belongs to the patient alone may come back as one object or a list. */
+const one = <T>(value: T | T[] | null): T | null => (Array.isArray(value) ? (value[0] ?? null) : value);
+
+type CheckinRow = {
+  id: string;
+  created_at: string;
+  breathing: string;
+  phlegm_changed: boolean;
+  inhaler_more: boolean;
+  fever: boolean;
+  spo2: number | null;
+  by_family: boolean;
+  note: string | null;
+};
+type WatchRow = {
+  day: string;
+  resting_hr: number | null;
+  spo2_overnight: number | null;
+  breathing_rate: number | null;
+  sleep_minutes: number | null;
+  steps: number | null;
+};
+
+/** The care team's patients, with when each was last heard from. Row-level security picks them. */
+export async function listPatients(): Promise<PatientList> {
+  const { supabase, careTeamId } = await requireClinician();
+  const [team, patients] = await Promise.all([
+    supabase.from("rpm_care_teams").select("name").eq("id", careTeamId).single(),
+    supabase
+      .from("rpm_patients")
+      .select(
+        `id, code, full_name, date_of_birth, onboarded_at, rpm_watch_links(linked),
+         rpm_checkins(created_at, breathing), rpm_watch_daily(${DAY_COLUMNS})`,
+      )
+      .order("code")
+      .order("created_at", { referencedTable: "rpm_checkins", ascending: false })
+      .limit(1, { referencedTable: "rpm_checkins" })
+      .order("day", { referencedTable: "rpm_watch_daily", ascending: false })
+      .limit(BASELINE.WINDOW, { referencedTable: "rpm_watch_daily" }),
+  ]);
+
+  return {
+    teamName: careData(team)!.name,
+    patients: careData(patients)!.map((row) => {
+      const checkin = row.rpm_checkins[0] as { created_at: string; breathing: string } | undefined;
+      const days = row.rpm_watch_daily as WatchRow[];
+      return {
+        id: row.id,
+        code: row.code,
+        name: row.full_name,
+        age: ageOn(row.date_of_birth),
+        lastCheckin: checkin ? formatWhen(checkin.created_at) : null,
+        checkinNote:
+          checkin && checkin.breathing !== "same" ? `Breathing: ${labelOf(BREATHING_OPTIONS, checkin.breathing)}` : "",
+        lastWatchData: days[0] ? dayLabel(days[0].day) : null,
+        isLinked: one<{ linked: boolean }>(row.rpm_watch_links)?.linked ?? false,
+        validDays: validDays(days),
+        isSettingUp: !row.onboarded_at,
+      };
+    }),
+  };
+}
+
+/** Everything the patient page shows. Opening it is recorded (BR-85). */
+export async function getPatient(rawId: string): Promise<PatientDetail> {
+  const id = patientId(rawId);
+  const { supabase } = await requireClinician();
+  const patient = careData(
+    await supabase
+      .from("rpm_patients")
+      .select(
+        `id, code, full_name, phone, date_of_birth, gender, city, email, reminder_time, watch_loan, onboarded_at,
+         doctor:rpm_staff!doctor_id(full_name), rpm_care_teams(name), rpm_watch_links(linked),
+         rpm_family_members(name, relationship, phone),
+         rpm_health_profiles(breathlessness, conditions, oxygen, smoking, updated_at),
+         rpm_medicines(id, name, schedule, created_at),
+         rpm_checkins(id, created_at, breathing, phlegm_changed, inhaler_more, fever, spo2, by_family, note),
+         rpm_watch_daily(${DAY_COLUMNS})`,
+      )
+      .eq("id", id)
+      .order("created_at", { referencedTable: "rpm_medicines" })
+      .order("created_at", { referencedTable: "rpm_checkins", ascending: false })
+      .limit(BASELINE.WINDOW, { referencedTable: "rpm_checkins" })
+      .order("day", { referencedTable: "rpm_watch_daily", ascending: false })
+      .limit(BASELINE.WINDOW, { referencedTable: "rpm_watch_daily" })
+      .maybeSingle(),
+  );
+  if (!patient) {
+    throw new AppError(404, NOT_FOUND);
+  }
+  await writeAudit(supabase, "Opened patient page", patient.code);
+
+  const doctor = one<{ full_name: string }>(patient.doctor);
+  const team = one<{ name: string }>(patient.rpm_care_teams);
+  const family = one<{ name: string; relationship: string; phone: string }>(patient.rpm_family_members);
+  const health = one<{
+    breathlessness: number;
+    conditions: string[];
+    oxygen: string;
+    smoking: string;
+    updated_at: string;
+  }>(patient.rpm_health_profiles);
+  const age = ageOn(patient.date_of_birth);
+  const days = patient.rpm_watch_daily as WatchRow[];
+  const yesNo = (value: boolean) => (value ? "yes" : "no");
+  const show = (value: number | null, unit = "") => (value === null ? "–" : `${value}${unit}`);
+
+  return {
+    id: patient.id,
+    code: patient.code,
+    name: patient.full_name,
+    summary: [patient.code, age === null ? "" : `${age} y`, team?.name].filter(Boolean).join(" · "),
+    phone: toE164(`+${patient.phone}`),
+    isSettingUp: !patient.onboarded_at,
+    isLinked: one<{ linked: boolean }>(patient.rpm_watch_links)?.linked ?? false,
+    validDays: validDays(days),
+    details: [
+      { label: "Mobile (WhatsApp)", value: formatPhone(patient.phone) },
+      { label: "Date of birth", value: patient.date_of_birth ? dayLabel(patient.date_of_birth) + " " + patient.date_of_birth.slice(0, 4) : "Not entered" },
+      { label: "Gender", value: labelOf(GENDER_OPTIONS, patient.gender) },
+      { label: "City or town", value: patient.city || "Not entered" },
+      { label: "Email", value: patient.email || "Not entered" },
+      { label: "Reminder time", value: labelOf(REMINDER_OPTIONS, patient.reminder_time.slice(0, 5)) },
+      { label: "Doctor", value: doctor?.full_name ?? "Not assigned" },
+      { label: "Watch on loan", value: patient.watch_loan || "Not entered" },
+      {
+        label: "Family member",
+        value: family ? `${family.name} (${family.relationship}) · ${formatPhone(toE164(family.phone))}` : "Not added",
+      },
+    ],
+    health: health
+      ? [
+          { label: "Gets breathless", value: BREATHLESSNESS_OPTIONS[health.breathlessness] ?? "Not entered" },
+          { label: "Other conditions", value: health.conditions.join(", ") },
+          { label: "Oxygen at home", value: labelOf(OXYGEN_OPTIONS, health.oxygen) },
+          { label: "Smoking", value: labelOf(SMOKING_OPTIONS, health.smoking) },
+          { label: "Last changed", value: formatWhen(health.updated_at) },
+        ]
+      : [],
+    medicines: (patient.rpm_medicines as { name: string; schedule: string }[]).map((item) => ({
+      label: item.name,
+      value: item.schedule,
+    })),
+    checkins: (patient.rpm_checkins as CheckinRow[]).map((row) => ({
+      id: row.id,
+      at: formatWhen(row.created_at),
+      answers: [
+        `Breathing: ${labelOf(BREATHING_OPTIONS, row.breathing)}`,
+        `phlegm changed: ${yesNo(row.phlegm_changed)}`,
+        `rescue inhaler more: ${yesNo(row.inhaler_more)}`,
+        `fever: ${yesNo(row.fever)}`,
+      ].join(" · "),
+      spo2: row.spo2,
+      byFamily: row.by_family,
+      note: row.note ?? "",
+    })),
+    watchDays: days.map((row) => ({
+      day: dayLabel(row.day),
+      spo2: show(row.spo2_overnight, "%"),
+      restingHr: show(row.resting_hr),
+      breathingRate: show(row.breathing_rate),
+      sleep:
+        row.sleep_minutes === null
+          ? "–"
+          : `${Math.floor(row.sleep_minutes / 60)} h ${String(row.sleep_minutes % 60).padStart(2, "0")} m`,
+      steps: show(row.steps),
+    })),
+  };
+}
+
+export async function getNewPatientOptions(): Promise<NewPatientOptions> {
+  const { supabase, careTeamId } = await requireClinician();
+  const [team, doctors] = await Promise.all([
+    supabase.from("rpm_care_teams").select("name").eq("id", careTeamId).single(),
+    supabase
+      .from("rpm_staff")
+      .select("id, full_name")
+      .eq("care_team_id", careTeamId)
+      .eq("role", "doctor")
+      .eq("status", "active")
+      .order("full_name"),
+  ]);
+  return {
+    careTeam: careData(team)!.name,
+    doctors: careData(doctors)!.map((row) => ({ id: row.id, name: row.full_name })),
+  };
+}
+
+/** The database assigns the code, records the sign-up link and writes the audit row in one step. */
+export async function addPatient(input: NewPatientInput): Promise<CreatedPatient> {
+  const { supabase } = await requireClinician();
+  const id = careData(
+    await supabase.rpc("rpm_add_patient", {
+      p_full_name: input.name,
+      p_phone: input.mobile.slice(1),
+      p_date_of_birth: input.dateOfBirth,
+      p_reminder_time: input.reminderTime,
+      p_doctor_id: input.doctorId,
+      p_watch_loan: input.watchLoan || null,
+    }),
+  ) as string;
+  const { code } = careData(await supabase.from("rpm_patients").select("code").eq("id", id).single())!;
+  return { id, code };
+}

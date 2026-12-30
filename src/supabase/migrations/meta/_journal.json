@@ -71,6 +71,20 @@
       "when": 1798617360387,
       "tag": "0009_staff_factor_note",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798618576610,
+      "tag": "0010_staff_patients",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798618579294,
+      "tag": "0011_staff_patients_access",
+      "breakpoints": true
     }
   ]
 }
