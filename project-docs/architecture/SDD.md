@@ -130,6 +130,14 @@ simulator sends the same shape. Nothing claims a message was sent.
   test mode; after 24 hours, a data-gap task. A watch that is not linked has neither, and shows on Today.
 - Connect and disconnect only record the link status (test mode).
 
+## Simulator and scenarios
+- Simulated patients are in the demo team "Simulator (demo)" only, flagged `is_simulated`; a trigger (`0011`)
+  refuses them in any other kind of team. They have no sign-in. Cast and stories: `src/simulator/cast.ts`.
+- History is posted to the signed webhook. A patient's `onboarded_at` is set after their history is loaded, so the
+  engine never judges half of it.
+- The scenario library is `e2e/scenario-library.ts`: each states its expected result, and every alert rule is in at
+  least one. `e2e/scenario-reporter.ts` stores each run; only a platform admin can read it.
+
 ## Assumptions and open questions
 | Ref | Assumption |
 |---|---|
