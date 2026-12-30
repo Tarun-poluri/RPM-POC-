@@ -26,6 +26,8 @@ Already built before this run: patient module (sign-up, sign-in, setup, check-in
   - [x] Thresholds
 - [x] 5 Watch data
 - [ ] 6 Simulator and platform admin
+  - [x] Simulator and scenario tests (feature/simulator)
+  - [ ] System health and failed messages
 - [ ] 7 Clinic admin
   - [x] Team: staff accounts, admin sign-up, deactivation (feature/team)
 
@@ -104,7 +106,25 @@ Already built before this run: patient module (sign-up, sign-in, setup, check-in
 - The 12-hour nudge is a `test_mode` row in `rpm_outbox`; the 12 hours are written in migration `0026`, not in the thresholds file. Applying it nudged already-silent linked patients.
 - A data-gap task now closes when the watch is unlinked; Today lists monitored patients who are "Not linked".
 - Migrations `0025_lush_dust` and `0026_watch_data` are applied.
-- Not built: real ROOK authorisation and revoke call (FEAT-01 12), extra check-in nudge on a watch alert (BR-18), sending the nudge, simulator.
+- Not built: real ROOK authorisation and revoke call (FEAT-01 12), extra check-in nudge on a watch alert (BR-18), sending the nudge.
+
+## Phase 6 notes (simulator and scenario tests)
+- `npm run db:simulate` adds 20 invented patients (`SIM-01` to `SIM-20`) to their own demo team, "Simulator (demo)",
+  with the sign-ins `sim-nurse@clinic.example` and `sim-doctor@clinic.example` (seed password). Watch data goes to
+  the running app's webhook (`SIMULATOR_URL`, else `NEXT_PUBLIC_APP_URL`). It only adds, and can be run again.
+- It shows one Review alert (SIM-15), a data-gap task (SIM-17), a missed check-ins task (SIM-18), one baseline still
+  building (SIM-19) and one "Not linked" (SIM-20). Nothing is added to the other teams' screens.
+- History does not grow by itself. After a day without a re-run the simulator team shows data gaps, and after two,
+  missed check-ins. Run it again before a demo.
+- Live demo: `npm run db:simulate -- red-flag` (SIM-01) or `-- flare-up` (SIM-15). The on-call step goes to the test
+  on-call account, `doctor@clinic.example`, who is told but cannot open another team's alert.
+- Scenarios: `npm run test:scenarios` (also part of `npm run test:e2e`). Each run is stored in
+  `rpm_scenario_runs` and `rpm_scenario_results` with the newest migration and threshold version, for the platform
+  admin screen. Migrations `0027` and `0028` are applied.
+- Not built: CI, so "on every change" means running the tests before a merge. No captured ROOK payloads: the message
+  shape is ours. Simulated check-ins are saved straight to the database (same rules), not through the patient
+  endpoint, as simulated patients have no sign-in. Nothing is sent to WhatsApp test numbers.
+- The demo steps are 1 and 3 minutes (our reading of "1/2/3-minute steps": still to confirm).
 
 ## Phase 7 notes (team)
 - Developer's decisions replace the invitations: see "Staff accounts" in the SDD. Staff self sign-up was removed.

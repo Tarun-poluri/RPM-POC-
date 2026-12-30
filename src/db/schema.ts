@@ -679,3 +679,44 @@ export const publicHolidays = table(
   },
   () => [select("public_holidays_staff_read", sql`${clinicalTeam} IS NOT NULL OR ${isClinicAdmin}`)],
 );
+
+const platformReads = (name: string) => select(name, sql`(SELECT private.staff_role()) = 'platform_admin'`);
+
+/** One run of the scenario library (BR-96). Written by the test reporter only; no patient data. */
+export const scenarioRuns = table(
+  "scenario_runs",
+  {
+    id: id(),
+    startedAt: stamp("started_at").notNull(),
+    finishedAt: stamp("finished_at").notNull(),
+    /** The newest migration in the database, which holds the rules that ran. */
+    ruleVersion: text("rule_version").notNull(),
+    thresholdVersion: integer("threshold_version")
+      .notNull()
+      .references(() => thresholdVersions.version),
+    /** Whether every scenario of the library was run. */
+    complete: boolean("complete").notNull(),
+    passed: integer("passed").notNull(),
+    failed: integer("failed").notNull(),
+  },
+  (t) => [index().on(t.finishedAt), platformReads("scenario_runs_platform_read")],
+);
+
+export const scenarioResults = table(
+  "scenario_results",
+  {
+    runId: uuid("run_id")
+      .notNull()
+      .references(() => scenarioRuns.id, { onDelete: "cascade" }),
+    scenario: text("scenario").notNull(),
+    name: text("name").notNull(),
+    /** Requirement ids, and the alert rules it tests (FEAT-15 8). */
+    requirements: text("requirements").array().notNull(),
+    rules: text("rules").array().notNull(),
+    /** The expected result in words. */
+    expected: text("expected").notNull(),
+    passed: boolean("passed").notNull(),
+    failure: text("failure"),
+  },
+  (t) => [primaryKey({ columns: [t.runId, t.scenario] }), platformReads("scenario_results_platform_read")],
+);
