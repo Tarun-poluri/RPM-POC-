@@ -105,6 +105,7 @@ export default function PatientDetail({ patient, basePath }: PatientDetailProps)
       />
       <div className="flex flex-wrap items-center gap-3 text-[15px]">
         <LinkStatus isLinked={patient.isLinked} />
+        <span className="text-muted">{patient.limits}</span>
       </div>
       <Card title="Alerts" flush>
         {patient.alerts.length ? (

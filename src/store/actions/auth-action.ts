@@ -8,6 +8,7 @@ import { clearNotifications } from "../reducers/notification-reducer";
 import * as patientReducer from "../reducers/patient-reducer";
 import { clearStaffPatient } from "../reducers/staff-patient-reducer";
 import { clearTeam } from "../reducers/team-reducer";
+import { clearToday } from "../reducers/today-reducer";
 import * as API from "../server-api-action/client-apis";
 import type { AppDispatch } from "../store";
 
@@ -64,6 +65,7 @@ export const signOutStaff = () => async (dispatch: AppDispatch) => {
     dispatch(clearStaffPatient());
     dispatch(clearTeam());
     dispatch(clearNotifications());
+    dispatch(clearToday());
     return res.data;
   } catch (error) {
     return apiFailure(error);

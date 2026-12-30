@@ -1,5 +1,5 @@
-import type { QueueItem } from "@/utils/mock-data/staff";
 import type { AlertColleague, AlertDetail } from "@/types/staff-alert-type";
+import type { TodayData, TodayMetrics } from "@/types/today-type";
 import type { BaselineMeasure, NewPatientOptions, PatientBaseline, PatientDetail, PatientList, PatientSetup } from "@/types/staff-patient-type";
 import type { Tone } from "@/types/ui-type";
 
@@ -59,8 +59,29 @@ export interface AlertLayoutProps {
   footnote: string;
 }
 
+export type QueueItem = {
+  name: string;
+  meta: string;
+  reason: string;
+  /** Secondary line under the reason. */
+  detail?: string;
+  status?: React.ReactNode;
+  chip?: { tone: Tone; label: string };
+  action: { label: string; href: string; variant?: "primary" | "ghost" | "danger" };
+};
+
 export interface QueueRowProps {
   item: QueueItem;
+}
+
+export interface TodayProps {
+  initialData: TodayData;
+  /** The role's patient list, e.g. "/nurse/patients". */
+  basePath: string;
+}
+
+export interface TodayMetricsProps {
+  metrics: TodayMetrics;
 }
 
 export interface AlertDetailProps {

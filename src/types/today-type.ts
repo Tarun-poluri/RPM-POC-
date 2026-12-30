@@ -1,0 +1,49 @@
+/** One open or acknowledged alert on the Today screen. */
+export type TodayAlert = {
+  id: string;
+  level: "urgent" | "review";
+  status: "open" | "acknowledged";
+  name: string;
+  /** Patient code and age. */
+  meta: string;
+  rule: string;
+  values: string;
+  openedAt: string;
+  raisedAt: string | null;
+  owner: string | null;
+  isMine: boolean;
+};
+
+/** One row of the nurse task list. */
+export type TodayTask = {
+  id: string;
+  patientId: string;
+  name: string;
+  meta: string;
+  phone: string;
+  label: string;
+  since: string;
+};
+
+/** Response figures for the care team, without simulated patients (FEAT-06 10-12). */
+export type TodayMetrics = {
+  acknowledged: number;
+  /** Null before the first acknowledgement. */
+  medianMinutes: number | null;
+  urgentDue: number;
+  urgentInTime: number;
+  rules: { rule: string; label: string; resolved: number; falseAlarms: number }[];
+};
+
+export type TodayData = {
+  fetchedAt: number;
+  updatedAt: string;
+  date: string;
+  teamName: string;
+  /** Sorted by level, then those nobody has acknowledged, then the oldest. */
+  alerts: TodayAlert[];
+  tasks: TodayTask[];
+  monitored: number;
+  resolvedToday: number;
+  metrics: TodayMetrics;
+};
