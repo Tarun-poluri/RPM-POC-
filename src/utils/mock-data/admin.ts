@@ -1,8 +1,5 @@
 import type { KeyValue, Tone } from "@/types/ui-type";
 
-export const CLINIC_ADMIN = { name: "Sunita Kulkarni", role: "Clinic admin" };
-export const PLATFORM_ADMIN = { name: "Rahul S", role: "Platform admin" };
-
 export type Member = {
   name: string;
   email: string;

@@ -1,19 +1,10 @@
 import { expect, test, type BrowserContext } from "@playwright/test";
 import { DOCTOR_PATH, NURSE_PATH, PATIENT_API, PATIENT_DATA_API, PATIENT_PATH, PUBLIC_PATH } from "../src/utils/constant";
-import { PATIENT, signIn, signInStaff } from "./auth";
+import { PATIENT, readSession, savedStaff, signIn, signInStaff, staffEmail, timeStep, totp } from "./auth";
 
 test.describe.configure({ mode: "serial" });
 
 const loginFor = (login: string, page: string) => `${login}?redirect=${encodeURIComponent(page)}`;
-
-/** Supabase keeps the tokens in one cookie, or several numbered ones, as "base64-" + JSON. */
-async function readSession(context: BrowserContext) {
-  const cookies = (await context.cookies())
-    .filter((cookie) => cookie.name.includes("-auth-token"))
-    .sort((a, b) => a.name.localeCompare(b.name));
-  const value = cookies.map((cookie) => cookie.value).join("").replace("base64-", "");
-  return { cookies, session: JSON.parse(Buffer.from(value, "base64url").toString()) };
-}
 
 async function writeSession(context: BrowserContext, change: object) {
   const { cookies, session } = await readSession(context);
@@ -76,7 +67,7 @@ test("status codes: 400 for bad input, 404 for an unknown address", async ({ req
 });
 
 test("a staff role cannot open another module or patient data", async ({ page }) => {
-  await signInStaff(page.request, "nurse");
+  await signInStaff(page, "nurse");
   await page.goto(DOCTOR_PATH.HOME);
   await expect(page).toHaveURL(NURSE_PATH.HOME);
   await page.goto(PATIENT_PATH.HOME);
@@ -87,11 +78,18 @@ test("a staff role cannot open another module or patient data", async ({ page })
 });
 
 test("staff sign in on the form and return to the page they asked for", async ({ page }) => {
+  test.setTimeout(120_000);
+  const { secret, step } = savedStaff("form");
   await page.goto(NURSE_PATH.PATIENTS);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByText("Work email is required")).toBeVisible();
-  await page.getByLabel("Work email").fill("nurse@clinic.example");
+  await page.getByLabel("Work email").fill(staffEmail("form"));
   await page.getByLabel("Password").fill(process.env.SEED_USER_PASSWORD!);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page).toHaveURL(loginFor(PUBLIC_PATH.STAFF_CODE, NURSE_PATH.PATIENTS), { timeout: 30_000 });
+  // A code works once, so wait for one the set-up did not use.
+  await expect.poll(timeStep, { timeout: 40_000 }).toBeGreaterThan(step!);
+  await page.getByLabel("6-digit code").fill(totp(secret!));
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(NURSE_PATH.PATIENTS, { timeout: 30_000 });
   await page.getByRole("button", { name: "Sign out" }).click();

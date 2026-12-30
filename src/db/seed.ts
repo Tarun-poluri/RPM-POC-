@@ -22,7 +22,7 @@ const DAYS = 28;
 const wobble = (day: number, spread: number) => ((day * 7) % (spread * 2 + 1)) - spread;
 
 async function seed() {
-  const team = { name: "Pulmonary A (demo)", clinicName: "Demo Clinic", clinicPhone: "[CLINIC NUMBER]" };
+  const team = { name: "Pulmonary A (demo)", clinicName: "Demo Clinic", clinicPhone: "[CLINIC NUMBER]", isDemo: true };
 
   await db.insert(careTeams).values(team).onConflictDoUpdate({ target: careTeams.name, set: team });
   const [{ id: careTeamId }] = await db.select().from(careTeams).where(eq(careTeams.name, team.name));

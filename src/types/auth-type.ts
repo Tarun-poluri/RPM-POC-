@@ -1,12 +1,12 @@
 export type AuthState = {
     token: string | null;
     refresh_token: string;
-    user: any;
+    user: unknown;
 }
 
 export type LoginRes = {
     access_token: string
-    user: any,
+    user: unknown,
     refresh_token: string;
 }
 

@@ -28,6 +28,7 @@ The alert engine is SQL functions run by `pg_cron` inside the database.
 | tasks | Nurse task list: data gap, missed check-ins |
 | outbox | Messages to send, channel, status, attempts |
 | on_call_shifts, public_holidays | Rota and holidays |
+| staff_security, staff_sessions | The one authenticator each member may use; when each sign-in was last used. No user reads them |
 | audit_log | Append-only: who, what, patient code, when |
 | heartbeats, scenario_runs | Engine ticks; scenario results with rule versions |
 
@@ -42,6 +43,11 @@ The alert engine is SQL functions run by `pg_cron` inside the database.
 
 The role is in `app_metadata` (route guard) and `staff` (RLS). Admins read patients only through functions that
 return codes. Break-glass is "before the pilot" and is not built; no admin can read clinical data.
+
+Staff data access needs all of: an active staff row, a code from the member's recorded authenticator, and use
+within 30 minutes. The database pins the first authenticator used, so one added later gives no access, and it
+refuses a repeated code, which Supabase would accept. Resetting one means deleting the
+member's `rpm_staff_security` row and their Supabase factors.
 
 ## Integrations
 ROOK, WhatsApp, SMS and email have no credentials. Each sits behind one adapter with a test implementation:

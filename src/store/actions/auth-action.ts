@@ -1,6 +1,7 @@
 "use client";
 
 import type { PatientAuthMode } from "@/types/api-type";
+import type { StaffEnrolment } from "@/types/staff-type";
 import { apiFailure } from "@/utils/api-failure";
 import { PATIENT_API, STAFF_API } from "@/utils/constant";
 import * as patientReducer from "../reducers/patient-reducer";
@@ -48,6 +49,33 @@ export const signInStaff = (email: string, password: string) => async () => {
 export const signOutStaff = () => async () => {
   try {
     const res = await API.post<null>(STAFF_API.SIGN_OUT);
+    return res.data;
+  } catch (error) {
+    return apiFailure(error);
+  }
+};
+
+export const startStaffEnrolment = () => async () => {
+  try {
+    const res = await API.post<StaffEnrolment>(STAFF_API.FACTOR);
+    return res.data;
+  } catch (error) {
+    return apiFailure(error);
+  }
+};
+
+export const verifyStaffCode = (code: string) => async () => {
+  try {
+    const res = await API.post<{ next: string }>(STAFF_API.CODE, { code });
+    return res.data;
+  } catch (error) {
+    return apiFailure(error);
+  }
+};
+
+export const reportStaffActivity = () => async () => {
+  try {
+    const res = await API.post<null>(STAFF_API.SESSION);
     return res.data;
   } catch (error) {
     return apiFailure(error);

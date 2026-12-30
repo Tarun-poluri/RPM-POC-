@@ -63,15 +63,36 @@ export const APP_PREFIX = "rpm";
 export const PATIENT_API_ROOT = "/api/patient";
 export const PATIENT_AUTH_API_ROOT = "/api/patient/auth";
 
+export const STAFF_API_ROOT = "/api/staff";
+export const CLINIC_ADMIN_API_ROOT = "/api/clinic-admin";
+export const PLATFORM_ADMIN_API_ROOT = "/api/platform-admin";
 export const STAFF_AUTH_API_ROOT = "/api/staff/auth";
 export const STAFF_API = {
   SIGN_IN: "/api/staff/auth/sign-in",
   SIGN_OUT: "/api/staff/auth/sign-out",
+  FACTOR: "/api/staff/auth/factor",
+  CODE: "/api/staff/auth/code",
+  /** GET: who is signed in. POST: the user is active. */
+  SESSION: "/api/staff/session",
+};
+
+/** Staff are signed out after this long without activity (BR-78). The database uses the same limit. */
+export const STAFF_IDLE_LIMIT_MS = 30 * 60 * 1000;
+/** How often activity is reported to the server, at most. */
+export const STAFF_ACTIVITY_PING_MS = 60 * 1000;
+export const STAFF_ACTIVITY_KEY = "rpm-staff-active";
+export const STAFF_ROLE_LABELS = {
+  nurse: "Nurse",
+  doctor: "Doctor",
+  clinic_admin: "Clinic admin",
+  platform_admin: "Platform admin",
 };
 
 /** Query values on a sign-in address. */
 export const REDIRECT_PARAM = "redirect";
 export const SESSION_ENDED_PARAM = "session";
+/** `SESSION_ENDED_PARAM` value after the 30-minute limit. */
+export const SESSION_IDLE = "idle";
 
 export const PATIENT_API = {
   REFRESH: "/api/patient/auth/refresh",

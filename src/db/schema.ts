@@ -26,12 +26,19 @@ const createdAt = () =>
 const signedInUser = sql`(SELECT auth.uid())`;
 const myPatientId = sql`(SELECT private.my_patient_id())`;
 const hasConsent = sql`(SELECT private.has_consent())`;
+/** The care team of a signed-in nurse or doctor, otherwise null. */
+const clinicalTeam = sql`(SELECT private.clinical_team_id())`;
+const isClinicAdmin = sql`(SELECT private.staff_role()) = 'clinic_admin'`;
 
 /** A patient reads only their own rows. */
 const readOwn = (name: string, column: SQL) =>
   pgPolicy(name, { for: "select", to: "authenticated", using: column });
 const own = (column: unknown) => sql`${column} = ${myPatientId}`;
 /** Health data can only be written for oneself, and only after both consents. */
+const select = (name: string, using: SQL) => pgPolicy(name, { for: "select", to: "authenticated", using });
+/** A nurse or doctor reads the rows of their care team's patients (BR-81). */
+const teamReads = (name: string, column: unknown) =>
+  select(`${name}_staff_read`, sql`${column} IN (SELECT private.team_patient_ids())`);
 const ownWithConsent = (column: unknown) =>
   sql`${own(column)} AND ${hasConsent}`;
 
@@ -49,6 +56,8 @@ export const careTeams = table(
     name: text("name").notNull().unique(),
     clinicName: text("clinic_name"),
     clinicPhone: text("clinic_phone"),
+    /** Simulated patients belong only to a demo team (BR-87). */
+    isDemo: boolean("is_demo").notNull().default(false),
     createdAt: createdAt(),
   },
   (t) => [
@@ -57,6 +66,7 @@ export const careTeams = table(
       to: "authenticated",
       using: sql`${t.id} IN (SELECT care_team_id FROM public.rpm_patients WHERE auth_user_id = ${signedInUser})`,
     }),
+    select("care_teams_staff_read", sql`${t.id} = ${clinicalTeam} OR ${isClinicAdmin}`),
   ],
 );
 
@@ -83,6 +93,7 @@ export const patients = table(
   },
   (t) => [
     readOwn("patient_read_own", sql`${t.authUserId} = ${signedInUser}`),
+    select("patients_staff_read", sql`${t.careTeamId} = ${clinicalTeam}`),
     pgPolicy("patient_update_own", {
       for: "update",
       to: "authenticated",
@@ -121,6 +132,7 @@ export const consents = table(
   (t) => [
     index().on(t.patientId),
     readOwn("consents_read_own", own(t.patientId)),
+    teamReads("consents", t.patientId),
     pgPolicy("consents_give", {
       for: "insert",
       to: "authenticated",
@@ -139,6 +151,7 @@ export const familyMembers = table(
   },
   (t) => [
     readOwn("family_members_read_own", own(t.patientId)),
+    teamReads("family_members", t.patientId),
     pgPolicy("family_members_add", {
       for: "insert",
       to: "authenticated",
@@ -170,6 +183,7 @@ export const healthProfiles = table(
   },
   (t) => [
     readOwn("health_profiles_read_own", own(t.patientId)),
+    teamReads("health_profiles", t.patientId),
     pgPolicy("health_profiles_add", {
       for: "insert",
       to: "authenticated",
@@ -196,6 +210,7 @@ export const medicines = table(
   (t) => [
     index().on(t.patientId),
     readOwn("medicines_read_own", own(t.patientId)),
+    teamReads("medicines", t.patientId),
     pgPolicy("medicines_add", {
       for: "insert",
       to: "authenticated",
@@ -213,7 +228,7 @@ export const watchLinks = table(
     unlinkedAt: stamp("unlinked_at"),
     lastSyncedAt: stamp("last_synced_at"),
   },
-  (t) => [readOwn("watch_links_read_own", own(t.patientId))],
+  (t) => [readOwn("watch_links_read_own", own(t.patientId)), teamReads("watch_links", t.patientId)],
 );
 
 export const checkins = table(
@@ -234,6 +249,7 @@ export const checkins = table(
     index().on(t.patientId, t.createdAt),
     check("rpm_checkins_spo2", sql`${t.spo2} BETWEEN 50 AND 100`),
     readOwn("checkins_read_own", own(t.patientId)),
+    teamReads("checkins", t.patientId),
     pgPolicy("checkins_add", {
       for: "insert",
       to: "authenticated",
@@ -256,5 +272,73 @@ export const watchDaily = table(
   (t) => [
     primaryKey({ columns: [t.patientId, t.day] }),
     readOwn("watch_daily_read_own", own(t.patientId)),
+    teamReads("watch_daily", t.patientId),
+  ],
+);
+
+export const staffRole = pgEnum(`${APP_PREFIX}_staff_role`, ["nurse", "doctor", "clinic_admin", "platform_admin"]);
+export const staffStatus = pgEnum(`${APP_PREFIX}_staff_status`, ["invited", "active", "deactivated"]);
+
+export const staff = table(
+  "staff",
+  {
+    id: id(),
+    /** Empty until an invitation is accepted. */
+    authUserId: uuid("auth_user_id").unique(),
+    role: staffRole("role").notNull(),
+    /** Empty for admins, who belong to no care team. */
+    careTeamId: uuid("care_team_id").references(() => careTeams.id),
+    fullName: text("full_name").notNull(),
+    email: text("email").notNull().unique(),
+    mobile: text("mobile"),
+    status: staffStatus("status").notNull().default("invited"),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index().on(t.careTeamId),
+    select("staff_read_self", sql`${t.authUserId} = ${signedInUser}`),
+    select("staff_read_team", sql`${t.careTeamId} = ${clinicalTeam}`),
+    select("staff_read_admin", isClinicAdmin),
+  ],
+);
+
+/** The one authenticator a staff member may use, and their last used code. No user can read this. */
+export const staffSecurity = table("staff_security", {
+  staffId: uuid("staff_id")
+    .primaryKey()
+    .references(() => staff.id, { onDelete: "cascade" }),
+  totpFactorId: uuid("totp_factor_id"),
+  lastCode: text("last_code"),
+  lastCodeAt: stamp("last_code_at"),
+});
+
+/** When each staff sign-in was last used, for the 30-minute limit (BR-78). No user can read this. */
+export const staffSessions = table("staff_sessions", {
+  sessionId: uuid("session_id").primaryKey(),
+  staffId: uuid("staff_id")
+    .notNull()
+    .references(() => staff.id, { onDelete: "cascade" }),
+  lastSeenAt: stamp("last_seen_at").notNull().defaultNow(),
+});
+
+/** Append-only: a trigger refuses every change and removal. */
+export const auditLog = table(
+  "audit_log",
+  {
+    id: id(),
+    staffId: uuid("staff_id")
+      .notNull()
+      .references(() => staff.id),
+    staffName: text("staff_name").notNull(),
+    staffRole: staffRole("staff_role").notNull(),
+    action: text("action").notNull(),
+    /** The patient's code, never their id or name, so the row outlives their data (BR-89). */
+    patientCode: text("patient_code"),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index().on(t.createdAt),
+    index().on(t.patientCode),
+    select("audit_log_admin_read", isClinicAdmin),
   ],
 );

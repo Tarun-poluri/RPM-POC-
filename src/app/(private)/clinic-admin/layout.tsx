@@ -1,6 +1,6 @@
 import StaffShell from "@/components/hoc/staff-shell";
 import { CLINIC_ADMIN_PATH } from "@/utils/constant";
-import { CLINIC_ADMIN } from "@/utils/mock-data/admin";
+import { getStaffUser } from "@/utils/staff-user";
 import type { ChildrenProps } from "@/types/components/common-type";
 
 const NAV = [
@@ -9,9 +9,10 @@ const NAV = [
   { label: "Access and audit", href: CLINIC_ADMIN_PATH.ACCESS },
 ];
 
-export default function ClinicAdminLayout({ children }: ChildrenProps) {
+export default async function ClinicAdminLayout({ children }: ChildrenProps) {
+  const user = await getStaffUser();
   return (
-    <StaffShell nav={NAV} user={CLINIC_ADMIN} badge="Admin">
+    <StaffShell nav={NAV} user={user} badge="Admin">
       {children}
     </StaffShell>
   );

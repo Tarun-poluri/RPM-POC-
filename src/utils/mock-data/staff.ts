@@ -1,9 +1,6 @@
 import { DOCTOR_PATH, NURSE_PATH } from "@/utils/constant";
 import type { Tone, Trend } from "@/types/ui-type";
 
-export const NURSE = { name: "Priya Nair", role: "Nurse" };
-export const DOCTOR = { name: "Dr Arjun Rao", role: "Doctor" };
-
 export type QueueItem = {
   code: string;
   name: string;
