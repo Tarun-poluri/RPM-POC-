@@ -204,6 +204,20 @@
       "when": 1798634922929,
       "tag": "0028_scenario_results_access",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1798636248763,
+      "tag": "0029_curvy_starjammers",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1798636275502,
+      "tag": "0030_system_health_access",
+      "breakpoints": true
     }
   ]
 }

@@ -64,6 +64,15 @@ export const STAFF_API_ROOT = "/api/staff";
 export const CLINIC_ADMIN_API_ROOT = "/api/clinic-admin";
 export const PLATFORM_ADMIN_API_ROOT = "/api/platform-admin";
 export const STAFF_AUTH_API_ROOT = "/api/staff/auth";
+/** The platform admin's screens. None of these carries clinical data. */
+export const PLATFORM_ADMIN_API = {
+  /** Services, queue and failed messages. Reading it is not activity (BR-78). */
+  STATUS: "/api/platform-admin/status",
+  /** POST sends a failed message through the adapter again. */
+  retry: (id: string) => `/api/platform-admin/messages/${id}/retry`,
+  /** The newest stored run of the scenarios. */
+  TESTS: "/api/platform-admin/tests",
+};
 export const STAFF_API = {
   SIGN_IN: "/api/staff/auth/sign-in",
   SIGN_UP: "/api/staff/auth/sign-up",
@@ -323,6 +332,13 @@ export const NOTIFICATION_STEPS: Record<string, string> = {
 /** How often staff screens read new notices, and how many they list at once. */
 export const NOTIFICATION_REFRESH_MS = 10_000;
 export const NOTIFICATION_LIST_LIMIT = 20;
+
+/** The engine needs a look after this long without a heartbeat (BR-98). Migration `0030` holds the same. */
+export const HEARTBEAT_STALE_MS = 2 * 60 * 1000;
+/** A message still queued after this long means the queue needs a look. */
+export const QUEUE_STALE_MS = 5 * 60 * 1000;
+export const STATUS_REFRESH_MS = 30 * 1000;
+export const MESSAGE_CHANNELS: Record<string, string> = { whatsapp: "WhatsApp", sms: "SMS", email: "Email" };
 export const ALERT_STATUSES = { open: "Open", acknowledged: "Acknowledged", resolved: "Resolved" } as const;
 export const TASK_KINDS: Record<string, string> = {
   data_gap: "No watch data for 24 hours",

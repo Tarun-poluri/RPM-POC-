@@ -1,6 +1,8 @@
 import Status from "@/components/platform-admin/status";
-import { FAILED_MESSAGES, SERVICES } from "@/utils/mock-data/admin";
+import type { SystemStatus } from "@/types/system-type";
+import { PLATFORM_ADMIN_API } from "@/utils/constant";
+import { staffData } from "@/utils/staff-data";
 
-export default function StatusPage() {
-  return <Status services={SERVICES} failures={FAILED_MESSAGES} />;
+export default async function StatusPage() {
+  return <Status initialData={await staffData<SystemStatus>(PLATFORM_ADMIN_API.STATUS)} />;
 }

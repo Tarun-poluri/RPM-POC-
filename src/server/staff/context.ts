@@ -28,13 +28,10 @@ export async function requireStaff() {
   return { supabase, member };
 }
 
-/**
- * A clinic admin who is signed in and not idle. Checked here as well as in the route
- * guard, because what follows uses the service-role key.
- */
-export async function requireClinicAdmin() {
+/** An admin of this kind who is signed in and not idle. */
+async function requireAdmin(role: "clinic_admin" | "platform_admin") {
   const staff = await requireStaff();
-  if (staff.member.role !== "clinic_admin") {
+  if (staff.member.role !== role) {
     throw new AppError(403, ERROR_MESSAGE.FORBIDDEN);
   }
   if (unwrap(await staff.supabase.rpc("rpm_staff_session", { p_touch: false })) !== "ok") {
@@ -42,6 +39,11 @@ export async function requireClinicAdmin() {
   }
   return staff;
 }
+
+/** Checked here as well as in the route guard, because what follows uses the service-role key. */
+export const requireClinicAdmin = () => requireAdmin("clinic_admin");
+
+export const requirePlatformAdmin = () => requireAdmin("platform_admin");
 
 /** Only a doctor changes a patient's limits or enters a starting baseline (BR-29, BR-66). */
 export async function requireDoctor() {

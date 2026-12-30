@@ -1,67 +1,69 @@
-import { Button, TextButton } from "@/components/ui/button";
 import Card from "@/components/ui/card";
 import Chip from "@/components/ui/chip";
 import DataTable from "@/components/ui/data-table";
-import type { Column } from "@/types/components/ui-type";
 import PageHeader from "@/components/ui/page-header";
-import type { Scenario } from "@/utils/mock-data/admin";
 import type { TestsProps } from "@/types/components/platform-admin-type";
+import type { Column } from "@/types/components/ui-type";
+import type { ScenarioResult } from "@/types/system-type";
 
-const COLUMNS: Column<Scenario>[] = [
+const COLUMNS: Column<ScenarioResult>[] = [
   {
     header: "Scenario",
     width: "40%",
-    render: (scenario) =>
-      scenario.failure ? (
-        <>
-          <b>{scenario.name}</b>
-          <span className="block text-[13px]">{scenario.failure}</span>
-        </>
-      ) : (
-        scenario.name
-      ),
+    render: (result) => (
+      <>
+        {result.failure ? <b>{result.name}</b> : result.name}
+        <span className="block text-[13px] text-muted">{result.requirements.join(", ")}</span>
+        {result.failure && <span className="block break-words text-[13px]">{result.failure}</span>}
+      </>
+    ),
   },
-  { header: "Expected", width: "38%", render: (scenario) => scenario.expected },
+  { header: "Expected", width: "48%", render: (result) => result.expected },
   {
     header: "Result",
     width: "12%",
-    render: (scenario) => (
-      <Chip tone={scenario.failure ? "urgent" : "ok"}>{scenario.failure ? "Fail" : "Pass"}</Chip>
-    ),
-  },
-  {
-    header: "Action",
-    width: "10%",
-    hideHeader: true,
-    render: (scenario) => <TextButton>{scenario.failure ? "Details" : "Run"}</TextButton>,
+    render: (result) => <Chip tone={result.passed ? "ok" : "urgent"}>{result.passed ? "Pass" : "Fail"}</Chip>,
   },
 ];
 
-export default function Tests({ scenarios }: TestsProps) {
-  const passed = scenarios.filter((scenario) => !scenario.failure).length;
-
+export default function Tests({ data: { run } }: TestsProps) {
   return (
     <>
       <PageHeader
         title="Scenario tests"
         subtitle={
-          <>
-            Simulated patients only · last full run 06:00 today ·{" "}
-            <b className="text-navy">{passed} of {scenarios.length} passed</b>
-          </>
+          run ? (
+            <>
+              Simulated patients only · last run {run.finishedAt} ·{" "}
+              <b className="text-navy">
+                {run.passed} of {run.passed + run.failed} passed
+              </b>
+              <span className="block text-sm">
+                Rules {run.ruleVersion} · thresholds version {run.thresholdVersion}
+                {!run.complete && " · only some scenarios were run"}
+              </span>
+            </>
+          ) : (
+            "Simulated patients only"
+          )
         }
-        action={<Button>Run all {scenarios.length}</Button>}
       />
       <Card flush>
-        <DataTable
-          columns={COLUMNS}
-          rows={scenarios}
-          rowKey={(scenario) => scenario.name}
-          rowClassName={(scenario) => (scenario.failure ? "bg-urgent-soft text-urgent-dark" : undefined)}
-          minWidth={860}
-        />
+        {run ? (
+          <DataTable
+            columns={COLUMNS}
+            rows={run.results}
+            rowKey={(result) => result.scenario}
+            rowClassName={(result) => (result.passed ? undefined : "bg-urgent-soft text-urgent-dark")}
+            minWidth={720}
+          />
+        ) : (
+          <p className="px-5 py-4 text-muted">No run has been stored yet.</p>
+        )}
       </Card>
-      <p className="text-[13px] text-muted">Tests use the simulator and the ROOK sandbox, never real patients. Sample data.</p>
+      <p className="text-[13px] text-muted">
+        Run them with <code>npm run test:scenarios</code>. Each run is stored here.
+      </p>
     </>
   );
 }

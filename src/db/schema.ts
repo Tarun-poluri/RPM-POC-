@@ -16,6 +16,7 @@ import {
   text,
   time,
   timestamp,
+  unique,
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
@@ -589,6 +590,25 @@ export const heartbeats = table(
   (t) => [
     index().on(t.tickedAt),
     select("heartbeats_platform_read", sql`(SELECT private.staff_role()) = 'platform_admin'`),
+  ],
+);
+
+/**
+ * A missed engine heartbeat (BR-98), one row per outage. Written only by the database's own check. Nobody is
+ * told yet, as no provider is connected: `test_mode`.
+ */
+export const engineAlarms = table(
+  "engine_alarms",
+  {
+    id: id(),
+    /** The last heartbeat before the gap. Empty when there had never been one. */
+    lastTickAt: stamp("last_tick_at"),
+    raisedAt: stamp("raised_at").notNull().defaultNow(),
+    status: text("status").notNull().default("test_mode"),
+  },
+  (t) => [
+    unique("rpm_engine_alarms_one_per_gap").on(t.lastTickAt).nullsNotDistinct(),
+    select("engine_alarms_platform_read", sql`(SELECT private.staff_role()) = 'platform_admin'`),
   ],
 );
 

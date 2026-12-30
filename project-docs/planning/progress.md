@@ -25,9 +25,9 @@ Already built before this run: patient module (sign-up, sign-in, setup, check-in
   - [x] Dashboard and task list (feature/dashboard)
   - [x] Thresholds
 - [x] 5 Watch data
-- [ ] 6 Simulator and platform admin
+- [x] 6 Simulator and platform admin
   - [x] Simulator and scenario tests (feature/simulator)
-  - [ ] System health and failed messages
+  - [x] System health and failed messages (feature/system-health)
 - [ ] 7 Clinic admin
   - [x] Team: staff accounts, admin sign-up, deactivation (feature/team)
 
@@ -125,6 +125,16 @@ Already built before this run: patient module (sign-up, sign-in, setup, check-in
   shape is ours. Simulated check-ins are saved straight to the database (same rules), not through the patient
   endpoint, as simulated patients have no sign-in. Nothing is sent to WhatsApp test numbers.
 - The demo steps are 1 and 3 minutes (our reading of "1/2/3-minute steps": still to confirm).
+
+## Phase 6 notes (system health and failed messages)
+- Status screen and scenario results are on real data; the platform sample data and the sample "Emergency access"
+  form are gone. ROOK, WhatsApp, SMS and email show test mode. Migrations `0029` and `0030` are applied.
+- Failed messages show patient code, channel, time and attempts. Retry records the message again in test mode.
+  With no provider, no message fails by itself: tests arrange one.
+- A 2 minute heartbeat gap is recorded in `rpm_engine_alarms`; the dev team is **not** told (BR-98 is only partly
+  met). An outside monitor and a provider are needed before the pilot.
+- Scenarios are run with `npm run test:scenarios`, not from the screen.
+- Not built: webhook region check (FEAT-16 4), break-glass.
 
 ## Phase 7 notes (team)
 - Developer's decisions replace the invitations: see "Staff accounts" in the SDD. Staff self sign-up was removed.

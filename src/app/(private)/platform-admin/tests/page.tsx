@@ -1,6 +1,8 @@
 import Tests from "@/components/platform-admin/tests";
-import { SCENARIOS } from "@/utils/mock-data/admin";
+import type { ScenarioData } from "@/types/system-type";
+import { PLATFORM_ADMIN_API } from "@/utils/constant";
+import { staffData } from "@/utils/staff-data";
 
-export default function TestsPage() {
-  return <Tests scenarios={SCENARIOS} />;
+export default async function TestsPage() {
+  return <Tests data={await staffData<ScenarioData>(PLATFORM_ADMIN_API.TESTS)} />;
 }

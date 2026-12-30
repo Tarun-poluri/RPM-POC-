@@ -22,6 +22,7 @@ const REFUSALS: Record<string, [number, string]> = {
   RP430: [400, "Nothing to change."],
   RP431: [409, "Resolve the open alert for this measurement first."],
   RP432: [409, "Their own baseline is already in use."],
+  RP440: [409, "This message is no longer failed."],
 };
 
 /** `unwrap` for staff calls. */
