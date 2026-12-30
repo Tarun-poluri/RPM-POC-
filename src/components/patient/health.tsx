@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useReducer, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import SimpleReactValidator from "simple-react-validator";
 import { Button, ButtonLink, TextButton } from "@/components/ui/button";
 import Card from "@/components/ui/card";
@@ -28,68 +28,37 @@ export default function Health({ initialData }: HealthProps) {
     dispatch(setProfile(profile));
   }, [dispatch, profile]);
   const router = useRouter();
-  const [validator] = useState(
-    () =>
-      new SimpleReactValidator({
-        element: (text: string) => (
-          <span role="alert" className="mt-1.5 block text-sm font-medium text-urgent-dark">
-            {text}
-          </span>
-        ),
-      }),
+  const validator = useRef(
+    new SimpleReactValidator({
+      messages: {
+        required: ":attribute is required",
+      },
+      element: (text: string) => (
+        <span role="alert" className="mt-1.5 block text-sm font-medium text-urgent-dark">
+          {text.charAt(0).toUpperCase() + text.slice(1)}
+        </span>
+      ),
+    }),
   );
   // Adding a medicine is checked on its own, so it never blocks saving the answers.
-  const [medicineValidator] = useState(
-    () =>
-      new SimpleReactValidator({
-        element: (text: string) => (
-          <span role="alert" className="mt-1.5 block text-sm font-medium text-urgent-dark">
-            {text}
-          </span>
-        ),
-      }),
+  const medicineValidator = useRef(
+    new SimpleReactValidator({
+      messages: {
+        required: ":attribute is required",
+        max: ":attribute is too long",
+      },
+      element: (text: string) => (
+        <span role="alert" className="mt-1.5 block text-sm font-medium text-urgent-dark">
+          {text.charAt(0).toUpperCase() + text.slice(1)}
+        </span>
+      ),
+    }),
   );
-  // The validator changes without React knowing, so the screen is redrawn by hand. Reading
-  // `version` in the messages makes the React Compiler run them again.
-  const [version, forceUpdate] = useReducer((count: number) => count + 1, 0);
-  const message = (label: string, value: unknown, rules: string) =>
-    version >= 0
-      ? validator.message(label, value, rules, {
-          messages: {
-            required: `${label} is required`,
-          },
-        })
-      : null;
-  const medicineMessage = (label: string, value: unknown, rules: string) =>
-    version >= 0
-      ? medicineValidator.message(label, value, rules, {
-          messages: {
-            required: `${label} is required`,
-            max: `${label} is too long`,
-          },
-        })
-      : null;
-  const isValid = () => {
-    if (validator.allValid()) {
-      return true;
-    }
-    validator.showMessages();
-    forceUpdate();
-    return false;
-  };
-  const isMedicineValid = () => {
-    if (medicineValidator.allValid()) {
-      return true;
-    }
-    medicineValidator.showMessages();
-    forceUpdate();
-    return false;
-  };
+  const [, forceUpdate] = useState(0);
   /** Forgets the fields and hides their messages. */
   const resetMedicine = () => {
-    medicineValidator.purgeFields();
-    medicineValidator.hideMessages();
-    forceUpdate();
+    medicineValidator.current.purgeFields();
+    medicineValidator.current.hideMessages();
   };
   const [isLoading, setIsLoading] = useState(false);
   const [breathlessness, setBreathlessness] = useState(profile.health?.breathlessness ?? -1);
@@ -108,42 +77,46 @@ export default function Health({ initialData }: HealthProps) {
   };
 
   const add = async () => {
-    if (!isMedicineValid()) {
-      return;
-    }
-    setIsLoading(true);
-    try {
-      const res = await dispatch(addMedicine(medicine.name, medicine.schedule));
-      if (!res.success) {
-        return;
+    if (medicineValidator.current.allValid()) {
+      setIsLoading(true);
+      try {
+        const res = await dispatch(addMedicine(medicine.name, medicine.schedule));
+        if (!res.success) {
+          return;
+        }
+        forSuccess(res.message);
+        setMedicine({ name: "", schedule: "" });
+        resetMedicine();
+      } catch (error) {
+        forError((error as Error).message);
+      } finally {
+        setIsLoading(false);
       }
-      forSuccess(res.message);
-      setMedicine({ name: "", schedule: "" });
-      resetMedicine();
-    } catch (error) {
-      forError((error as Error).message);
-    } finally {
-      setIsLoading(false);
+    } else {
+      medicineValidator.current.showMessages();
+      forceUpdate((prev) => prev + 1);
     }
   };
 
   const save = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!isValid()) {
-      return;
-    }
-    setIsLoading(true);
-    try {
-      const res = await dispatch(saveHealth({ breathlessness, conditions, oxygen, smoking }));
-      if (!res.success) {
-        return;
+    if (validator.current.allValid()) {
+      setIsLoading(true);
+      try {
+        const res = await dispatch(saveHealth({ breathlessness, conditions, oxygen, smoking }));
+        if (!res.success) {
+          return;
+        }
+        forSuccess(res.message);
+        router.push(inSetup ? PATIENT_PATH.WATCH : PATIENT_PATH.PROFILE);
+      } catch (error) {
+        forError((error as Error).message);
+      } finally {
+        setIsLoading(false);
       }
-      forSuccess(res.message);
-      router.push(inSetup ? PATIENT_PATH.WATCH : PATIENT_PATH.PROFILE);
-    } catch (error) {
-      forError((error as Error).message);
-    } finally {
-      setIsLoading(false);
+    } else {
+      validator.current.showMessages();
+      forceUpdate((prev) => prev + 1);
     }
   };
 
@@ -190,7 +163,7 @@ export default function Health({ initialData }: HealthProps) {
                     onChange={() => setBreathlessness(index)}
                   />
                 ))}
-                {message("Breathlessness", breathlessness < 0 ? "" : breathlessness, "required")}
+                {validator.current.message("breathlessness", breathlessness < 0 ? "" : breathlessness, "required")}
               </FieldGroup>
             </Card>
             <Card>
@@ -205,7 +178,7 @@ export default function Health({ initialData }: HealthProps) {
                     onChange={() => toggle(condition)}
                   />
                 ))}
-                {message("Other conditions", conditions.join(), "required")}
+                {validator.current.message("other conditions", conditions.join(), "required")}
               </FieldGroup>
             </Card>
           </div>
@@ -213,11 +186,11 @@ export default function Health({ initialData }: HealthProps) {
             <Card className="flex flex-col gap-[18px]">
               <FieldGroup legend="Oxygen at home?" itemsClassName="grid gap-2 sm:grid-cols-3">
                 {radios("oxygen", OXYGEN_OPTIONS, oxygen, setOxygen)}
-                {message("Oxygen at home", oxygen, "required")}
+                {validator.current.message("oxygen at home", oxygen, "required")}
               </FieldGroup>
               <FieldGroup legend="Smoking" itemsClassName="grid gap-2 sm:grid-cols-3">
                 {radios("smoking", SMOKING_OPTIONS, smoking, setSmoking)}
-                {message("Smoking", smoking, "required")}
+                {validator.current.message("smoking", smoking, "required")}
               </FieldGroup>
             </Card>
             <Card title="Medicines you take" className="flex flex-col gap-3">
@@ -232,15 +205,17 @@ export default function Health({ initialData }: HealthProps) {
               <div className="grid gap-3.5 sm:grid-cols-2">
                 <TextField
                   label="Medicine"
+                  onBlur={() => medicineValidator.current.showMessageFor("medicine")}
                   value={medicine.name}
                   onChange={(event) => setMedicine({ ...medicine, name: event.target.value })}
-                  hint={medicineMessage("Medicine", medicine.name.trim(), `required|max:${LIMITS.MEDICINE}`)}
+                  hint={medicineValidator.current.message("medicine", medicine.name.trim(), `required|max:${LIMITS.MEDICINE}`)}
                 />
                 <TextField
                   label="How often"
+                  onBlur={() => medicineValidator.current.showMessageFor("how often")}
                   value={medicine.schedule}
                   onChange={(event) => setMedicine({ ...medicine, schedule: event.target.value })}
-                  hint={medicineMessage("How often", medicine.schedule.trim(), `required|max:${LIMITS.MEDICINE}`)}
+                  hint={medicineValidator.current.message("how often", medicine.schedule.trim(), `required|max:${LIMITS.MEDICINE}`)}
                 />
               </div>
               <TextButton onClick={add} disabled={isLoading}>

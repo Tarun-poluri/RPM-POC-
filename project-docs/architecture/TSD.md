@@ -1,7 +1,7 @@
 # TSD — RPM Dashboard POC
 
 ## Stack
-Next.js 16 (App Router, React Compiler), React 19, TypeScript, Tailwind 4, Redux Toolkit, Axios,
+Next.js 16 (App Router), React 19, TypeScript, Tailwind 4, Redux Toolkit, Axios,
 simple-react-validator, Supabase (Postgres, Auth, RLS, Realtime, pg_cron), Drizzle, Playwright.
 
 ## Folder structure
@@ -30,4 +30,4 @@ Realtime where a banner is needed.
 India region only. No patient data in logs or URLs: URLs carry ids, messages carry the patient code.
 
 ## Forms and validation
-`useValidator` with rules in `src/utils/form-rules.ts`; the same rules run in `src/server/**/validation.ts`.
+`simple-react-validator` in a ref inside each form component, redrawn with `forceUpdate`. Endpoints check again on the server.

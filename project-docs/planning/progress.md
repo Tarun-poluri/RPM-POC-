@@ -28,3 +28,6 @@ Already built before this run: patient module (sign-up, sign-in, setup, check-in
 - "Finish setup" needs first watch data (BR-69). Watch data arrives only from phase 5, so until then a new
   patient stays "Setting up".
 - Alert history on the patient page waits for phases 3 and 4.
+
+## Known issues
+- Production build only: after staff sign-out the address can keep `?redirect=` (cached sign-in page). Test "staff sign in on the form and return to the page they asked for" fails there on that check.

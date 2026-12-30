@@ -134,6 +134,7 @@ export interface PhoneFieldProps {
   value: string;
   onChange: (value: string) => void;
   readOnly?: boolean;
+  onBlur?: () => void;
   hint?: React.ReactNode;
 }
 

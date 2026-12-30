@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useReducer, useState } from "react";
+import { useRef, useState } from "react";
 import SimpleReactValidator from "simple-react-validator";
 import { Button, TextButton } from "@/components/ui/button";
 import Card from "@/components/ui/card";
@@ -26,41 +26,25 @@ const YES_NO_QUESTIONS = [
   { name: "fever", label: "Fever", question: "Do you have a fever?" },
 ] as const;
 
+const SPO2_MESSAGE = `SpO2 must be a number from ${SPO2.MIN} to ${SPO2.MAX}`;
+
 export default function CheckIn({ initialData }: CheckInProps) {
   const router = useRouter();
   const dispatch = useAppDispatch();
-  const [validator] = useState(
-    () =>
-      new SimpleReactValidator({
-        element: (text: string) => (
-          <span role="alert" className="mt-1.5 block text-sm font-medium text-urgent-dark">
-            {text}
-          </span>
-        ),
-      }),
+  const validator = useRef(
+    new SimpleReactValidator({
+      messages: {
+        required: ":attribute is required",
+        max: ":attribute is too long",
+      },
+      element: (text: string) => (
+        <span role="alert" className="mt-1.5 block text-sm font-medium text-urgent-dark">
+          {text.charAt(0).toUpperCase() + text.slice(1)}
+        </span>
+      ),
+    }),
   );
-  // The validator changes without React knowing, so the screen is redrawn by hand. Reading
-  // `version` in the messages makes the React Compiler run them again.
-  const [version, forceUpdate] = useReducer((count: number) => count + 1, 0);
-  const message = (label: string, value: unknown, rules: string) =>
-    version >= 0
-      ? validator.message(label, value, rules, {
-          messages: {
-            required: `${label} is required`,
-            max: `${label === "SpO2" ? `SpO2 must be a number from ${SPO2.MIN} to ${SPO2.MAX}` : `${label} is too long`}`,
-            numeric: `${label} must be a number from ${SPO2.MIN} to ${SPO2.MAX}`,
-            min: `${label} must be a number from ${SPO2.MIN} to ${SPO2.MAX}`,
-          },
-        })
-      : null;
-  const isValid = () => {
-    if (validator.allValid()) {
-      return true;
-    }
-    validator.showMessages();
-    forceUpdate();
-    return false;
-  };
+  const [, forceUpdate] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
   const [breathing, setBreathing] = useState<CheckinInput["breathing"] | "">("");
   const [answers, setAnswers] = useState<Answers>({});
@@ -72,29 +56,31 @@ export default function CheckIn({ initialData }: CheckInProps) {
 
   const send = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!isValid()) {
-      return;
-    }
-    // The validator has checked that every question is answered.
-    const input = {
-      ...(answers as Required<Answers>),
-      breathing: breathing as CheckinInput["breathing"],
-      spo2: spo2 ? Number(spo2) : null,
-      byFamily,
-      note: note ?? "",
-    };
-    setIsLoading(true);
-    try {
-      const res = await dispatch(sendCheckin(input));
-      if (!res.success) {
-        return;
+    if (validator.current.allValid()) {
+      // The validator has checked that every question is answered.
+      const input = {
+        ...(answers as Required<Answers>),
+        breathing: breathing as CheckinInput["breathing"],
+        spo2: spo2 ? Number(spo2) : null,
+        byFamily,
+        note: note ?? "",
+      };
+      setIsLoading(true);
+      try {
+        const res = await dispatch(sendCheckin(input));
+        if (!res.success) {
+          return;
+        }
+        forSuccess(res.message);
+        router.push(res.data?.urgent ? PATIENT_PATH.CALL_NOW : PATIENT_PATH.SAVED);
+      } catch (error) {
+        forError((error as Error).message);
+      } finally {
+        setIsLoading(false);
       }
-      forSuccess(res.message);
-      router.push(res.data?.urgent ? PATIENT_PATH.CALL_NOW : PATIENT_PATH.SAVED);
-    } catch (error) {
-      forError((error as Error).message);
-    } finally {
-      setIsLoading(false);
+    } else {
+      validator.current.showMessages();
+      forceUpdate((prev) => prev + 1);
     }
   };
 
@@ -122,7 +108,7 @@ export default function CheckIn({ initialData }: CheckInProps) {
                   onChange={() => setBreathing(option.value)}
                 />
               ))}
-              {message("Breathing answer", breathing, "required")}
+              {validator.current.message("breathing answer", breathing, "required")}
               {isMuchWorse && (
                 <Notice tone="danger" role="status">
                   <b>This is a warning sign. When you send, we&apos;ll show you who to call now.</b>
@@ -143,7 +129,7 @@ export default function CheckIn({ initialData }: CheckInProps) {
                     />
                   ))}
                 </div>
-                {message(item.label, answers[item.name]?.toString() ?? "", "required")}
+                {validator.current.message(item.label.toLowerCase(), answers[item.name]?.toString() ?? "", "required")}
               </FieldGroup>
             ))}
             <div className="flex flex-col items-start gap-3.5 border-t border-line-soft pt-5">
@@ -162,7 +148,13 @@ export default function CheckIn({ initialData }: CheckInProps) {
                   %
                 </span>
               </label>
-              {message("SpO2", spo2, `numeric|min:${SPO2.MIN},num|max:${SPO2.MAX},num`)}
+              {validator.current.message("spo2", spo2, `numeric|min:${SPO2.MIN},num|max:${SPO2.MAX},num`, {
+                messages: {
+                  numeric: SPO2_MESSAGE,
+                  min: SPO2_MESSAGE,
+                  max: SPO2_MESSAGE,
+                },
+              })}
               <ChoiceRow
                 type="checkbox"
                 label="A family member filled this in"
@@ -175,10 +167,11 @@ export default function CheckIn({ initialData }: CheckInProps) {
                 <div className="w-full">
                   <TextAreaField
                     label="Note"
+                    onBlur={() => validator.current.showMessageFor("note")}
                     maxLength={LIMITS.NOTE}
                     value={note}
                     onChange={(event) => setNote(event.target.value)}
-                    hint={message("Note", note, `max:${LIMITS.NOTE}`)}
+                    hint={validator.current.message("note", note, `max:${LIMITS.NOTE}`)}
                   />
                 </div>
               )}

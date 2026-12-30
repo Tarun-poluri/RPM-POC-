@@ -2,7 +2,7 @@
 
 import { isValidPhoneNumber } from "libphonenumber-js";
 import { useRouter } from "next/navigation";
-import { useEffect, useReducer, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import SimpleReactValidator from "simple-react-validator";
 import { Button, ButtonLink } from "@/components/ui/button";
 import Card from "@/components/ui/card";
@@ -42,49 +42,33 @@ export default function Details({ initialData }: DetailsProps) {
     dispatch(setProfile(profile));
   }, [dispatch, profile]);
   const router = useRouter();
-  const [validator] = useState(
-    () =>
-      new SimpleReactValidator({
-        element: (text: string) => (
-          <span role="alert" className="mt-1.5 block text-sm font-medium text-urgent-dark">
-            {text}
-          </span>
-        ),
-        validators: {
-          person_name: { message: "", rule: (value: string) => /^\p{L}[\p{L}\p{M} .'-]+$/u.test(value.trim()) },
-          // India: 10 digits starting 6 to 9. Other countries: the numbering plan.
-          mobile: {
-            message: "",
-            rule: (value: string) =>
-              value.startsWith("+91") ? MOBILE_PATTERN.test(value.slice(3)) : isValidPhoneNumber(value),
-          },
-          birth_date: { message: "", rule: (value: string) => value >= EARLIEST_BIRTH && value <= LATEST_BIRTH },
+  const validator = useRef(
+    new SimpleReactValidator({
+      messages: {
+        required: ":attribute is required",
+        max: ":attribute is too long",
+        person_name: ":attribute must be at least 2 letters, with no numbers",
+        mobile: ":attribute must be a valid number for the chosen country",
+        birth_date: `:attribute must be a real date, for an age of ${AGE.MIN} to ${AGE.MAX}`,
+      },
+      element: (text: string) => (
+        <span role="alert" className="mt-1.5 block text-sm font-medium text-urgent-dark">
+          {text.charAt(0).toUpperCase() + text.slice(1)}
+        </span>
+      ),
+      validators: {
+        person_name: { message: "", rule: (value: string) => /^\p{L}[\p{L}\p{M} .'-]+$/u.test(value.trim()) },
+        // India: 10 digits starting 6 to 9. Other countries: the numbering plan.
+        mobile: {
+          message: "",
+          rule: (value: string) =>
+            value.startsWith("+91") ? MOBILE_PATTERN.test(value.slice(3)) : isValidPhoneNumber(value),
         },
-      }),
+        birth_date: { message: "", rule: (value: string) => value >= EARLIEST_BIRTH && value <= LATEST_BIRTH },
+      },
+    }),
   );
-  // The validator changes without React knowing, so the screen is redrawn by hand. Reading
-  // `version` in the messages makes the React Compiler run them again.
-  const [version, forceUpdate] = useReducer((count: number) => count + 1, 0);
-  const message = (label: string, value: unknown, rules: string) =>
-    version >= 0
-      ? validator.message(label, value, rules, {
-          messages: {
-            required: `${label} is required`,
-            max: `${label} is too long`,
-            person_name: `${label} must be at least 2 letters, with no numbers`,
-            mobile: `${label} must be a valid number for the chosen country`,
-            birth_date: `${label} must be a real date, for an age of ${AGE.MIN} to ${AGE.MAX}`,
-          },
-        })
-      : null;
-  const isValid = () => {
-    if (validator.allValid()) {
-      return true;
-    }
-    validator.showMessages();
-    forceUpdate();
-    return false;
-  };
+  const [, forceUpdate] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
   const [form, setForm] = useState({
     name: profile.name,
@@ -107,21 +91,23 @@ export default function Details({ initialData }: DetailsProps) {
 
   const save = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!isValid()) {
-      return;
-    }
-    setIsLoading(true);
-    try {
-      const res = await dispatch(saveDetails({ ...form, family: hasFamily ? family : null }));
-      if (!res.success) {
-        return;
+    if (validator.current.allValid()) {
+      setIsLoading(true);
+      try {
+        const res = await dispatch(saveDetails({ ...form, family: hasFamily ? family : null }));
+        if (!res.success) {
+          return;
+        }
+        forSuccess(res.message);
+        router.push(inSetup ? PATIENT_PATH.HEALTH : PATIENT_PATH.PROFILE);
+      } catch (error) {
+        forError((error as Error).message);
+      } finally {
+        setIsLoading(false);
       }
-      forSuccess(res.message);
-      router.push(inSetup ? PATIENT_PATH.HEALTH : PATIENT_PATH.PROFILE);
-    } catch (error) {
-      forError((error as Error).message);
-    } finally {
-      setIsLoading(false);
+    } else {
+      validator.current.showMessages();
+      forceUpdate((prev) => prev + 1);
     }
   };
   // The family member is optional, but once started all three fields are needed.
@@ -139,33 +125,37 @@ export default function Details({ initialData }: DetailsProps) {
           <Card className="flex flex-col gap-[18px]">
             <TextField
               label="Full name"
+              onBlur={() => validator.current.showMessageFor("full name")}
               value={form.name}
               onChange={(event) => set("name")(event.target.value)}
-              hint={message("Full name", form.name, `required|person_name|max:${LIMITS.NAME}`)}
+              hint={validator.current.message("full name", form.name, `required|person_name|max:${LIMITS.NAME}`)}
             />
             <div className="grid gap-3.5 sm:grid-cols-2">
               <TextField
                 label="Date of birth"
+                onBlur={() => validator.current.showMessageFor("date of birth")}
                 type="date"
                 min={EARLIEST_BIRTH}
                 max={LATEST_BIRTH}
                 value={form.dateOfBirth}
                 onChange={(event) => set("dateOfBirth")(event.target.value)}
-                hint={message("Date of birth", form.dateOfBirth, "required|birth_date")}
+                hint={validator.current.message("date of birth", form.dateOfBirth, "required|birth_date")}
               />
               <SelectField
                 label="Gender"
+                onBlur={() => validator.current.showMessageFor("gender")}
                 options={[CHOOSE, ...GENDER_OPTIONS.map((option) => option.label)]}
                 value={labelOf(GENDER_OPTIONS, form.gender)}
                 onChange={(event) => set("gender")(valueOf(GENDER_OPTIONS, event.target.value))}
-                hint={message("Gender", form.gender, "required")}
+                hint={validator.current.message("gender", form.gender, "required")}
               />
             </div>
             <TextField
               label="City or town"
+              onBlur={() => validator.current.showMessageFor("city or town")}
               value={form.city}
               onChange={(event) => set("city")(event.target.value)}
-              hint={message("City or town", form.city, `required|person_name|max:${LIMITS.CITY}`)}
+              hint={validator.current.message("city or town", form.city, `required|person_name|max:${LIMITS.CITY}`)}
             />
             <TextField
               label="Phone (WhatsApp)"
@@ -189,22 +179,25 @@ export default function Details({ initialData }: DetailsProps) {
             </div>
             <TextField
               label="Name"
+              onBlur={() => validator.current.showMessageFor("name")}
               value={family.name}
               onChange={setRelative("name")}
-              hint={message("Name", family.name, `${familyRule}person_name|max:${LIMITS.NAME}`)}
+              hint={validator.current.message("name", family.name, `${familyRule}person_name|max:${LIMITS.NAME}`)}
             />
             <div className="grid gap-3.5 sm:grid-cols-2">
               <TextField
                 label="Relationship"
+                onBlur={() => validator.current.showMessageFor("relationship")}
                 value={family.relationship}
                 onChange={setRelative("relationship")}
-                hint={message("Relationship", family.relationship, `${familyRule}person_name|max:${LIMITS.RELATIONSHIP}`)}
+                hint={validator.current.message("relationship", family.relationship, `${familyRule}person_name|max:${LIMITS.RELATIONSHIP}`)}
               />
               <PhoneField
                 label="Phone"
+                onBlur={() => validator.current.showMessageFor("phone")}
                 value={family.phone}
                 onChange={(phone) => setFamily({ ...family, phone })}
-                hint={message("Phone", family.phone, `${familyRule}mobile`)}
+                hint={validator.current.message("phone", family.phone, `${familyRule}mobile`)}
               />
             </div>
           </Card>

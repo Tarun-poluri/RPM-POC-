@@ -14,6 +14,7 @@ declare module "simple-react-validator" {
     ): React.ReactNode;
     allValid(): boolean;
     showMessages(): void;
+    showMessageFor(field: string): void;
     hideMessages(): void;
     purgeFields(): void;
   }

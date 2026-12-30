@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useReducer, useState } from "react";
+import { useRef, useState } from "react";
 import SimpleReactValidator from "simple-react-validator";
 import { Button } from "@/components/ui/button";
 import Card from "@/components/ui/card";
@@ -20,36 +20,20 @@ import { safeRedirect } from "@/utils/safe-redirect";
 export default function StaffCode({ email, isSetUp }: StaffCodeProps) {
   const router = useRouter();
   const dispatch = useAppDispatch();
-  const [validator] = useState(
-    () =>
-      new SimpleReactValidator({
-        element: (text: string) => (
-          <span role="alert" className="mt-1.5 block text-sm font-medium text-urgent-dark">
-            {text}
-          </span>
-        ),
-      }),
+  const validator = useRef(
+    new SimpleReactValidator({
+      messages: {
+        required: ":attribute is required",
+        regex: ":attribute must be 6 digits",
+      },
+      element: (text: string) => (
+        <span role="alert" className="mt-1.5 block text-sm font-medium text-urgent-dark">
+          {text.charAt(0).toUpperCase() + text.slice(1)}
+        </span>
+      ),
+    }),
   );
-  // The validator changes without React knowing, so the screen is redrawn by hand. Reading
-  // `version` in the messages makes the React Compiler run them again.
-  const [version, forceUpdate] = useReducer((count: number) => count + 1, 0);
-  const message = (label: string, value: unknown, rules: string) =>
-    version >= 0
-      ? validator.message(label, value, rules, {
-          messages: {
-            required: `${label} is required`,
-            regex: `${label} must be 6 digits`,
-          },
-        })
-      : null;
-  const isValid = () => {
-    if (validator.allValid()) {
-      return true;
-    }
-    validator.showMessages();
-    forceUpdate();
-    return false;
-  };
+  const [, forceUpdate] = useState(0);
   const [code, setCode] = useState("");
   const [enrolment, setEnrolment] = useState<StaffEnrolment | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -73,24 +57,26 @@ export default function StaffCode({ email, isSetUp }: StaffCodeProps) {
 
   const verify = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!isValid()) {
-      return;
-    }
-    setIsLoading(true);
-    try {
-      const res = await dispatch(verifyStaffCode(code.replace(/\s/g, "")));
-      if (!res.success || !res.data) {
-        return;
+    if (validator.current.allValid()) {
+      setIsLoading(true);
+      try {
+        const res = await dispatch(verifyStaffCode(code.replace(/\s/g, "")));
+        if (!res.success || !res.data) {
+          return;
+        }
+        forSuccess(res.message);
+        // Back to the page they asked for, if it belongs to their role.
+        const root = res.data.next.slice(0, res.data.next.indexOf("/", 1));
+        const back = safeRedirect(new URLSearchParams(window.location.search).get(REDIRECT_PARAM), root);
+        router.replace(back ?? res.data.next);
+      } catch (error) {
+        forError((error as Error).message);
+      } finally {
+        setIsLoading(false);
       }
-      forSuccess(res.message);
-      // Back to the page they asked for, if it belongs to their role.
-      const root = res.data.next.slice(0, res.data.next.indexOf("/", 1));
-      const back = safeRedirect(new URLSearchParams(window.location.search).get(REDIRECT_PARAM), root);
-      router.replace(back ?? res.data.next);
-    } catch (error) {
-      forError((error as Error).message);
-    } finally {
-      setIsLoading(false);
+    } else {
+      validator.current.showMessages();
+      forceUpdate((prev) => prev + 1);
     }
   };
 
@@ -126,13 +112,14 @@ export default function StaffCode({ email, isSetUp }: StaffCodeProps) {
           <>
             <TextField
               label="6-digit code"
+              onBlur={() => validator.current.showMessageFor("6-digit code")}
               inputMode="numeric"
               autoComplete="one-time-code"
               maxLength={6}
               value={code}
               onChange={(event) => setCode(event.target.value)}
               className="text-2xl! font-semibold tracking-[0.3em]"
-              hint={message("6-digit code", code.replace(/\s/g, ""), "required|regex:^\\d{6}$")}
+              hint={validator.current.message("6-digit code", code.replace(/\s/g, ""), "required|regex:^\\d{6}$")}
             />
             <Button type="submit" size="lg" disabled={isLoading}>
               {isLoading ? "Please wait…" : "Sign in"}

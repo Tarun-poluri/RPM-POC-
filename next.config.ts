@@ -8,7 +8,8 @@ if (missing.length) {
 }
 
 const nextConfig: NextConfig = {
-  reactCompiler: true,
+  // Off: it would keep a validator message cached while `forceUpdate` asks for it again.
+  reactCompiler: false,
   // The bottom-left corner holds the account and sign-out of the side menu.
   devIndicators: { position: "bottom-right" },
   images: {

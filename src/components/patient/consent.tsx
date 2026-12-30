@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useReducer, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import SimpleReactValidator from "simple-react-validator";
 import { Button, ButtonLink } from "@/components/ui/button";
 import Card from "@/components/ui/card";
@@ -26,56 +26,42 @@ export default function Consent({ initialData, readOnly = false }: ConsentProps)
     dispatch(setProfile(profile));
   }, [dispatch, profile]);
   const router = useRouter();
-  const [validator] = useState(
-    () =>
-      new SimpleReactValidator({
-        element: (text: string) => (
-          <span role="alert" className="mt-1.5 block text-sm font-medium text-urgent-dark">
-            {text}
-          </span>
-        ),
-      }),
+  const validator = useRef(
+    new SimpleReactValidator({
+      messages: {
+        accepted: ":attribute is required",
+      },
+      element: (text: string) => (
+        <span role="alert" className="mt-1.5 block text-sm font-medium text-urgent-dark">
+          {text.charAt(0).toUpperCase() + text.slice(1)}
+        </span>
+      ),
+    }),
   );
-  // The validator changes without React knowing, so the screen is redrawn by hand. Reading
-  // `version` in the messages makes the React Compiler run them again.
-  const [version, forceUpdate] = useReducer((count: number) => count + 1, 0);
-  const message = (label: string, value: unknown, rules: string) =>
-    version >= 0
-      ? validator.message(label, value, rules, {
-          messages: {
-            accepted: `${label} is required`,
-          },
-        })
-      : null;
-  const isValid = () => {
-    if (validator.allValid()) {
-      return true;
-    }
-    validator.showMessages();
-    forceUpdate();
-    return false;
-  };
+  const [, forceUpdate] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
   const [monitoring, setMonitoring] = useState(false);
   const [sharing, setSharing] = useState(false);
   const { consentedOn } = profile;
 
   const agree = async () => {
-    if (!isValid()) {
-      return;
-    }
-    setIsLoading(true);
-    try {
-      const res = await dispatch(giveConsent());
-      if (!res.success) {
-        return;
+    if (validator.current.allValid()) {
+      setIsLoading(true);
+      try {
+        const res = await dispatch(giveConsent());
+        if (!res.success) {
+          return;
+        }
+        forSuccess(res.message);
+        router.push(PATIENT_PATH.DETAILS);
+      } catch (error) {
+        forError((error as Error).message);
+      } finally {
+        setIsLoading(false);
       }
-      forSuccess(res.message);
-      router.push(PATIENT_PATH.DETAILS);
-    } catch (error) {
-      forError((error as Error).message);
-    } finally {
-      setIsLoading(false);
+    } else {
+      validator.current.showMessages();
+      forceUpdate((prev) => prev + 1);
     }
   };
 
@@ -106,7 +92,7 @@ export default function Consent({ initialData, readOnly = false }: ConsentProps)
                   label="I agree to monitoring"
                   description="Collect my check-ins and watch readings."
                 />
-                {message("Consent to monitoring", monitoring, "accepted")}
+                {validator.current.message("consent to monitoring", monitoring, "accepted")}
               </div>
               <div>
                 <OptionCard
@@ -116,7 +102,7 @@ export default function Consent({ initialData, readOnly = false }: ConsentProps)
                   label="I agree to share with my care team"
                   description="My nurse and doctor can see them."
                 />
-                {message("Consent to sharing", sharing, "accepted")}
+                {validator.current.message("consent to sharing", sharing, "accepted")}
               </div>
             </>
           )}
