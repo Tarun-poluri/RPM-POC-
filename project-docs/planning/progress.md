@@ -17,6 +17,8 @@ Already built before this run: patient module (sign-up, sign-in, setup, check-in
 - [x] 1 Foundation
 - [x] 2 Patients
 - [ ] 3 Alert engine
+  - [x] Alert rules and check-in alerts (feature/alert-rules)
+  - [ ] Personal baseline (feature/baseline)
 - [ ] 4 Alert workflow
 - [ ] 5 Watch data
 - [ ] 6 Simulator and platform admin
@@ -27,7 +29,17 @@ Already built before this run: patient module (sign-up, sign-in, setup, check-in
 - Sign-up links are written to `rpm_outbox` as `test_mode`. Nothing is sent.
 - "Finish setup" needs first watch data (BR-69). Watch data arrives only from phase 5, so until then a new
   patient stays "Setting up".
-- Alert history on the patient page waits for phases 3 and 4.
+- Alerts are listed on the patient page; the step-by-step history waits for phase 4.
+
+## Phase 3 notes (alert rules)
+- Thresholds in `src/utils/thresholds.ts` are unsigned placeholders (BR-20). A change needs a new version and `npm run db:seed`; a database without a version refuses check-ins.
+- Red flag: breathing "much worse". Critical entered SpO2: below 88. Watch: SpO2 below 90, resting heart rate above 100, breathing rate above 22, 2 days in a row, looking back 7 days.
+- Rules run as database functions: check-in rules in the same transaction as the check-in, watch rules and tasks every 30 seconds (`pg_cron`).
+- An urgent check-in opens its own Urgent alert and also raises any open Review alert to Urgent (BR-07, BR-19).
+- Watch values are daily only, so the BR-09 window is 2 days, with a symptom reported in those days or the day after.
+- Watch rules and tasks cover patients whose setup is finished. Tasks cannot be closed yet (phase 4).
+- Not built here: baseline rules (FEAT-02 6, BR-22-28), nudges (BR-13, BR-18), notifications, dashboards and alert page. Nurse and doctor Today and Alert screens still show sample data.
+- `patient_thresholds` is read by the engine; the doctor's screen that writes it comes later.
 
 ## Known issues
 - Production build only: after staff sign-out the address can keep `?redirect=` (cached sign-in page). Test "staff sign in on the form and return to the page they asked for" fails there on that check.

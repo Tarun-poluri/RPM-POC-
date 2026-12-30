@@ -6,6 +6,8 @@ import {
   date,
   index,
   integer,
+  jsonb,
+  numeric,
   pgEnum,
   pgPolicy,
   pgTableCreator,
@@ -14,6 +16,7 @@ import {
   text,
   time,
   timestamp,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 import { APP_PREFIX } from "../utils/constant";
@@ -251,6 +254,8 @@ export const checkins = table(
     spo2: smallint("spo2"),
     byFamily: boolean("by_family").notNull().default(false),
     note: text("note"),
+    /** Why this check-in is urgent. Set by the database, whatever the sender puts here. */
+    urgentReasons: text("urgent_reasons").array().notNull().default([]),
     createdAt: createdAt(),
   },
   (t) => [
@@ -385,5 +390,121 @@ export const outbox = table(
     index().on(t.patientId),
     check("rpm_outbox_status", sql`${t.status} IN ('queued', 'sent', 'failed', 'test_mode')`),
     teamReads("outbox", t.patientId),
+  ],
+);
+
+/** Clinic default limits by version, seeded from `src/utils/thresholds.ts` (BR-20). */
+export const thresholdVersions = table(
+  "threshold_versions",
+  {
+    version: integer("version").primaryKey(),
+    rules: jsonb("rules").notNull(),
+    isSignedOff: boolean("is_signed_off").notNull().default(false),
+    createdAt: createdAt(),
+  },
+  () => [select("threshold_versions_staff_read", sql`${clinicalTeam} IS NOT NULL`)],
+);
+
+/** A doctor's limits for one patient, used instead of the clinic default (BR-65). */
+export const patientThresholds = table(
+  "patient_thresholds",
+  {
+    patientId: patientId(),
+    rule: text("rule").notNull(),
+    limitValue: numeric("limit_value", { mode: "number" }).notNull(),
+    days: smallint("days").notNull(),
+    reason: text("reason").notNull(),
+    setBy: uuid("set_by")
+      .notNull()
+      .references(() => staff.id),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.patientId, t.rule] }),
+    check("rpm_patient_thresholds_days", sql`${t.days} >= 2`),
+    teamReads("patient_thresholds", t.patientId),
+  ],
+);
+
+export const alertLevel = pgEnum(`${APP_PREFIX}_alert_level`, ["review", "urgent"]);
+export const alertStatus = pgEnum(`${APP_PREFIX}_alert_status`, ["open", "acknowledged", "resolved"]);
+
+/** Written only by the database's rule functions. Patients and admins read none. */
+export const alerts = table(
+  "alerts",
+  {
+    id: id(),
+    patientId: patientId(),
+    rule: text("rule").notNull(),
+    level: alertLevel("level").notNull(),
+    status: alertStatus("status").notNull().default("open"),
+    thresholdVersion: integer("threshold_version")
+      .notNull()
+      .references(() => thresholdVersions.version),
+    /** `clinic` default or `patient` specific (FEAT-02 15). */
+    thresholdSource: text("threshold_source").notNull(),
+    /** The values that fired the rule. */
+    details: jsonb("details").notNull(),
+    /** When the readings were recorded, not when they arrived (BR-03). */
+    windowStart: stamp("window_start").notNull(),
+    windowEnd: stamp("window_end").notNull(),
+    openedAt: stamp("opened_at").notNull().defaultNow(),
+    updatedAt: stamp("updated_at").notNull().defaultNow(),
+  },
+  (t) => [
+    index().on(t.patientId),
+    /** One alert that is not resolved per patient and rule (BR-16). */
+    uniqueIndex("rpm_alerts_one_open").on(t.patientId, t.rule).where(sql`${t.status} <> 'resolved'`),
+    teamReads("alerts", t.patientId),
+  ],
+);
+
+export const alertEvents = table(
+  "alert_events",
+  {
+    id: id(),
+    alertId: uuid("alert_id")
+      .notNull()
+      .references(() => alerts.id, { onDelete: "cascade" }),
+    patientId: patientId(),
+    /** `opened`, `updated` or `raised`. */
+    kind: text("kind").notNull(),
+    level: alertLevel("level").notNull(),
+    details: jsonb("details").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index().on(t.alertId), teamReads("alert_events", t.patientId)],
+);
+
+/** The nurse task list: data gaps and missed check-ins. Never alerts (BR-15). */
+export const tasks = table(
+  "tasks",
+  {
+    id: id(),
+    patientId: patientId(),
+    /** `data_gap` or `missed_checkins`. */
+    kind: text("kind").notNull(),
+    /** The day the gap began, so one gap is one task. */
+    since: date("since").notNull(),
+    createdAt: createdAt(),
+    closedAt: stamp("closed_at"),
+  },
+  (t) => [
+    uniqueIndex("rpm_tasks_one_per_gap").on(t.patientId, t.kind, t.since),
+    uniqueIndex("rpm_tasks_one_open").on(t.patientId, t.kind).where(sql`${t.closedAt} IS NULL`),
+    teamReads("tasks", t.patientId),
+  ],
+);
+
+/** One row for each engine tick (BR-98). */
+export const heartbeats = table(
+  "heartbeats",
+  {
+    id: id(),
+    tickedAt: stamp("ticked_at").notNull().defaultNow(),
+  },
+  (t) => [
+    index().on(t.tickedAt),
+    select("heartbeats_platform_read", sql`(SELECT private.staff_role()) = 'platform_admin'`),
   ],
 );

@@ -42,6 +42,10 @@ export function ageOn(dateOfBirth: string | null): number | null {
   return today.slice(5) < dateOfBirth.slice(5) ? years - 1 : years;
 }
 
+/** "3 December" from a YYYY-MM-DD day. */
+export const dayLabel = (day: string) =>
+  formatDate(new Date(`${day}T12:00:00+05:30`), { day: "numeric", month: "long" });
+
 /** "Today 09:12" or "3 December, 09:12", in India. */
 export function formatWhen(value: string): string {
   const date = new Date(value);

@@ -201,3 +201,20 @@ export const ERROR_MESSAGE = {
 export const LIMITS = { NAME: 100, CITY: 100, RELATIONSHIP: 40, MEDICINE: 100, EMAIL: 100, NOTE: 500, WATCH: 100 };
 export const AGE = { MIN: 18, MAX: 110 };
 export const SPO2 = { MIN: 50, MAX: 100 };
+
+/** The alert rules, as staff read them. The keys are what the database stores. */
+export const ALERT_RULES: Record<string, string> = {
+  red_flag: "Red-flag answer in a check-in",
+  critical_spo2: "SpO2 entered by the patient below the critical limit",
+  watch_spo2: "Overnight SpO2 below the limit",
+  watch_resting_hr: "Resting heart rate above the limit",
+  watch_breathing_rate: "Breathing rate above the limit",
+};
+export const ALERT_LEVELS = { urgent: "Urgent", review: "Review" } as const;
+export const ALERT_STATUSES = { open: "Open", acknowledged: "Acknowledged", resolved: "Resolved" } as const;
+export const TASK_KINDS: Record<string, string> = {
+  data_gap: "No watch data for 24 hours",
+  missed_checkins: "No check-in for 2 days or more",
+};
+/** How many of a patient's alerts their page lists. */
+export const ALERT_LIST_LIMIT = 20;

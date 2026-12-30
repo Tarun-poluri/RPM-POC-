@@ -85,6 +85,20 @@
       "when": 1798618579294,
       "tag": "0011_staff_patients_access",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798625272328,
+      "tag": "0012_alert_rules",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798625275767,
+      "tag": "0013_alert_engine",
+      "breakpoints": true
     }
   ]
 }

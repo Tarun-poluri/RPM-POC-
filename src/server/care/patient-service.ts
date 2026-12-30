@@ -1,6 +1,5 @@
 import "server-only";
 import { AppError } from "@/server/errors/app-error";
-import { formatDate } from "@/server/patient/dates";
 import { writeAudit } from "@/server/staff/audit";
 import { requireClinician } from "@/server/staff/context";
 import type {
@@ -11,6 +10,7 @@ import type {
   PatientList,
 } from "@/types/staff-patient-type";
 import {
+  ALERT_LIST_LIMIT,
   BASELINE,
   BREATHING_OPTIONS,
   BREATHLESSNESS_OPTIONS,
@@ -20,15 +20,13 @@ import {
   SMOKING_OPTIONS,
 } from "@/utils/constant";
 import { formatPhone, toE164 } from "@/utils/phone";
-import { NOT_FOUND, ageOn, careData, formatWhen, patientId, validDays } from "./context";
+import { toAlert, toTask, type AlertRow, type TaskRow } from "./alerts";
+import { NOT_FOUND, ageOn, careData, dayLabel, formatWhen, patientId, validDays } from "./context";
 
 const DAY_COLUMNS = "day, resting_hr, spo2_overnight, breathing_rate, sleep_minutes, steps";
 
 const labelOf = (options: readonly { value: string; label: string }[], value: string | null) =>
   options.find((option) => option.value === value)?.label ?? "Not entered";
-
-/** "3 December" from a YYYY-MM-DD day. */
-const dayLabel = (day: string) => formatDate(new Date(`${day}T12:00:00+05:30`), { day: "numeric", month: "long" });
 
 /** An embedded row that belongs to the patient alone may come back as one object or a list. */
 const one = <T>(value: T | T[] | null): T | null => (Array.isArray(value) ? (value[0] ?? null) : value);
@@ -107,7 +105,10 @@ export async function getPatient(rawId: string): Promise<PatientDetail> {
          rpm_health_profiles(breathlessness, conditions, oxygen, smoking, updated_at),
          rpm_medicines(id, name, schedule, created_at),
          rpm_checkins(id, created_at, breathing, phlegm_changed, inhaler_more, fever, spo2, by_family, note),
-         rpm_watch_daily(${DAY_COLUMNS})`,
+         rpm_watch_daily(${DAY_COLUMNS}),
+         rpm_alerts(id, rule, level, status, threshold_version, threshold_source, details, window_start, window_end,
+           opened_at, rpm_threshold_versions(is_signed_off), rpm_alert_events(kind, created_at)),
+         rpm_tasks(id, kind, since)`,
       )
       .eq("id", id)
       .order("created_at", { referencedTable: "rpm_medicines" })
@@ -115,6 +116,10 @@ export async function getPatient(rawId: string): Promise<PatientDetail> {
       .limit(BASELINE.WINDOW, { referencedTable: "rpm_checkins" })
       .order("day", { referencedTable: "rpm_watch_daily", ascending: false })
       .limit(BASELINE.WINDOW, { referencedTable: "rpm_watch_daily" })
+      .order("opened_at", { referencedTable: "rpm_alerts", ascending: false })
+      .limit(ALERT_LIST_LIMIT, { referencedTable: "rpm_alerts" })
+      .is("rpm_tasks.closed_at", null)
+      .order("since", { referencedTable: "rpm_tasks" })
       .maybeSingle(),
   );
   if (!patient) {
@@ -146,6 +151,8 @@ export async function getPatient(rawId: string): Promise<PatientDetail> {
     isSettingUp: !patient.onboarded_at,
     isLinked: one<{ linked: boolean }>(patient.rpm_watch_links)?.linked ?? false,
     validDays: validDays(days),
+    alerts: (patient.rpm_alerts as unknown as AlertRow[]).map(toAlert),
+    tasks: (patient.rpm_tasks as TaskRow[]).map(toTask),
     details: [
       { label: "Mobile (WhatsApp)", value: formatPhone(patient.phone) },
       { label: "Date of birth", value: patient.date_of_birth ? dayLabel(patient.date_of_birth) + " " + patient.date_of_birth.slice(0, 4) : "Not entered" },
