@@ -81,3 +81,6 @@ export const validDays = (rows: DayRow[]) =>
     ).length,
     BASELINE.WINDOW,
   );
+
+/** An embedded row that belongs to the patient alone may come back as one object or a list. */
+export const one = <T>(value: T | T[] | null): T | null => (Array.isArray(value) ? (value[0] ?? null) : value);

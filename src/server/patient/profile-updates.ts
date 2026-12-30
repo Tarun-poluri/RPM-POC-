@@ -60,7 +60,7 @@ export async function addMedicine(name: string, schedule: string) {
   unwrap(await supabase.from("rpm_medicines").insert({ patient_id: patient.id, name, schedule }));
 }
 
-/** Records the link status. The real Garmin authorisation through ROOK is not built yet. */
+/** Records the link status only (test mode): there is no ROOK account to authorise a real link with. */
 export async function setWatchLink(linked: boolean, email: string | null) {
   const { supabase, patient } = await requirePatient();
   if (email) {

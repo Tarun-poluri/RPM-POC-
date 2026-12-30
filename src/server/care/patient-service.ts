@@ -24,15 +24,23 @@ import { formatPhone, toE164 } from "@/utils/phone";
 import { formatDuration } from "@/utils/format";
 import { toAlert, toTask, type AlertRow, type TaskRow } from "./alerts";
 import { readBaseline } from "./baseline-service";
-import { NOT_FOUND, ageOn, careData, dayLabel, formatWhen, patientId, validDays } from "./context";
+import { NOT_FOUND, ageOn, careData, dayLabel, formatWhen, patientId, validDays, one } from "./context";
 
 const DAY_COLUMNS = "day, resting_hr, spo2_overnight, breathing_rate, sleep_minutes, steps";
 
 const labelOf = (options: readonly { value: string; label: string }[], value: string | null) =>
   options.find((option) => option.value === value)?.label ?? "Not entered";
 
-/** An embedded row that belongs to the patient alone may come back as one object or a list. */
-const one = <T>(value: T | T[] | null): T | null => (Array.isArray(value) ? (value[0] ?? null) : value);
+
+type LinkRow = { linked: boolean; last_synced_at: string | null };
+
+/** When watch data last arrived. Days stored some other way only have their date. */
+const lastData = (link: LinkRow | null, days: WatchRow[]) => {
+  if (link?.last_synced_at) {
+    return formatWhen(link.last_synced_at);
+  }
+  return days[0] ? dayLabel(days[0].day) : null;
+};
 
 type CheckinRow = {
   id: string;
@@ -62,7 +70,7 @@ export async function listPatients(): Promise<PatientList> {
     supabase
       .from("rpm_patients")
       .select(
-        `id, code, full_name, date_of_birth, onboarded_at, rpm_watch_links(linked),
+        `id, code, full_name, date_of_birth, onboarded_at, rpm_watch_links(linked, last_synced_at),
          rpm_checkins(created_at, breathing), rpm_watch_daily(${DAY_COLUMNS}), rpm_baselines(measure)`,
       )
       .order("code")
@@ -77,6 +85,7 @@ export async function listPatients(): Promise<PatientList> {
     patients: careData(patients)!.map((row) => {
       const checkin = row.rpm_checkins[0] as { created_at: string; breathing: string } | undefined;
       const days = row.rpm_watch_daily as WatchRow[];
+      const link = one<LinkRow>(row.rpm_watch_links);
       return {
         id: row.id,
         code: row.code,
@@ -85,8 +94,8 @@ export async function listPatients(): Promise<PatientList> {
         lastCheckin: checkin ? formatWhen(checkin.created_at) : null,
         checkinNote:
           checkin && checkin.breathing !== "same" ? `Breathing: ${labelOf(BREATHING_OPTIONS, checkin.breathing)}` : "",
-        lastWatchData: days[0] ? dayLabel(days[0].day) : null,
-        isLinked: one<{ linked: boolean }>(row.rpm_watch_links)?.linked ?? false,
+        lastWatchData: lastData(link, days),
+        isLinked: link?.linked ?? false,
         validDays: validDays(days),
         isBaselineActive: row.rpm_baselines.length > 0,
         isSettingUp: !row.onboarded_at,
@@ -110,7 +119,7 @@ export async function getPatient(rawId: string): Promise<PatientDetail> {
       .from("rpm_patients")
       .select(
         `id, code, full_name, phone, date_of_birth, gender, city, email, reminder_time, watch_loan, onboarded_at,
-         doctor:rpm_staff!doctor_id(full_name), rpm_care_teams(name), rpm_watch_links(linked),
+         doctor:rpm_staff!doctor_id(full_name), rpm_care_teams(name), rpm_watch_links(linked, last_synced_at),
          rpm_family_members(name, relationship, phone),
          rpm_health_profiles(breathlessness, conditions, oxygen, smoking, updated_at),
          rpm_medicines(id, name, schedule, created_at),
@@ -150,6 +159,7 @@ export async function getPatient(rawId: string): Promise<PatientDetail> {
   }>(patient.rpm_health_profiles);
   const age = ageOn(patient.date_of_birth);
   const days = patient.rpm_watch_daily as WatchRow[];
+  const link = one<LinkRow>(patient.rpm_watch_links);
   const yesNo = (value: boolean) => (value ? "yes" : "no");
   const show = (value: number | null, unit = "") => (value === null ? "–" : `${value}${unit}`);
 
@@ -160,7 +170,8 @@ export async function getPatient(rawId: string): Promise<PatientDetail> {
     summary: [patient.code, age === null ? "" : `${age} y`, team?.name].filter(Boolean).join(" · "),
     phone: toE164(`+${patient.phone}`),
     isSettingUp: !patient.onboarded_at,
-    isLinked: one<{ linked: boolean }>(patient.rpm_watch_links)?.linked ?? false,
+    isLinked: link?.linked ?? false,
+    lastWatchData: lastData(link, days),
     baseline: await readBaseline(supabase, id),
     limits: limitsLabel(patient.rpm_patient_thresholds as { rule: string }[]),
     alerts: (patient.rpm_alerts as unknown as AlertRow[]).map(toAlert),

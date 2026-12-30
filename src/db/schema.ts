@@ -242,6 +242,27 @@ export const watchLinks = table(
   (t) => [readOwn("watch_links_read_own", own(t.patientId)), teamReads("watch_links", t.patientId)],
 );
 
+/**
+ * Every watch event the webhook accepted, once each (BR-02). Written only by `rpm_ingest_watch_event`; no
+ * user can read it.
+ */
+export const inboundEvents = table(
+  "inbound_events",
+  {
+    id: id(),
+    senderEventId: text("sender_event_id").notNull().unique(),
+    /** Empty when the sender named no patient we know. */
+    patientId: uuid("patient_id").references(() => patients.id, { onDelete: "cascade" }),
+    kind: text("kind").notNull(),
+    /** When the sender says it happened, which is where its readings are placed (BR-03). */
+    recordedAt: stamp("recorded_at").notNull(),
+    /** As received. Empty when the watch was not linked, so nothing was taken (BR-103). */
+    payload: jsonb("payload"),
+    receivedAt: stamp("received_at").notNull().defaultNow(),
+  },
+  (t) => [index().on(t.patientId, t.recordedAt)],
+).enableRLS();
+
 export const checkins = table(
   "checkins",
   {

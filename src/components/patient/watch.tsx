@@ -128,6 +128,9 @@ export default function Watch({ initialData, isSetup = true }: WatchProps) {
           </Button>
         </Card>
         <div className="flex flex-col gap-5">
+          <Notice tone="info">
+            <b>Test mode.</b> No Garmin account is connected yet. Only your choice is recorded.
+          </Notice>
           {linked && (
             <Notice tone="success" role="status" icon={<StatusIcon status="success" size={26} />}>
               <b>Watch linked.</b>

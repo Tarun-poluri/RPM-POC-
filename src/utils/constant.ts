@@ -215,6 +215,22 @@ export const PATIENT_API = {
 export const MOBILE_PATTERN = /^[6-9]\d{9}$/;
 export const CODE_PATTERN = /^\d{6}$/;
 
+/** Called by the watch data provider, with no session. It checks a signature instead (BR-01). */
+export const WEBHOOK_API = { ROOK: "/api/webhooks/rook" };
+export const ROOK_SIGNATURE_HEADER = "x-rook-signature";
+/** Largest webhook body read, in characters. */
+export const ROOK_MAX_BODY = 100_000;
+/** How far ahead of our clock an event may be dated. */
+export const ROOK_CLOCK_SKEW_MS = 10 * 60 * 1000;
+/** The watch values an event may carry. The bounds only reject impossible numbers; they are not clinical limits. */
+export const WATCH_VALUES = {
+  resting_hr: { min: 20, max: 250 },
+  spo2_overnight: { min: 50, max: 100 },
+  breathing_rate: { min: 4, max: 60 },
+  sleep_minutes: { min: 0, max: 1440 },
+  steps: { min: 0, max: 200_000 },
+} as const;
+
 export const PATIENT_DATA_API = {
   PROFILE: "/api/patient/profile",
   DETAILS: "/api/patient/details",

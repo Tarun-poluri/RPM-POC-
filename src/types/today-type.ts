@@ -25,6 +25,16 @@ export type TodayTask = {
   since: string;
 };
 
+/** A monitored patient whose watch is not linked (BR-04). */
+export type UnlinkedPatient = {
+  patientId: string;
+  name: string;
+  meta: string;
+  phone: string;
+  /** Null when no watch data ever arrived. */
+  lastWatchData: string | null;
+};
+
 /** Response figures for the care team, without simulated patients (FEAT-06 10-12). */
 export type TodayMetrics = {
   acknowledged: number;
@@ -43,6 +53,7 @@ export type TodayData = {
   /** Sorted by level, then those nobody has acknowledged, then the oldest. */
   alerts: TodayAlert[];
   tasks: TodayTask[];
+  unlinked: UnlinkedPatient[];
   monitored: number;
   resolvedToday: number;
   metrics: TodayMetrics;

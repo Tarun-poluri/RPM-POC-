@@ -24,7 +24,7 @@ Already built before this run: patient module (sign-up, sign-in, setup, check-in
   - [x] Acknowledge, handover and resolve (feature/alerts)
   - [x] Dashboard and task list (feature/dashboard)
   - [x] Thresholds
-- [ ] 5 Watch data
+- [x] 5 Watch data
 - [ ] 6 Simulator and platform admin
 - [ ] 7 Clinic admin
   - [x] Team: staff accounts, admin sign-up, deactivation (feature/team)
@@ -96,6 +96,15 @@ Already built before this run: patient module (sign-up, sign-in, setup, check-in
 - Starting baseline: a whole number with "how it was measured". It stands in, with the smallest spread, until the
   patient has had 14 days of history and 10 values; baseline rules run against it. It can be replaced, not removed.
 - Migrations `0023_thresholds` and `0024_thresholds_engine` are applied.
+
+## Phase 5 notes (watch data)
+- Webhook `POST /api/webhooks/rook`, signed with `ROOK_WEBHOOK_SECRET` (set your own in every environment; empty refuses all). There is no ROOK account: the signature and event shape are ours, see "Watch data" in the SDD.
+- Connect and disconnect are test mode and say so. A patient shows "Linked" with no Garmin account behind it.
+- Any source but `garmin` gives steps only (our reading of BR-05 until the brand test).
+- The 12-hour nudge is a `test_mode` row in `rpm_outbox`; the 12 hours are written in migration `0026`, not in the thresholds file. Applying it nudged already-silent linked patients.
+- A data-gap task now closes when the watch is unlinked; Today lists monitored patients who are "Not linked".
+- Migrations `0025_lush_dust` and `0026_watch_data` are applied.
+- Not built: real ROOK authorisation and revoke call (FEAT-01 12), extra check-in nudge on a watch alert (BR-18), sending the nudge, simulator.
 
 ## Phase 7 notes (team)
 - Developer's decisions replace the invitations: see "Staff accounts" in the SDD. Staff self sign-up was removed.
