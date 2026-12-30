@@ -20,6 +20,9 @@ This is a POC built from the PRD with `/adlc-run` (`ADLC-GETTING-STARTED.md`).
   `useState` (never in reducers), with `try`/`catch`/`finally` around the dispatch. Component prop types go in
   `src/types/components/`.
   This replaces the external Axios/GraphQL backend for new features.
+- `src/proxy.ts` guards every non-public page by role (`src/utils/route-guard.ts`) and refreshes the session.
+  Errors and successes are shown as toasts only. Endpoints answer with the matching HTTP status.
+  Every module uses the sidebar in `src/components/ui/app-sidebar.tsx`.
 - Real data only once a feature is wired. Forms use only `simple-react-validator`.
 - Table and enum prefix: `APP_PREFIX` in `src/utils/constant.ts`.
 - Project rules above (`AGENTS.md`, standards, layout, components) still apply.

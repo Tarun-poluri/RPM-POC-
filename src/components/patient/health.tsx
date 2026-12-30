@@ -2,7 +2,6 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import ErrorNotice from "@/components/ui/error-notice";
 import { Button, ButtonLink, TextButton } from "@/components/ui/button";
 import Card from "@/components/ui/card";
 import { TextField } from "@/components/ui/form-field";
@@ -16,7 +15,7 @@ import {
   PATIENT_PATH,
   SMOKING_OPTIONS,
 } from "@/utils/constant";
-import { forSuccess } from "@/utils/common-service";
+import { forError, forSuccess } from "@/utils/common-service";
 import FieldGroup from "./ui/field-group";
 import PatientPage from "./ui/patient-page";
 import StepProgress from "./ui/step-progress";
@@ -40,7 +39,6 @@ export default function Health({ initialData }: HealthProps) {
   // Adding a medicine is checked on its own, so it never blocks saving the answers.
   const medicineForm = useValidator();
   const [isLoading, setIsLoading] = useState(false);
-  const [errorMessage, setErrorMessage] = useState("");
   const [breathlessness, setBreathlessness] = useState(profile.health?.breathlessness ?? -1);
   const [conditions, setConditions] = useState(profile.health?.conditions ?? []);
   const [oxygen, setOxygen] = useState(profile.health?.oxygen ?? "");
@@ -57,15 +55,14 @@ export default function Health({ initialData }: HealthProps) {
   const add = async () => {
     if (!medicineForm.isValid()) return;
     setIsLoading(true);
-    setErrorMessage("");
     try {
       const res = await dispatch(addMedicine(medicine.name, medicine.schedule));
-      if (!res.success) return setErrorMessage(res.message);
+      if (!res.success) return;
       forSuccess(res.message);
       setMedicine({ name: "", schedule: "" });
       medicineForm.reset();
     } catch (error) {
-      setErrorMessage((error as Error).message);
+      forError((error as Error).message);
     } finally {
       setIsLoading(false);
     }
@@ -75,14 +72,13 @@ export default function Health({ initialData }: HealthProps) {
     event.preventDefault();
     if (!isValid()) return;
     setIsLoading(true);
-    setErrorMessage("");
     try {
       const res = await dispatch(saveHealth({ breathlessness, conditions, oxygen, smoking }));
-      if (!res.success) return setErrorMessage(res.message);
+      if (!res.success) return;
       forSuccess(res.message);
       router.push(inSetup ? PATIENT_PATH.WATCH : PATIENT_PATH.PROFILE);
     } catch (error) {
-      setErrorMessage((error as Error).message);
+      forError((error as Error).message);
     } finally {
       setIsLoading(false);
     }
@@ -116,80 +112,85 @@ export default function Health({ initialData }: HealthProps) {
         </p>
       </div>
       <form className="flex flex-col gap-[18px]" onSubmit={save} noValidate>
-        <Card>
-          <FieldGroup legend="On a normal day, when do you get breathless?">
-            {BREATHLESSNESS_OPTIONS.map((label, index) => (
-              <OptionCard
-                key={label}
-                type="radio"
-                compact
-                name="breathless"
-                label={label}
-                checked={breathlessness === index}
-                onChange={() => setBreathlessness(index)}
-              />
-            ))}
-            {message("Breathlessness", breathlessness < 0 ? "" : breathlessness, "required")}
-          </FieldGroup>
-        </Card>
-        <Card>
-          <FieldGroup legend="Other conditions (choose all that apply)" itemsClassName="flex flex-wrap gap-2">
-            {CONDITION_OPTIONS.map((condition) => (
-              <OptionCard
-                key={condition}
-                type="checkbox"
-                compact
-                label={condition}
-                checked={conditions.includes(condition)}
-                onChange={() => toggle(condition)}
-              />
-            ))}
-            {message("Other conditions", conditions.join(), "required")}
-          </FieldGroup>
-        </Card>
-        <Card className="flex flex-col gap-[18px]">
-          <FieldGroup legend="Oxygen at home?" itemsClassName="grid gap-2 sm:grid-cols-3">
-            {radios("oxygen", OXYGEN_OPTIONS, oxygen, setOxygen)}
-            {message("Oxygen at home", oxygen, "required")}
-          </FieldGroup>
-          <FieldGroup legend="Smoking" itemsClassName="grid gap-2 sm:grid-cols-3">
-            {radios("smoking", SMOKING_OPTIONS, smoking, setSmoking)}
-            {message("Smoking", smoking, "required")}
-          </FieldGroup>
-        </Card>
-        <Card title="Medicines you take" className="flex flex-col gap-3">
-          <ul className="divide-y divide-line-soft">
-            {profile.medicines.map((item) => (
-              <li key={item.id} className="flex justify-between gap-3 py-3">
-                <b className="font-semibold">{item.name}</b>
-                <span className="text-muted">{item.schedule}</span>
-              </li>
-            ))}
-          </ul>
-          <div className="grid gap-3.5 sm:grid-cols-2">
-            <TextField
-              label="Medicine"
-              value={medicine.name}
-              onChange={(event) => setMedicine({ ...medicine, name: event.target.value })}
-              hint={medicineForm.message("Medicine", medicine.name, `required|not_blank|max:${LIMITS.MEDICINE}`)}
-            />
-            <TextField
-              label="How often"
-              value={medicine.schedule}
-              onChange={(event) => setMedicine({ ...medicine, schedule: event.target.value })}
-              hint={medicineForm.message("How often", medicine.schedule, `required|not_blank|max:${LIMITS.MEDICINE}`)}
-            />
+        <div className="grid items-start gap-5 lg:grid-cols-2">
+          <div className="flex flex-col gap-5">
+            <Card>
+              <FieldGroup legend="On a normal day, when do you get breathless?">
+                {BREATHLESSNESS_OPTIONS.map((label, index) => (
+                  <OptionCard
+                    key={label}
+                    type="radio"
+                    compact
+                    name="breathless"
+                    label={label}
+                    checked={breathlessness === index}
+                    onChange={() => setBreathlessness(index)}
+                  />
+                ))}
+                {message("Breathlessness", breathlessness < 0 ? "" : breathlessness, "required")}
+              </FieldGroup>
+            </Card>
+            <Card>
+              <FieldGroup legend="Other conditions (choose all that apply)" itemsClassName="flex flex-wrap gap-2">
+                {CONDITION_OPTIONS.map((condition) => (
+                  <OptionCard
+                    key={condition}
+                    type="checkbox"
+                    compact
+                    label={condition}
+                    checked={conditions.includes(condition)}
+                    onChange={() => toggle(condition)}
+                  />
+                ))}
+                {message("Other conditions", conditions.join(), "required")}
+              </FieldGroup>
+            </Card>
           </div>
-          <TextButton onClick={add} disabled={isLoading}>
-            + Add a medicine
-          </TextButton>
-        </Card>
-        <ErrorNotice message={errorMessage} />
-        <Button type="submit" size="lg" disabled={isLoading}>
+          <div className="flex flex-col gap-5">
+            <Card className="flex flex-col gap-[18px]">
+              <FieldGroup legend="Oxygen at home?" itemsClassName="grid gap-2 sm:grid-cols-3">
+                {radios("oxygen", OXYGEN_OPTIONS, oxygen, setOxygen)}
+                {message("Oxygen at home", oxygen, "required")}
+              </FieldGroup>
+              <FieldGroup legend="Smoking" itemsClassName="grid gap-2 sm:grid-cols-3">
+                {radios("smoking", SMOKING_OPTIONS, smoking, setSmoking)}
+                {message("Smoking", smoking, "required")}
+              </FieldGroup>
+            </Card>
+            <Card title="Medicines you take" className="flex flex-col gap-3">
+              <ul className="divide-y divide-line-soft">
+                {profile.medicines.map((item) => (
+                  <li key={item.id} className="flex justify-between gap-3 py-3">
+                    <b className="font-semibold">{item.name}</b>
+                    <span className="text-muted">{item.schedule}</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="grid gap-3.5 sm:grid-cols-2">
+                <TextField
+                  label="Medicine"
+                  value={medicine.name}
+                  onChange={(event) => setMedicine({ ...medicine, name: event.target.value })}
+                  hint={medicineForm.message("Medicine", medicine.name, `required|not_blank|max:${LIMITS.MEDICINE}`)}
+                />
+                <TextField
+                  label="How often"
+                  value={medicine.schedule}
+                  onChange={(event) => setMedicine({ ...medicine, schedule: event.target.value })}
+                  hint={medicineForm.message("How often", medicine.schedule, `required|not_blank|max:${LIMITS.MEDICINE}`)}
+                />
+              </div>
+              <TextButton onClick={add} disabled={isLoading}>
+                + Add a medicine
+              </TextButton>
+            </Card>
+          </div>
+        </div>
+        <Button type="submit" size="lg" className="lg:w-auto! lg:min-w-[260px] lg:self-end" disabled={isLoading}>
           {inSetup ? "Continue" : "Save"}
         </Button>
       </form>
-      <ButtonLink href={inSetup ? PATIENT_PATH.DETAILS : PATIENT_PATH.PROFILE} variant="ghost">
+      <ButtonLink href={inSetup ? PATIENT_PATH.DETAILS : PATIENT_PATH.PROFILE} variant="ghost" className="lg:w-auto! lg:self-end">
         Back
       </ButtonLink>
     </PatientPage>

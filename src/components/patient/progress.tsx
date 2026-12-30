@@ -26,52 +26,57 @@ export default function Progress({ initialData }: ProgressProps) {
 
   return (
     <PatientPage
-      className="max-w-[640px]!"
       title="My progress"
       subtitle={`Last 14 days · ${period}`}
       footnote="Wording to be signed off by a clinician"
     >
-      <Card
-        title="Check-ins"
-        aside={<b className="text-lg">{completed} of {days.length} days</b>}
-        className="flex flex-col gap-3.5"
-      >
-        <CheckinCalendar days={days} />
-      </Card>
-      <Card title="Watch readings" className="flex flex-col gap-[22px]">
-        {!trends.length && <p className="text-muted">No watch readings yet.</p>}
-        {trends.map((trend) => (
-          <div key={trend.label} className="flex flex-col gap-1.5">
-            <div className="flex items-baseline justify-between gap-2.5">
-              <span className="font-semibold">{trend.label}</span>
-              <b className="text-[22px]">{trend.value}</b>
+      <div className="grid items-start gap-5 lg:grid-cols-3">
+        <div className="flex flex-col gap-5 lg:order-2">
+          <Card
+            title="Check-ins"
+            aside={<b className="text-lg">{completed} of {days.length} days</b>}
+            className="flex flex-col gap-3.5"
+          >
+            <CheckinCalendar days={days} />
+          </Card>
+          <Notice tone="info">
+            The shaded band is your usual range, worked out from your own earlier days. Watch readings
+            vary, so your care team looks at patterns over several days. This page doesn&apos;t diagnose
+            anything.
+          </Notice>
+          <Notice tone="warning">
+            Feeling worse? Don&apos;t wait for your readings to change. Call your nurse, or 112/108 in an
+            emergency.
+          </Notice>
+        </div>
+        <Card title="Watch readings" className="flex flex-col gap-[22px] lg:col-span-2">
+          <div className="grid gap-x-8 gap-y-6 md:grid-cols-2">
+          {!trends.length && <p className="text-muted md:col-span-2">No watch readings yet.</p>}
+          {trends.map((trend) => (
+            <div key={trend.label} className="flex flex-col gap-1.5">
+              <div className="flex items-baseline justify-between gap-2.5">
+                <span className="font-semibold">{trend.label}</span>
+                <b className="text-[22px]">{trend.value}</b>
+              </div>
+              <TrendChart points={trend.points} band={trend.band} description={trend.description} />
+              <div className="flex items-baseline justify-between gap-2.5">
+                <span className="text-sm text-muted">{trend.usual}</span>
+                <Chip tone={TONES[trend.status]}>{trend.statusLabel}</Chip>
+              </div>
             </div>
-            <TrendChart points={trend.points} band={trend.band} description={trend.description} />
-            <div className="flex items-baseline justify-between gap-2.5">
-              <span className="text-sm text-muted">{trend.usual}</span>
-              <Chip tone={TONES[trend.status]}>{trend.statusLabel}</Chip>
+          ))}
+          {steps && (
+            <div className="flex justify-between gap-2.5 border-t border-line-soft pt-4 md:col-span-2">
+              <span className="font-semibold">Steps</span>
+              <span>
+                <b>{steps.average.toLocaleString("en-IN")}</b> a day
+                {steps.previous !== null && ` · earlier ${steps.previous.toLocaleString("en-IN")}`}
+              </span>
             </div>
+          )}
           </div>
-        ))}
-        {steps && (
-          <div className="flex justify-between gap-2.5 border-t border-line-soft pt-4">
-            <span className="font-semibold">Steps</span>
-            <span>
-              <b>{steps.average.toLocaleString("en-IN")}</b> a day
-              {steps.previous !== null && ` · earlier ${steps.previous.toLocaleString("en-IN")}`}
-            </span>
-          </div>
-        )}
-      </Card>
-      <Notice tone="info">
-        The shaded band is your usual range, worked out from your own earlier days. Watch readings
-        vary, so your care team looks at patterns over several days. This page doesn&apos;t diagnose
-        anything.
-      </Notice>
-      <Notice tone="warning">
-        Feeling worse? Don&apos;t wait for your readings to change. Call your nurse, or 112/108 in an
-        emergency.
-      </Notice>
+        </Card>
+      </div>
     </PatientPage>
   );
 }

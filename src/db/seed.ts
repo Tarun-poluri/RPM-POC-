@@ -1,5 +1,6 @@
 import { and, eq, isNull } from "drizzle-orm";
 import { client, db } from "./index";
+import { seedStaff } from "./seed-staff";
 import { careTeams, medicines, patients, watchDaily } from "./schema";
 
 /** Invented people and readings on the Supabase test phone numbers. Safe to run again. */
@@ -54,6 +55,7 @@ async function seed() {
   }
 
   console.log(`Seeded ${PATIENTS.length} demo patients.`);
+  await seedStaff();
   await client.end();
 }
 

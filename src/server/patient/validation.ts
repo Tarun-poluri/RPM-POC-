@@ -48,7 +48,7 @@ export function parseDetails(body: Body): DetailsInput {
       ? {
           name: text(family.name, "family member's name", LIMITS.NAME, isName),
           relationship: text(family.relationship, "relationship", LIMITS.RELATIONSHIP, isName),
-          phone: text(family.phone, "family member's phone", 10, isMobile),
+          phone: text(family.phone, "family member's phone", 16, isMobile),
         }
       : null,
   };

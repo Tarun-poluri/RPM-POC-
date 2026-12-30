@@ -8,19 +8,18 @@ import {
   PLATFORM_ADMIN_PATH,
   PUBLIC_PATH,
 } from "../src/utils/constant";
-import { signIn } from "./auth";
+import { signIn, signInStaff } from "./auth";
 
-const OPEN_ROUTES = [PUBLIC_PATH, NURSE_PATH, DOCTOR_PATH, CLINIC_ADMIN_PATH, PLATFORM_ADMIN_PATH].flatMap(
-  (group) => Object.values(group),
-);
-const PATIENT_ROUTES = Object.values(PATIENT_PATH);
-const WITHOUT_NAV = [
-  PATIENT_PATH.CONSENT,
-  PATIENT_PATH.DETAILS,
-  PATIENT_PATH.HEALTH,
-  PATIENT_PATH.WATCH,
-  PATIENT_PATH.CALL_NOW,
+const OPEN_ROUTES = Object.values(PUBLIC_PATH);
+const STAFF = [
+  { name: "nurse", paths: NURSE_PATH },
+  { name: "doctor", paths: DOCTOR_PATH },
+  { name: "clinic-admin", paths: CLINIC_ADMIN_PATH },
+  { name: "platform-admin", paths: PLATFORM_ADMIN_PATH },
 ];
+const PATIENT_ROUTES = Object.values(PATIENT_PATH);
+// This patient has finished setup, so only the emergency screen has no sidebar.
+const WITHOUT_NAV = [PATIENT_PATH.CALL_NOW];
 
 async function expectRenders(page: Page, route: string) {
   const errors: string[] = [];
@@ -45,7 +44,19 @@ test.describe("smoke: every open screen renders", () => {
 
 test("patient pages need a sign-in", async ({ page }) => {
   await page.goto(PATIENT_PATH.PROFILE);
-  await expect(page).toHaveURL(PUBLIC_PATH.LOGIN);
+  await expect(page).toHaveURL(`${PUBLIC_PATH.LOGIN}?redirect=${encodeURIComponent(PATIENT_PATH.PROFILE)}`);
+});
+
+test.describe("smoke: staff screens", () => {
+  for (const { name, paths } of STAFF) {
+    for (const route of Object.values(paths)) {
+      test(`${route} renders with the sidebar`, async ({ page }) => {
+        await signInStaff(page.request, name);
+        await expectRenders(page, route);
+        await expect(page.getByRole("navigation", { name: "Main" })).toHaveCount(1);
+      });
+    }
+  }
 });
 
 test.describe("smoke: signed-in patient screens", () => {
@@ -66,7 +77,7 @@ test.describe("smoke: signed-in patient screens", () => {
     test(`${route} renders with the emergency notice`, async ({ page }) => {
       await expectRenders(page, route);
       if (route !== PATIENT_PATH.CALL_NOW) await expect(page.getByText(EMERGENCY_NOTICE).first()).toBeVisible();
-      // The main screens have the navigation; setup and "call now" do not.
+      // Every screen has the sidebar, except "call now".
       const nav = page.getByRole("navigation", { name: "Main" });
       await expect(nav).toHaveCount(WITHOUT_NAV.includes(route) ? 0 : 1);
     });

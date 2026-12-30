@@ -63,3 +63,5 @@ export type TokenResponse = {
     tokenBalance: number;
   };
 }
+/** Signed-in roles. */
+export type Role = "patient" | "nurse" | "doctor" | "clinic_admin" | "platform_admin";

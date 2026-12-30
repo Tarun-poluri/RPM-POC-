@@ -26,5 +26,8 @@ export function unwrap<T>(result: { data: T; error: { code?: string; message: st
   if (!result.error) return result.data;
   // Row-level security refused the write, which for patient data means consent is missing.
   if (result.error.code === "42501") throw new AppError(403, "Please give your consent first.");
+  // A single row was asked for and there is none.
+  if (result.error.code === "PGRST116") throw new AppError(404, "Not found.");
+  if (result.error.code === "23505") throw new AppError(409, "That is already saved.");
   throw Object.assign(new Error(result.error.message), { name: `Database ${result.error.code}` });
 }

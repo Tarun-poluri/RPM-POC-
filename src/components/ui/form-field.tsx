@@ -28,13 +28,13 @@ export function TextField({
   className,
   prefix,
   ...props
-}: FieldProps & { prefix?: string } & React.InputHTMLAttributes<HTMLInputElement>) {
+}: FieldProps & { prefix?: React.ReactNode } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "prefix">) {
   const id = useId();
   return (
     <FieldShell id={id} label={label} hint={hint}>
       <div className="flex gap-2">
         {prefix && (
-          <span className={cn(CONTROL, "flex w-[72px]! flex-none items-center justify-center bg-surface!")}>
+          <span className={cn(CONTROL, "flex w-auto! min-w-[72px] flex-none items-center justify-center bg-surface!")}>
             {prefix}
           </span>
         )}

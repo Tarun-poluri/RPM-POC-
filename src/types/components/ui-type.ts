@@ -1,6 +1,7 @@
 import type { NavItem, Tone, KeyValue, Trend } from "@/types/ui-type";
 
 export interface AppNavProps {
+  className?: string;
   label: string;
   items: NavItem[];
 }
@@ -120,8 +121,23 @@ export interface TrendChartProps extends Pick<Trend, "points" | "band" | "descri
   displayHeight?: number;
 }
 
-export interface ErrorNoticeProps {
-  message: string;
-}
 
 export type InlineSelectProps = { options: string[]; invalid?: boolean } & React.SelectHTMLAttributes<HTMLSelectElement>;
+
+export interface PhoneFieldProps {
+  label: string;
+  /** E.164, e.g. "+919000000001", or "" when empty. */
+  value: string;
+  onChange: (value: string) => void;
+  readOnly?: boolean;
+  hint?: React.ReactNode;
+}
+
+export interface AppSidebarProps {
+  product: string;
+  badge?: string;
+  items: AppNavProps["items"];
+  /** Who is signed in, at the bottom of the menu. */
+  account?: React.ReactNode;
+  children: React.ReactNode;
+}

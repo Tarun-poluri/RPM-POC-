@@ -1,11 +1,12 @@
 import "server-only";
 import { AppError } from "@/server/errors/app-error";
 import type { PatientAuthMode } from "@/types/api-type";
-import { CODE_PATTERN, MOBILE_PATTERN } from "@/utils/constant";
+import { CODE_PATTERN } from "@/utils/constant";
+import { isMobile } from "@/utils/form-rules";
 
 function parseMobile(value: unknown): string {
-  if (typeof value !== "string" || !MOBILE_PATTERN.test(value)) {
-    throw new AppError(400, "Enter a 10-digit mobile number.");
+  if (typeof value !== "string" || !isMobile(value)) {
+    throw new AppError(400, "Enter a valid mobile number.");
   }
   return value;
 }

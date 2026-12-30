@@ -1,18 +1,20 @@
 import { cn } from "@/utils/class-names";
 import type { PatientPageProps } from "@/types/components/patient-type";
 
-/** Single narrow column used by every patient screen. */
+/** Page frame of the patient screens. `narrow` is for a single message, such as a confirmation. */
 export default function PatientPage({
   children,
   title,
   subtitle,
   footnote,
+  narrow,
   className,
 }: PatientPageProps) {
   return (
     <div
       className={cn(
-        "mx-auto flex w-full max-w-[600px] flex-col gap-[18px] px-6 pb-14 pt-9",
+        "mx-auto flex w-full flex-col gap-5 px-6 pb-14 pt-9 lg:px-10",
+        narrow ? "max-w-[720px]" : "max-w-[1200px]",
         className,
       )}
     >

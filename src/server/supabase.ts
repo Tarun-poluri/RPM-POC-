@@ -1,5 +1,6 @@
 import "server-only";
 import { config } from "@/utils/config";
+import { sessionCookie } from "@/utils/session-cookie";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
@@ -18,11 +19,7 @@ export async function createClient() {
         getAll: () => cookieStore.getAll(),
         setAll: (cookiesToSet) => {
           cookiesToSet.forEach(({ name, value, options }) =>
-            cookieStore.set(name, value, {
-              ...options,
-              httpOnly: true,
-              secure: process.env.NODE_ENV === "production",
-            }),
+            cookieStore.set(name, value, sessionCookie(value, options)),
           );
         },
       },

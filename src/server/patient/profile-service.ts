@@ -1,5 +1,6 @@
 import "server-only";
 import type { PatientProfile, Watch } from "@/types/patient-type";
+import { formatPhone } from "@/utils/phone";
 import { requirePatient, unwrap, type PatientContext } from "./context";
 
 export async function getWatch({ supabase, patient }: PatientContext): Promise<Watch> {
@@ -40,7 +41,7 @@ export async function getProfile(): Promise<PatientProfile> {
     firstName: names[0],
     initials: names.map((part: string) => part[0]).slice(0, 2).join("").toUpperCase(),
     code: patient.code,
-    phone: patient.phone.replace(/^91(\d{5})(\d{5})$/, "+91 $1 $2"),
+    phone: formatPhone(patient.phone),
     dateOfBirth: patient.date_of_birth ?? "",
     gender: patient.gender ?? "",
     city: patient.city ?? "",

@@ -7,7 +7,7 @@ test.describe.configure({ mode: "serial" });
 test("a wrong code is refused with a toast", async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto(PUBLIC_PATH.LOGIN);
-  await page.getByLabel("Mobile number").fill(PATIENT.mobile);
+  await page.getByLabel("Mobile number").fill(PATIENT.mobile.slice(3));
   // Auth makes a number wait between codes, and other tests sign in with this one.
   await expect(async () => {
     await page.getByRole("button", { name: "Send code" }).click();
@@ -25,8 +25,8 @@ test("validation messages appear on submit and follow the typing", async ({ page
   await expect(page.getByText("Mobile number is required")).toBeVisible();
   await page.getByLabel("Mobile number").fill("12");
   await expect(page.getByText("Mobile number is required")).toBeHidden();
-  await expect(page.getByText(/Mobile number must be 10 digits/)).toBeVisible();
-  await page.getByLabel("Mobile number").fill(PATIENT.mobile);
+  await expect(page.getByText(/Mobile number must be a valid number/)).toBeVisible();
+  await page.getByLabel("Mobile number").fill(PATIENT.mobile.slice(3));
   await expect(page.getByText(/Mobile number (must be|is required)/)).toBeHidden();
 });
 

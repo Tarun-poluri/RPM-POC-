@@ -3,14 +3,12 @@ import { AppError } from "@/server/errors/app-error";
 import { createClient } from "@/server/supabase";
 import { unwrap } from "@/server/patient/context";
 import type { PatientAuthMode } from "@/types/api-type";
-import { PATIENT_PATH } from "@/utils/constant";
-
-const toPhone = (mobile: string) => `+91${mobile}`;
+import { ERROR_MESSAGE, PATIENT_PATH } from "@/utils/constant";
 
 export async function sendCode(mobile: string, mode: PatientAuthMode): Promise<void> {
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithOtp({
-    phone: toPhone(mobile),
+    phone: mobile,
     options: { shouldCreateUser: mode === "signup" },
   });
   if (!error) return;
@@ -28,7 +26,7 @@ export async function sendCode(mobile: string, mode: PatientAuthMode): Promise<v
 /** Signs in, then joins the login to the record the nurse created. */
 export async function verifyCode(mobile: string, token: string): Promise<{ next: string }> {
   const supabase = await createClient();
-  const { error } = await supabase.auth.verifyOtp({ phone: toPhone(mobile), token, type: "sms" });
+  const { error } = await supabase.auth.verifyOtp({ phone: mobile, token, type: "sms" });
   if (error) throw new AppError(401, "That code is wrong or has expired.");
 
   const { data: patientId, error: linkError } = await supabase.rpc("rpm_link_patient");
@@ -44,6 +42,13 @@ export async function verifyCode(mobile: string, token: string): Promise<{ next:
   ]);
   if (new Set(unwrap(consents)?.map((row) => row.kind)).size < 2) return { next: PATIENT_PATH.CONSENT };
   return { next: unwrap(patient)?.setup_completed_at ? PATIENT_PATH.HOME : PATIENT_PATH.DETAILS };
+}
+
+/** Exchanges the refresh token for a new access token and refresh token. */
+export async function refreshSession(): Promise<void> {
+  const supabase = await createClient();
+  const { error } = await supabase.auth.refreshSession();
+  if (error) throw new AppError(401, ERROR_MESSAGE.SIGNED_OUT);
 }
 
 export async function signOut(): Promise<void> {
