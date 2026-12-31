@@ -1,3 +1,4 @@
+import type { LookupOption } from "@/types/clinic-type";
 import type { Trend } from "@/types/ui-type";
 
 /** `fetchedAt` lets the store tell which copy of the data is newer. */
@@ -51,6 +52,20 @@ export interface PatientProfile extends Snapshot {
   watch: Watch;
   /** An SpO2 entered below this is urgent for this patient. */
   criticalSpo2: number;
+  /** Breathing answers that are red flags, from the thresholds in force. */
+  redFlags: string[];
+  /** The choices the clinic offers on the patient forms. */
+  options: PatientOptions;
+}
+
+export interface PatientOptions {
+  reminderTimes: LookupOption[];
+  genders: LookupOption[];
+  breathlessness: LookupOption[];
+  conditions: LookupOption[];
+  oxygen: LookupOption[];
+  smoking: LookupOption[];
+  breathing: LookupOption[];
 }
 
 export type ReadingStatus = "within" | "outside" | "unknown";
@@ -61,7 +76,8 @@ export interface PatientHome extends Snapshot {
   today: string;
   checkedInToday: boolean;
   checkinDays: number;
-  nightsWorn: number;
+  /** Null when there is no watch data for the week. */
+  nightsWorn: number | null;
   readings: ReadingStatus;
   clinicEmail: string;
   watch: Watch;
@@ -75,7 +91,13 @@ export interface CheckinDay {
   status: DayStatus;
 }
 
-export interface PatientTrend extends Trend {
+export interface PatientTrend {
+  label: string;
+  value: string;
+  /** The stored usual range in words. Empty without a reading. */
+  usual: string;
+  /** Null without a reading. */
+  chart: Pick<Trend, "points" | "band" | "description"> | null;
   status: ReadingStatus;
   statusLabel: string;
 }

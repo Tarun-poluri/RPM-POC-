@@ -1,9 +1,9 @@
 import { created, ok, readBody } from "@/server/api-response";
-import { addPatient, listPatients } from "@/server/care/patient-service";
+import { addPatient, listPatients, reminderTimes } from "@/server/care/patient-service";
 import { AppError } from "@/server/errors/app-error";
 import { withErrorHandler } from "@/server/errors/error-handler";
 import { parseEmail } from "@/server/patient/auth-validation";
-import { NEW_PATIENT_CODE_PATTERN, REMINDER_OPTIONS } from "@/utils/constant";
+import { NEW_PATIENT_CODE_PATTERN } from "@/utils/constant";
 
 export const GET = withErrorHandler(async () => ok(await listPatients()));
 
@@ -49,7 +49,7 @@ export const POST = withErrorHandler(async (request) => {
   if (!isDay || age < 18 || age > 110) {
     throw refuse("Date of birth must be a real date, for an age of 18 to 110");
   }
-  if (!REMINDER_OPTIONS.some((option) => option.value === reminderTime)) {
+  if (!(await reminderTimes()).includes(reminderTime)) {
     throw refuse("Reminder time is required");
   }
   if (!/^[0-9a-f-]{36}$/i.test(doctorId)) {

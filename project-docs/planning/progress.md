@@ -165,8 +165,7 @@ Already built before this run: patient module (sign-up, sign-in, setup, check-in
 ## Screens with non-real data
 - All patients and readings are invented (BR-90). No screen reads `src/utils/mock-data` for data: the start page
   takes only its list of roles and links from `start.ts`.
-- Patient Home and Progress: "usual range" is the lowest and highest of earlier days
-  (`src/server/patient/readings.ts`), a display placeholder. It is not the baseline staff see, so they can differ.
+- Patient Home and Progress: "usual range" is the stored baseline staff see (see "Database data" below).
 - Patient screens show no email button when the care team has no clinic email.
 - Watch connection, messages and ROOK are test mode (see the phase 5 and 6 notes).
 
@@ -196,3 +195,15 @@ Already built before this run: patient module (sign-up, sign-in, setup, check-in
 - Flagged by stage 06 QA (see the report): no staff password reset, open admin sign-up, demo nurse `nurse@clinic.example` showing as deactivated.
 - Fixed earlier: the idle sign-out that lost `?session=idle` in the production build; sign-out now loads the
   full page (all 163 tests then passed).
+
+## Database data (feature/database-data)
+- Every screen reads readings, usual ranges and figures from stored rows; empty ones say "No data found". See
+  "Data from the database" in the SDD.
+- Clinic hours, escalation and reminder timings and form choices are in `rpm_clinic_settings` and
+  `rpm_lookup_options`, read by both the screens and the engine. Values unchanged.
+- Migrations `0038_tan_hellcat` and `0039_clinic_settings_engine` are applied to the shared database.
+- Readings on screen for the demo patients (P-0036 to P-0041) were written by `npm run db:seed`, and those of the
+  "Simulator (demo)" team by `npm run db:simulate`. All are invented (BR-90).
+- A new patient has no usual range until 10 of 14 days have watch data (OQ-35 still open).
+- Empty lists (queue sections, audit search, patient search) say "No data found" instead of their own sentences.
+- Not built: a screen to edit the clinic settings or choices. Patient list pagination is not on this branch.

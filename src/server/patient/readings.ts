@@ -14,9 +14,8 @@ export interface DailyReading {
 
 export type Measure = "resting_hr" | "spo2_overnight" | "breathing_rate" | "sleep_minutes";
 
-/** Days of earlier readings needed before a usual range is shown. */
-const MIN_DAYS = 10;
-const WINDOW = 14;
+/** A usual range the database has worked out and stored (`rpm_baselines`). */
+export type Baseline = { measure: string; low: number; high: number };
 
 /** The last `days` days of readings, oldest first. */
 export async function getReadings({ supabase, patient }: PatientContext, days: number) {
@@ -30,18 +29,23 @@ export async function getReadings({ supabase, patient }: PatientContext, days: n
   ) as DailyReading[];
 }
 
-/**
- * Compares the latest reading with the lowest and highest of the days before it.
- * A display placeholder only: the clinical baseline rule is still to be signed off (OQ-08).
- */
-export function compare(readings: DailyReading[], measure: Measure) {
+/** The patient's own baselines, the same rows their care team sees. */
+export async function getBaselines({ supabase, patient }: PatientContext) {
+  return unwrap(
+    await supabase.from("rpm_baselines").select("measure, low, high").eq("patient_id", patient.id),
+  ) as Baseline[];
+}
+
+/** The latest reading against the stored usual range. With either missing there is nothing to say. */
+export function compare(readings: DailyReading[], measure: Measure, baselines: Baseline[]) {
   const values = readings.map((row) => row[measure]).filter((value): value is number => value !== null);
   const latest = values.at(-1) ?? null;
-  const earlier = values.slice(0, -1).slice(-WINDOW);
-  if (latest === null || earlier.length < MIN_DAYS) {
-    return { values, latest, range: null, status: "unknown" as ReadingStatus };
+  const stored = baselines.find((row) => row.measure === measure);
+  // A value below nought is not a reading, however wide the spread is.
+  const range = stored ? { low: Math.max(Number(stored.low), 0), high: Number(stored.high) } : null;
+  let status: ReadingStatus = "unknown";
+  if (latest !== null && range) {
+    status = latest < range.low || latest > range.high ? "outside" : "within";
   }
-  const range = { low: Math.min(...earlier), high: Math.max(...earlier) };
-  const status: ReadingStatus = latest < range.low || latest > range.high ? "outside" : "within";
   return { values, latest, range, status };
 }

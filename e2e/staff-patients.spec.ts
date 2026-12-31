@@ -27,7 +27,7 @@ test("the list shows the care team's patients, with search and filters", async (
   await page.getByLabel("Search patients").fill("p-0036");
   await expect(page.getByRole("row")).toHaveCount(2);
   await page.getByLabel("Search patients").fill("no such person");
-  await expect(page.getByText("No patients match.")).toBeVisible();
+  await expect(page.getByText("No data found")).toBeVisible();
   await page.getByLabel("Search patients").fill("");
   await page.getByRole("button", { name: /^Setting up ·/ }).click();
   await expect(page.getByRole("row", { name: /P-0036/ })).toHaveCount(0);

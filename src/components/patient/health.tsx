@@ -8,7 +8,7 @@ import Card from "@/components/ui/card";
 import { TextField } from "@/components/ui/form-field";
 import OptionCard from "@/components/ui/option-card";
 import { addMedicine, saveHealth } from "@/store/actions/patient-action";
-import { BREATHLESSNESS_OPTIONS, CONDITION_OPTIONS, OXYGEN_OPTIONS, PATIENT_PATH, SMOKING_OPTIONS, LIMITS } from "@/utils/constant";
+import { NO_DATA, PATIENT_PATH, LIMITS } from "@/utils/constant";
 import { forError, forSuccess } from "@/utils/common-service";
 import FieldGroup from "./ui/field-group";
 import PatientPage from "./ui/patient-page";
@@ -17,8 +17,6 @@ import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { setProfile } from "@/store/reducers/patient-reducer";
 import { newest } from "@/utils/newest";
 import type { HealthProps } from "@/types/components/patient-type";
-
-const NONE = CONDITION_OPTIONS[CONDITION_OPTIONS.length - 1];
 
 export default function Health({ initialData }: HealthProps) {
   const dispatch = useAppDispatch();
@@ -70,13 +68,17 @@ export default function Health({ initialData }: HealthProps) {
   const [smoking, setSmoking] = useState(profile.health?.smoking ?? "");
   const [medicine, setMedicine] = useState({ name: "", schedule: "" });
   const inSetup = !profile.setupCompleted;
+  const { options } = profile;
+  /** Choices such as "None of these" stand alone. */
+  const exclusive = options.conditions.filter((option) => option.isExclusive).map((option) => option.value);
 
   const toggle = (condition: string) => {
     if (conditions.includes(condition)) {
       return setConditions(conditions.filter((item) => item !== condition));
     }
     // "None of these" cannot be combined with a condition.
-    setConditions(condition === NONE ? [NONE] : [...conditions.filter((item) => item !== NONE), condition]);
+    const others = conditions.filter((item) => !exclusive.includes(item));
+    setConditions(exclusive.includes(condition) ? [condition] : [...others, condition]);
   };
 
   const add = async () => {
@@ -165,15 +167,15 @@ export default function Health({ initialData }: HealthProps) {
           <div className="flex flex-col gap-5">
             <Card>
               <FieldGroup legend="On a normal day, when do you get breathless?">
-                {BREATHLESSNESS_OPTIONS.map((label, index) => (
+                {options.breathlessness.map((option) => (
                   <OptionCard
-                    key={label}
+                    key={option.value}
                     type="radio"
                     compact
                     name="breathless"
-                    label={label}
-                    checked={breathlessness === index}
-                    onChange={() => setBreathlessness(index)}
+                    label={option.label}
+                    checked={breathlessness === Number(option.value)}
+                    onChange={() => setBreathlessness(Number(option.value))}
                   />
                 ))}
                 {validator.current.message("breathlessness", breathlessness < 0 ? "" : breathlessness, "required")}
@@ -181,14 +183,14 @@ export default function Health({ initialData }: HealthProps) {
             </Card>
             <Card>
               <FieldGroup legend="Other conditions (choose all that apply)" itemsClassName="flex flex-wrap gap-2">
-                {CONDITION_OPTIONS.map((condition) => (
+                {options.conditions.map((condition) => (
                   <OptionCard
-                    key={condition}
+                    key={condition.value}
                     type="checkbox"
                     compact
-                    label={condition}
-                    checked={conditions.includes(condition)}
-                    onChange={() => toggle(condition)}
+                    label={condition.label}
+                    checked={conditions.includes(condition.value)}
+                    onChange={() => toggle(condition.value)}
                   />
                 ))}
                 {validator.current.message("other conditions", conditions.join(), "required")}
@@ -198,15 +200,16 @@ export default function Health({ initialData }: HealthProps) {
           <div className="flex flex-col gap-5">
             <Card className="flex flex-col gap-[18px]">
               <FieldGroup legend="Oxygen at home?" itemsClassName="grid gap-2 sm:grid-cols-3">
-                {radios("oxygen", OXYGEN_OPTIONS, oxygen, setOxygen)}
+                {radios("oxygen", options.oxygen, oxygen, setOxygen)}
                 {validator.current.message("oxygen at home", oxygen, "required")}
               </FieldGroup>
               <FieldGroup legend="Smoking" itemsClassName="grid gap-2 sm:grid-cols-3">
-                {radios("smoking", SMOKING_OPTIONS, smoking, setSmoking)}
+                {radios("smoking", options.smoking, smoking, setSmoking)}
                 {validator.current.message("smoking", smoking, "required")}
               </FieldGroup>
             </Card>
             <Card title="Medicines you take" className="flex flex-col gap-3">
+              {!profile.medicines.length && <p className="text-muted">{NO_DATA}</p>}
               <ul className="divide-y divide-line-soft">
                 {profile.medicines.map((item) => (
                   <li key={item.id} className="flex justify-between gap-3 py-3">

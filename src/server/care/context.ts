@@ -2,7 +2,6 @@ import "server-only";
 import { AppError } from "@/server/errors/app-error";
 import { unwrap } from "@/server/patient/context";
 import { daysAgo, dayKey, formatDate } from "@/server/patient/dates";
-import { BASELINE } from "@/utils/constant";
 
 export const NOT_FOUND = "Patient not found.";
 
@@ -77,15 +76,15 @@ export type DayRow = {
   sleep_minutes: number | null;
 };
 
-/** Days of the last 14 that carry at least one of the four baseline readings (BR-22). */
-export const validDays = (rows: DayRow[]) =>
+/** Days of the last `window` that carry at least one of the four baseline readings (BR-22). */
+export const validDays = (rows: DayRow[], window: number) =>
   Math.min(
     rows.filter(
       (row) =>
-        row.day >= daysAgo(BASELINE.WINDOW) &&
+        row.day >= daysAgo(window) &&
         [row.resting_hr, row.spo2_overnight, row.breathing_rate, row.sleep_minutes].some((value) => value !== null),
     ).length,
-    BASELINE.WINDOW,
+    window,
   );
 
 /** An embedded row that belongs to the patient alone may come back as one object or a list. */

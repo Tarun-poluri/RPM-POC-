@@ -12,7 +12,7 @@ import type { StatusProps } from "@/types/components/platform-admin-type";
 import type { Column } from "@/types/components/ui-type";
 import type { FailedMessage } from "@/types/system-type";
 import { forError, forSuccess } from "@/utils/common-service";
-import { STATUS_REFRESH_MS } from "@/utils/constant";
+import { NO_DATA, STATUS_REFRESH_MS } from "@/utils/constant";
 import { newest } from "@/utils/newest";
 import ServiceCard from "./ui/service-card";
 
@@ -97,7 +97,7 @@ export default function Status({ initialData }: StatusProps) {
         {failures.length ? (
           <DataTable columns={columns} rows={failures} rowKey={(message) => message.id} minWidth={600} />
         ) : (
-          <p className="border-t border-line px-5 py-4 text-muted">No failed messages.</p>
+          <p className="border-t border-line px-5 py-4 text-muted">{NO_DATA}</p>
         )}
       </Card>
       {failedTotal > failures.length && (

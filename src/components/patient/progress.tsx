@@ -9,6 +9,7 @@ import CheckinCalendar from "./ui/checkin-calendar";
 import PatientPage from "./ui/patient-page";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { setProgress } from "@/store/reducers/patient-reducer";
+import { NO_DATA } from "@/utils/constant";
 import { newest } from "@/utils/newest";
 import type { ProgressProps } from "@/types/components/patient-type";
 
@@ -34,10 +35,10 @@ export default function Progress({ initialData }: ProgressProps) {
         <div className="flex flex-col gap-5 lg:order-2">
           <Card
             title="Check-ins"
-            aside={<b className="text-lg">{completed} of {days.length} days</b>}
+            aside={completed > 0 && <b className="text-lg">{completed} of {days.length} days</b>}
             className="flex flex-col gap-3.5"
           >
-            <CheckinCalendar days={days} />
+            {completed ? <CheckinCalendar days={days} /> : <p className="text-muted">{NO_DATA}</p>}
           </Card>
           <Notice tone="info">
             The shaded band is your usual range, worked out from your own earlier days. Watch readings
@@ -51,29 +52,34 @@ export default function Progress({ initialData }: ProgressProps) {
         </div>
         <Card title="Watch readings" className="flex flex-col gap-[22px] lg:col-span-2">
           <div className="grid gap-x-8 gap-y-6 md:grid-cols-2">
-          {!trends.length && <p className="text-muted md:col-span-2">No watch readings yet.</p>}
           {trends.map((trend) => (
             <div key={trend.label} className="flex flex-col gap-1.5">
               <div className="flex items-baseline justify-between gap-2.5">
                 <span className="font-semibold">{trend.label}</span>
                 <b className="text-[22px]">{trend.value}</b>
               </div>
-              <TrendChart points={trend.points} band={trend.band} description={trend.description} />
-              <div className="flex items-baseline justify-between gap-2.5">
-                <span className="text-sm text-muted">{trend.usual}</span>
-                <Chip tone={TONES[trend.status]}>{trend.statusLabel}</Chip>
-              </div>
+              {trend.chart && (
+                <>
+                  <TrendChart {...trend.chart} />
+                  <div className="flex items-baseline justify-between gap-2.5">
+                    <span className="text-sm text-muted">{trend.usual}</span>
+                    <Chip tone={TONES[trend.status]}>{trend.statusLabel}</Chip>
+                  </div>
+                </>
+              )}
             </div>
           ))}
-          {steps && (
-            <div className="flex justify-between gap-2.5 border-t border-line-soft pt-4 md:col-span-2">
-              <span className="font-semibold">Steps</span>
+          <div className="flex justify-between gap-2.5 border-t border-line-soft pt-4 md:col-span-2">
+            <span className="font-semibold">Steps</span>
+            {steps ? (
               <span>
                 <b>{steps.average.toLocaleString("en-IN")}</b> a day
                 {steps.previous !== null && ` · earlier ${steps.previous.toLocaleString("en-IN")}`}
               </span>
-            </div>
-          )}
+            ) : (
+              <span className="text-muted">{NO_DATA}</span>
+            )}
+          </div>
           </div>
         </Card>
       </div>

@@ -48,6 +48,9 @@ export const PLATFORM_ADMIN_PATH = {
 export const EMERGENCY_NUMBERS = ["112", "108"];
 export const EMERGENCY_NOTICE = "Not an emergency service - call 112/108";
 
+/** Shown wherever the database holds nothing to show. */
+export const NO_DATA = "No data found";
+
 export const pagePerOptions = [5, 10, 25];
 export const limit = 10;
 
@@ -103,8 +106,6 @@ export const ON_CALL_API = {
   HOLIDAYS: "/api/clinic-admin/on-call/holidays",
   holiday: (day: string) => `/api/clinic-admin/on-call/holidays/${day}`,
 };
-/** A rota day runs from this India time to the same time next day. */
-export const ON_CALL_DAY_STARTS = "09:00";
 /** How many rota days the screen checks for gaps. */
 export const ON_CALL_DAYS_SHOWN = 14;
 export const ON_CALL_SHIFT_MAX_DAYS = 366;
@@ -157,20 +158,8 @@ export const STAFF_ALERT_API = {
   handover: (id: string) => `/api/staff/alerts/${id}/handover`,
   resolve: (id: string) => `/api/staff/alerts/${id}/resolve`,
 };
-/** How an alert can be resolved (BR-51). The database accepts these values only. */
-export const ALERT_OUTCOMES = [
-  { value: "called_no_action", label: "Called patient, no action needed" },
-  { value: "self_management", label: "Advised rescue medicine or self-management plan" },
-  { value: "clinic_visit", label: "Asked to visit the clinic" },
-  { value: "emergency_care", label: "Sent to emergency care" },
-  { value: "false_alarm", label: "False alarm or device problem" },
-  { value: "unreachable", label: "Patient could not be reached" },
-] as const;
-
-/** A baseline needs this many days with watch data out of the last `WINDOW` (BR-23, BR-24). */
+/** Leaving days out of a baseline. The window and the days a baseline needs come from the thresholds version. */
 export const BASELINE = {
-  WINDOW: 14,
-  MIN_DAYS: 10,
   /** Days that can be left out in one go. */
   MAX_EXCLUDED_DAYS: 31,
   REASON_MAX: 200,
@@ -207,16 +196,6 @@ export const LIMIT_REASON_MAX = 200;
 
 /** How often the setup checklist reads the patient's progress. */
 export const CHECKLIST_REFRESH_MS = 5000;
-
-/** What the nurse ticks during the visit (FEAT-10). The database accepts these keys only. */
-export const NURSE_CHECKLIST_ITEMS = [
-  { key: "garmin_phone", label: "Phone runs Garmin Connect", note: "" },
-  { key: "garmin_account", label: "Garmin account created", note: "The patient's own account" },
-  { key: "watch_paired", label: "Watch paired with Garmin Connect", note: "" },
-  { key: "spo2_sleep", label: 'SpO2 set to "During Sleep"', note: "" },
-  { key: "battery_off", label: "Battery optimisation turned off for Garmin Connect", note: "" },
-  { key: "habits", label: "Taught three habits", note: "Daily check-in, charging routine, when to call 112/108" },
-] as const;
 
 /** Staff are signed out after this long without activity (BR-78). The database uses the same limit. */
 export const STAFF_IDLE_LIMIT_MS = 30 * 60 * 1000;
@@ -278,42 +257,6 @@ export const PATIENT_DATA_API = {
   LATEST_CHECKIN: "/api/patient/checkins/latest",
 };
 
-/** Choices offered on the patient forms. `value` is what is stored. */
-export const REMINDER_OPTIONS = [
-  { value: "08:00", label: "8:00 am" },
-  { value: "09:00", label: "9:00 am" },
-  { value: "12:00", label: "12:00 pm" },
-  { value: "19:00", label: "7:00 pm" },
-];
-export const GENDER_OPTIONS = [
-  { value: "female", label: "Female" },
-  { value: "male", label: "Male" },
-  { value: "other", label: "Other" },
-  { value: "undisclosed", label: "Prefer not to say" },
-];
-export const BREATHLESSNESS_OPTIONS = [
-  "Only with hard exercise",
-  "When hurrying or walking uphill",
-  "I walk slower than people my age",
-  "I stop after about 100 metres",
-  "Too breathless to leave the house",
-];
-export const CONDITION_OPTIONS = ["Heart disease", "High blood pressure", "Diabetes", "Asthma", "None of these"];
-export const OXYGEN_OPTIONS = [
-  { value: "no", label: "No" },
-  { value: "some_hours", label: "Some hours" },
-  { value: "most_of_day", label: "Most of the day" },
-];
-export const SMOKING_OPTIONS = [
-  { value: "never", label: "Never" },
-  { value: "stopped", label: "Stopped" },
-  { value: "current", label: "Still smoke" },
-];
-export const BREATHING_OPTIONS = [
-  { value: "same", label: "Same as usual" },
-  { value: "worse", label: "Worse than usual" },
-  { value: "much_worse", label: "Much worse" },
-] as const;
 export const NOTICE_VERSION = "2026-12";
 
 export const ERROR_MESSAGE = {
@@ -341,15 +284,13 @@ export const ALERT_RULES: Record<string, string> = {
   baseline_sleep: "Sleep far shorter than the patient's usual",
 };
 export const ALERT_LEVELS = { urgent: "Urgent", review: "Review" } as const;
-/** What each escalation step tells the person it reaches, before the patient code. */
+/** What each escalation step tells the person it reaches, before the patient code. Timed steps are worded from the clinic's settings. */
 export const NOTIFICATION_STEPS: Record<string, string> = {
   urgent_nurse: "Urgent alert",
   urgent_doctor: "Urgent alert not yet acknowledged",
   urgent_on_call: "Urgent alert not yet acknowledged, sent to you as on call",
   review_nurse: "Review alert",
-  review_doctor: "Review alert not acknowledged by 11 am",
   urgent_repeat: "New check-in on your alert",
-  urgent_reminder: "Your alert is still open 60 minutes after you acknowledged it",
   handover: "Alert handed to you",
 };
 /** How often screens read new notices, and how many of one kind they list at once. */
@@ -359,9 +300,6 @@ export const NOTIFICATION_LIST_LIMIT = 20;
 export const NOTIFICATION_READ_LIMIT = 500;
 /** How long after a check-in it is still listed. */
 export const NOTIFICATION_CHECKIN_DAYS = 7;
-/** A linked watch silent this long gets a sync nudge. Migration `0026` holds the same. */
-export const SYNC_NUDGE_HOURS = 12;
-
 /** The engine needs a look after this long without a heartbeat (BR-98). Migration `0030` holds the same. */
 export const HEARTBEAT_STALE_MS = 2 * 60 * 1000;
 /** A message still queued after this long means the queue needs a look. */
@@ -369,12 +307,11 @@ export const QUEUE_STALE_MS = 5 * 60 * 1000;
 export const STATUS_REFRESH_MS = 30 * 1000;
 export const MESSAGE_CHANNELS: Record<string, string> = { email: "Email" };
 export const ALERT_STATUSES = { open: "Open", acknowledged: "Acknowledged", resolved: "Resolved" } as const;
+/** Worded in full with the limits of the thresholds version. */
 export const TASK_KINDS: Record<string, string> = {
-  data_gap: "No watch data for 24 hours",
-  missed_checkins: "No check-in for 2 days or more",
+  data_gap: "No watch data",
+  missed_checkins: "No check-in",
 };
-/** The pilot's targets, shown beside the dashboard's figures (PRD 1.4). */
-export const RESPONSE_TARGETS = { ACK_MINUTES: 10, ACK_PERCENT: 90, FALSE_ALARM_PERCENT: 30 };
 /** How many of a patient's alerts their page lists. */
 export const ALERT_LIST_LIMIT = 20;
 

@@ -10,7 +10,7 @@ import { loadToday } from "@/store/actions/today-action";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { cn } from "@/utils/class-names";
 import { forError } from "@/utils/common-service";
-import { ALERT_LEVELS, NOTIFICATION_REFRESH_MS, alertPath, patientPath } from "@/utils/constant";
+import { ALERT_LEVELS, NO_DATA, NOTIFICATION_REFRESH_MS, alertPath, patientPath } from "@/utils/constant";
 import { newest } from "@/utils/newest";
 import type { TodayProps } from "@/types/components/staff-type";
 import type { TodayAlert, TodayTask, UnlinkedPatient } from "@/types/today-type";
@@ -67,7 +67,7 @@ const unlinkedItem = (patient: UnlinkedPatient, basePath: string) => ({
   name: patient.name,
   meta: patient.meta,
   reason: "Watch not linked",
-  detail: patient.lastWatchData ? `Last watch data ${patient.lastWatchData}` : "No watch data yet",
+  detail: `Last watch data: ${patient.lastWatchData ?? NO_DATA}`,
   status: <EmailLink email={patient.email} />,
   action: { label: "View patient", href: patientPath(basePath, patient.patientId), variant: "ghost" as const },
 });
@@ -137,7 +137,7 @@ export default function Today({ initialData, basePath }: TodayProps) {
       )}
       <PageHeader
         title="Today"
-        subtitle={`${data.date} · ${data.teamName} · working hours 9:00–18:00, Monday to Friday`}
+        subtitle={`${data.date} · ${data.teamName} · ${data.workingHours}`}
         action={<p className="text-sm text-muted">{isLoading ? "Updating…" : `Updated ${data.updatedAt}`}</p>}
       />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
@@ -160,7 +160,7 @@ export default function Today({ initialData, basePath }: TodayProps) {
                 <QueueRow key={alert.id} item={alertItem(alert, basePath)} />
               ))}
             {!count(level) && (
-              <p className="border-t border-line-soft px-5 py-4 text-muted">No open {ALERT_LEVELS[level]} alerts.</p>
+              <p className="border-t border-line-soft px-5 py-4 text-muted">{NO_DATA}</p>
             )}
           </section>
         ))}
@@ -172,7 +172,7 @@ export default function Today({ initialData, basePath }: TodayProps) {
           {data.tasks.map((task) => (
             <QueueRow key={task.id} item={taskItem(task, basePath)} />
           ))}
-          {!data.tasks.length && <p className="border-t border-line-soft px-5 py-4 text-muted">No open tasks.</p>}
+          {!data.tasks.length && <p className="border-t border-line-soft px-5 py-4 text-muted">{NO_DATA}</p>}
         </section>
         <section aria-label="Watch not linked">
           <h2 className="flex items-center gap-2.5 border-t border-line bg-surface px-5 py-3.5 text-[15px] font-bold">
@@ -183,7 +183,7 @@ export default function Today({ initialData, basePath }: TodayProps) {
             <QueueRow key={patient.patientId} item={unlinkedItem(patient, basePath)} />
           ))}
           {!data.unlinked.length && (
-            <p className="border-t border-line-soft px-5 py-4 text-muted">Every monitored patient is linked.</p>
+            <p className="border-t border-line-soft px-5 py-4 text-muted">{NO_DATA}</p>
           )}
         </section>
       </Card>

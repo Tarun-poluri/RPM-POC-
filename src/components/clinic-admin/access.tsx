@@ -15,7 +15,7 @@ import type { AuditRow } from "@/types/audit-type";
 import type { AccessProps } from "@/types/components/clinic-admin-type";
 import type { Column } from "@/types/components/ui-type";
 import { forError } from "@/utils/common-service";
-import { PATIENT_CODE_PATTERN } from "@/utils/constant";
+import { NO_DATA, PATIENT_CODE_PATTERN } from "@/utils/constant";
 import { newest } from "@/utils/newest";
 
 const COLUMNS: Column<AuditRow>[] = [
@@ -117,7 +117,7 @@ export default function Access({ initialData }: AccessProps) {
         {entries.length ? (
           <DataTable columns={COLUMNS} rows={entries} rowKey={(entry) => entry.id} minWidth={680} />
         ) : (
-          <p className="px-5 pb-5 text-muted">{code ? `No entries for ${code}.` : "No entries."}</p>
+          <p className="px-5 pb-5 text-muted">{NO_DATA}</p>
         )}
         {(page > 1 || hasOlder) && (
           <div className="flex flex-wrap items-center gap-2.5 border-t border-line-soft px-5 py-3">

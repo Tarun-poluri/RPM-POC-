@@ -1,11 +1,14 @@
 import type { BaselineStatusProps } from "@/types/components/staff-type";
-import { BASELINE } from "@/utils/constant";
+import { NO_DATA } from "@/utils/constant";
 
 /** Whether there is a baseline yet, and how much recent watch data there is for one. */
-export default function BaselineStatus({ validDays, isActive }: BaselineStatusProps) {
+export default function BaselineStatus({ validDays, windowDays, isActive }: BaselineStatusProps) {
+  if (!isActive && !validDays) {
+    return <span>{NO_DATA}</span>;
+  }
   return (
     <span>
-      {isActive ? "Baseline active" : "Baseline building"}: {validDays} of {BASELINE.WINDOW}
+      {isActive ? "Baseline active" : "Baseline building"}: {validDays} of {windowDays}
     </span>
   );
 }

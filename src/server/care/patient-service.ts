@@ -1,5 +1,7 @@
 import "server-only";
 import { AppError } from "@/server/errors/app-error";
+import { activeValues, labelOf, readLookups } from "@/server/clinic/lookups";
+import { readCareRules } from "@/server/clinic/settings";
 import { writeAudit } from "@/server/staff/audit";
 import { requireClinician } from "@/server/staff/context";
 import type {
@@ -9,27 +11,13 @@ import type {
   PatientDetail,
   PatientList,
 } from "@/types/staff-patient-type";
-import {
-  ALERT_LIST_LIMIT,
-  ALERT_RULES,
-  BASELINE,
-  BREATHING_OPTIONS,
-  BREATHLESSNESS_OPTIONS,
-  GENDER_OPTIONS,
-  OXYGEN_OPTIONS,
-  REMINDER_OPTIONS,
-  SMOKING_OPTIONS,
-} from "@/utils/constant";
+import { ALERT_LIST_LIMIT, ALERT_RULES, NO_DATA } from "@/utils/constant";
 import { formatDuration } from "@/utils/format";
 import { toAlert, toTask, type AlertRow, type TaskRow } from "./alerts";
 import { readBaseline } from "./baseline-service";
 import { NOT_FOUND, ageOn, careData, dayLabel, formatWhen, patientId, validDays, one } from "./context";
 
 const DAY_COLUMNS = "day, resting_hr, spo2_overnight, breathing_rate, sleep_minutes, steps";
-
-const labelOf = (options: readonly { value: string; label: string }[], value: string | null) =>
-  options.find((option) => option.value === value)?.label ?? "Not entered";
-
 
 type LinkRow = { linked: boolean; last_synced_at: string | null };
 
@@ -64,6 +52,7 @@ type WatchRow = {
 /** The care team's patients, with when each was last heard from. Row-level security picks them. */
 export async function listPatients(): Promise<PatientList> {
   const { supabase, careTeamId } = await requireClinician();
+  const [lookups, rules] = await Promise.all([readLookups(supabase), readCareRules(supabase)]);
   const [team, patients] = await Promise.all([
     supabase.from("rpm_care_teams").select("name").eq("id", careTeamId).single(),
     supabase
@@ -76,11 +65,13 @@ export async function listPatients(): Promise<PatientList> {
       .order("created_at", { referencedTable: "rpm_checkins", ascending: false })
       .limit(1, { referencedTable: "rpm_checkins" })
       .order("day", { referencedTable: "rpm_watch_daily", ascending: false })
-      .limit(BASELINE.WINDOW, { referencedTable: "rpm_watch_daily" }),
+      .limit(rules.windowDays, { referencedTable: "rpm_watch_daily" }),
   ]);
 
   return {
     teamName: careData(team)!.name,
+    windowDays: rules.windowDays,
+    minDays: rules.minDays,
     patients: careData(patients)!.map((row) => {
       const checkin = row.rpm_checkins[0] as { created_at: string; breathing: string } | undefined;
       const days = row.rpm_watch_daily as WatchRow[];
@@ -92,10 +83,10 @@ export async function listPatients(): Promise<PatientList> {
         age: ageOn(row.date_of_birth),
         lastCheckin: checkin ? formatWhen(checkin.created_at) : null,
         checkinNote:
-          checkin && checkin.breathing !== "same" ? `Breathing: ${labelOf(BREATHING_OPTIONS, checkin.breathing)}` : "",
+          checkin && checkin.breathing !== "same" ? `Breathing: ${labelOf(lookups.breathing, checkin.breathing)}` : "",
         lastWatchData: lastData(link, days),
         isLinked: link?.linked ?? false,
-        validDays: validDays(days),
+        validDays: validDays(days, rules.windowDays),
         isBaselineActive: row.rpm_baselines.length > 0,
         isSettingUp: !row.onboarded_at,
       };
@@ -113,6 +104,7 @@ const limitsLabel = (own: { rule: string }[]) =>
 export async function getPatient(rawId: string): Promise<PatientDetail> {
   const id = patientId(rawId);
   const { supabase } = await requireClinician();
+  const [lookups, rules] = await Promise.all([readLookups(supabase), readCareRules(supabase)]);
   const patient = careData(
     await supabase
       .from("rpm_patients")
@@ -132,9 +124,9 @@ export async function getPatient(rawId: string): Promise<PatientDetail> {
       .eq("id", id)
       .order("created_at", { referencedTable: "rpm_medicines" })
       .order("created_at", { referencedTable: "rpm_checkins", ascending: false })
-      .limit(BASELINE.WINDOW, { referencedTable: "rpm_checkins" })
+      .limit(rules.windowDays, { referencedTable: "rpm_checkins" })
       .order("day", { referencedTable: "rpm_watch_daily", ascending: false })
-      .limit(BASELINE.WINDOW, { referencedTable: "rpm_watch_daily" })
+      .limit(rules.windowDays, { referencedTable: "rpm_watch_daily" })
       .order("opened_at", { referencedTable: "rpm_alerts", ascending: false })
       .limit(ALERT_LIST_LIMIT, { referencedTable: "rpm_alerts" })
       .is("rpm_tasks.closed_at", null)
@@ -175,14 +167,14 @@ export async function getPatient(rawId: string): Promise<PatientDetail> {
     lastWatchData: lastData(link, days),
     baseline: await readBaseline(supabase, id),
     limits: limitsLabel(patient.rpm_patient_thresholds as { rule: string }[]),
-    alerts: (patient.rpm_alerts as unknown as AlertRow[]).map(toAlert),
-    tasks: (patient.rpm_tasks as TaskRow[]).map(toTask),
+    alerts: (patient.rpm_alerts as unknown as AlertRow[]).map((row) => toAlert(row, lookups)),
+    tasks: (patient.rpm_tasks as TaskRow[]).map((row) => toTask(row, rules)),
     details: [
       { label: "Date of birth", value: patient.date_of_birth ? dayLabel(patient.date_of_birth) + " " + patient.date_of_birth.slice(0, 4) : "Not entered" },
-      { label: "Gender", value: labelOf(GENDER_OPTIONS, patient.gender) },
+      { label: "Gender", value: labelOf(lookups.gender, patient.gender) },
       { label: "City or town", value: patient.city || "Not entered" },
       { label: "Email", value: patient.email || "Not entered" },
-      { label: "Reminder time", value: labelOf(REMINDER_OPTIONS, patient.reminder_time.slice(0, 5)) },
+      { label: "Reminder time", value: labelOf(lookups.reminder_time, patient.reminder_time.slice(0, 5)) },
       { label: "Doctor", value: doctor?.full_name ?? "Not assigned" },
       { label: "Watch on loan", value: patient.watch_loan || "Not entered" },
       {
@@ -194,10 +186,10 @@ export async function getPatient(rawId: string): Promise<PatientDetail> {
     ],
     health: health
       ? [
-          { label: "Gets breathless", value: BREATHLESSNESS_OPTIONS[health.breathlessness] ?? "Not entered" },
+          { label: "Gets breathless", value: labelOf(lookups.breathlessness, String(health.breathlessness)) },
           { label: "Other conditions", value: health.conditions.join(", ") },
-          { label: "Oxygen at home", value: labelOf(OXYGEN_OPTIONS, health.oxygen) },
-          { label: "Smoking", value: labelOf(SMOKING_OPTIONS, health.smoking) },
+          { label: "Oxygen at home", value: labelOf(lookups.oxygen, health.oxygen) },
+          { label: "Smoking", value: labelOf(lookups.smoking, health.smoking) },
           { label: "Last changed", value: formatWhen(health.updated_at) },
         ]
       : [],
@@ -209,7 +201,7 @@ export async function getPatient(rawId: string): Promise<PatientDetail> {
       id: row.id,
       at: formatWhen(row.created_at),
       answers: [
-        `Breathing: ${labelOf(BREATHING_OPTIONS, row.breathing)}`,
+        `Breathing: ${labelOf(lookups.breathing, row.breathing, NO_DATA)}`,
         `phlegm changed: ${yesNo(row.phlegm_changed)}`,
         `rescue inhaler more: ${yesNo(row.inhaler_more)}`,
         `fever: ${yesNo(row.fever)}`,
@@ -231,6 +223,7 @@ export async function getPatient(rawId: string): Promise<PatientDetail> {
 
 export async function getNewPatientOptions(): Promise<NewPatientOptions> {
   const { supabase, careTeamId } = await requireClinician();
+  const lookups = await readLookups(supabase);
   const [team, doctors] = await Promise.all([
     supabase.from("rpm_care_teams").select("name").eq("id", careTeamId).single(),
     supabase
@@ -244,7 +237,14 @@ export async function getNewPatientOptions(): Promise<NewPatientOptions> {
   return {
     careTeam: careData(team)!.name,
     doctors: careData(doctors)!.map((row) => ({ id: row.id, name: row.full_name })),
+    reminderTimes: lookups.reminder_time.filter((option) => option.isActive),
   };
+}
+
+/** The reminder times a new patient may be given, for the endpoint's check. */
+export async function reminderTimes() {
+  const { supabase } = await requireClinician();
+  return activeValues((await readLookups(supabase)).reminder_time);
 }
 
 /** Only while the patient has no login; the database checks that and records the change. */

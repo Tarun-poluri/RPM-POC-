@@ -1,6 +1,9 @@
 import "server-only";
 import type { StaffAlert, StaffTask } from "@/types/staff-patient-type";
-import { ALERT_OUTCOMES, ALERT_RULES, BREATHING_OPTIONS, TASK_KINDS } from "@/utils/constant";
+import { labelOf } from "@/server/clinic/lookups";
+import { taskText } from "@/server/clinic/settings";
+import type { CareRules, Lookups } from "@/types/clinic-type";
+import { ALERT_RULES, NO_DATA } from "@/utils/constant";
 import { formatDuration } from "@/utils/format";
 import { dayLabel, formatWhen } from "./context";
 
@@ -44,8 +47,8 @@ export type TaskRow = { id: string; kind: string; since: string };
 const yesNo = (value?: boolean) => (value ? "yes" : "no");
 const istDay = (value: string) => new Date(value).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
 
-function checkinValues(details: Details) {
-  const breathing = BREATHING_OPTIONS.find((option) => option.value === details.breathing)?.label;
+function checkinValues(details: Details, lookups: Lookups) {
+  const breathing = labelOf(lookups.breathing, details.breathing, NO_DATA);
   return [
     `Breathing: ${breathing}`,
     `phlegm changed: ${yesNo(details.phlegmChanged)}`,
@@ -82,7 +85,7 @@ function watchValues(rule: string, details: Details) {
     .join(" · ");
 }
 
-export function toAlert(row: AlertRow): StaffAlert {
+export function toAlert(row: AlertRow, lookups: Lookups): StaffAlert {
   const isWatch = !!row.details.readings;
   let source = row.threshold_source === "patient" ? "Limits set for this patient" : "Clinic default limits";
   if (row.details.median !== undefined) {
@@ -95,7 +98,7 @@ export function toAlert(row: AlertRow): StaffAlert {
     level: row.level,
     status: row.status,
     rule: ALERT_RULES[row.rule] ?? row.rule,
-    values: isWatch ? watchValues(row.rule, row.details) : checkinValues(row.details),
+    values: isWatch ? watchValues(row.rule, row.details) : checkinValues(row.details, lookups),
     window: isWatch
       ? `${dayLabel(istDay(row.window_start))} to ${dayLabel(istDay(row.window_end))}`
       : formatWhen(row.window_end),
@@ -103,12 +106,12 @@ export function toAlert(row: AlertRow): StaffAlert {
     openedAt: formatWhen(row.opened_at),
     raisedAt: raised.length ? formatWhen(raised.sort().at(-1)!) : null,
     owner: row.owner?.full_name ?? null,
-    outcome: ALERT_OUTCOMES.find((item) => item.value === row.outcome)?.label ?? null,
+    outcome: row.outcome ? labelOf(lookups.alert_outcome, row.outcome, row.outcome) : null,
   };
 }
 
-export const toTask = (row: TaskRow): StaffTask => ({
+export const toTask = (row: TaskRow, rules: CareRules): StaffTask => ({
   id: row.id,
-  label: TASK_KINDS[row.kind] ?? row.kind,
+  label: taskText(row.kind, rules),
   since: dayLabel(row.since),
 });

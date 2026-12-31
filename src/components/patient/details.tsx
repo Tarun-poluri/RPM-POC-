@@ -9,7 +9,7 @@ import { SelectField, TextField } from "@/components/ui/form-field";
 import Notice from "@/components/ui/notice";
 import { saveDetails } from "@/store/actions/patient-action";
 import { forError, forSuccess } from "@/utils/common-service";
-import { GENDER_OPTIONS, PATIENT_PATH, REMINDER_OPTIONS, AGE, LIMITS } from "@/utils/constant";
+import { PATIENT_PATH, AGE, LIMITS } from "@/utils/constant";
 import PatientPage from "./ui/patient-page";
 import StepProgress from "./ui/step-progress";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
@@ -136,9 +136,9 @@ export default function Details({ initialData }: DetailsProps) {
               <SelectField
                 label="Gender"
                 onBlur={() => validator.current.showMessageFor("gender")}
-                options={[CHOOSE, ...GENDER_OPTIONS.map((option) => option.label)]}
-                value={labelOf(GENDER_OPTIONS, form.gender)}
-                onChange={(event) => set("gender")(valueOf(GENDER_OPTIONS, event.target.value))}
+                options={[CHOOSE, ...profile.options.genders.map((option) => option.label)]}
+                value={labelOf(profile.options.genders, form.gender)}
+                onChange={(event) => set("gender")(valueOf(profile.options.genders, event.target.value))}
                 hint={validator.current.message("gender", form.gender, "required")}
               />
             </div>
@@ -152,9 +152,9 @@ export default function Details({ initialData }: DetailsProps) {
             <TextField label="Email" value={profile.email} readOnly hint="You sign in with this email." />
             <SelectField
               label="Daily reminder time"
-              options={REMINDER_OPTIONS.map((option) => option.label)}
-              value={labelOf(REMINDER_OPTIONS, form.reminderTime)}
-              onChange={(event) => set("reminderTime")(valueOf(REMINDER_OPTIONS, event.target.value))}
+              options={profile.options.reminderTimes.map((option) => option.label)}
+              value={labelOf(profile.options.reminderTimes, form.reminderTime)}
+              onChange={(event) => set("reminderTime")(valueOf(profile.options.reminderTimes, event.target.value))}
             />
           </Card>
           <Card className="flex flex-col gap-4">

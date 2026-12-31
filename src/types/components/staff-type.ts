@@ -2,6 +2,7 @@ import type { AlertColleague, AlertDetail } from "@/types/staff-alert-type";
 import type { TodayData, TodayMetrics } from "@/types/today-type";
 import type { BaselineMeasure, NewPatientOptions, PatientBaseline, PatientDetail, PatientList, PatientSetup } from "@/types/staff-patient-type";
 import type { Tone } from "@/types/ui-type";
+import type { LookupOption } from "@/types/clinic-type";
 
 export interface AddPatientProps {
   options: NewPatientOptions;
@@ -32,8 +33,9 @@ export interface LinkStatusProps {
 }
 
 export interface BaselineStatusProps {
-  /** Days with watch data in the last 14. */
+  /** Days with watch data in the baseline window. */
   validDays: number;
+  windowDays: number;
   isActive: boolean;
 }
 
@@ -94,6 +96,7 @@ export interface AlertDetailProps {
 
 export interface ResolveFormProps {
   alertId: string;
+  outcomes: LookupOption[];
 }
 
 export interface HandoverFormProps {

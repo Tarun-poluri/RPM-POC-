@@ -138,7 +138,7 @@ test("the scenario screen shows the newest stored run", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Scenario tests" })).toBeVisible();
   await expect(page.getByText("Sample data")).toHaveCount(0);
   if (!run) {
-    await expect(page.getByText("No run has been stored yet.")).toBeVisible();
+    await expect(page.getByText("No data found")).toBeVisible();
     return;
   }
   await expect(page.getByText(`${run.passed} of ${run.passed + run.failed} passed`)).toBeVisible();

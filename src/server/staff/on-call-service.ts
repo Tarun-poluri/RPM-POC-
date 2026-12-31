@@ -1,13 +1,14 @@
 import "server-only";
 import { AppError } from "@/server/errors/app-error";
+import { readSettings, shortTime, spokenTime, workingDaysText } from "@/server/clinic/settings";
 import { unwrap } from "@/server/patient/context";
 import { writeAudit } from "@/server/staff/audit";
 import { requireClinicAdmin } from "@/server/staff/context";
 import type { createClient } from "@/server/supabase";
+import type { ClinicSettings } from "@/types/clinic-type";
 import type { OnCallData, OnCallDay } from "@/types/on-call-type";
 import {
   HOLIDAY_NAME_LIMIT,
-  ON_CALL_DAY_STARTS,
   ON_CALL_DAYS_SHOWN,
   ON_CALL_SHIFT_MAX_DAYS,
   STAFF_ROLE_LABELS,
@@ -37,9 +38,26 @@ const noon = (day: string) => Date.parse(`${day}T12:00${OFFSET}`);
 /** A real calendar day: "2027-02-30" is refused rather than read as March. */
 const isDay = (value: string) => DAY.test(value) && !Number.isNaN(noon(value)) && istDay(noon(value)) === value;
 
+/** The Urgent steps as the engine takes them, with the short ones of demo teams where there are any. */
+function urgentSteps(settings: ClinicSettings, hasDemoTeam: boolean) {
+  const step = (minutes: number, demoMinutes: number, who: string) => ({
+    time: `${minutes} min`,
+    who: hasDemoTeam ? `${who} (demo teams: ${demoMinutes} min)` : who,
+  });
+  return [
+    { time: "0 min", who: "Nurse of the patient's care team" },
+    step(settings.urgentDoctorMinutes, settings.demoUrgentDoctorMinutes, "Doctor of the patient's care team"),
+    step(settings.urgentOnCallMinutes, settings.demoUrgentOnCallMinutes, "Whoever is on call"),
+  ];
+}
+
 async function readOnCall(supabase: Client): Promise<OnCallData> {
   const now = Date.now();
   const today = istDay(now);
+  const [settings, demoTeams] = await Promise.all([
+    readSettings(supabase),
+    supabase.from("rpm_care_teams").select("id").eq("is_demo", true).limit(1),
+  ]);
   const [staffRows, shiftRows, holidayRows] = await Promise.all([
     supabase.from("rpm_staff").select("id, full_name, email, role, status").order("full_name"),
     supabase
@@ -75,8 +93,8 @@ async function readOnCall(supabase: Client): Promise<OnCallData> {
     },
   );
 
-  // Before 09:00 the running shift still belongs to the day before.
-  const firstStart = Date.parse(`${today}T${ON_CALL_DAY_STARTS}${OFFSET}`);
+  // Before the rota day starts, the running shift still belongs to the day before.
+  const firstStart = Date.parse(`${today}T${settings.onCallDayStarts}${OFFSET}`);
   const first = firstStart > now ? firstStart - DAY_MS : firstStart;
   const days: OnCallDay[] = Array.from({ length: ON_CALL_DAYS_SHOWN }, (_, index) => {
     const start = first + index * DAY_MS;
@@ -97,6 +115,10 @@ async function readOnCall(supabase: Client): Promise<OnCallData> {
   return {
     onCallNow,
     days,
+    dayStarts: settings.onCallDayStarts,
+    workingHours: `${workingDaysText(settings.workingDays)}, ${shortTime(settings.workingStarts)} to ${shortTime(settings.workingEnds)}`,
+    urgentSteps: urgentSteps(settings, !!unwrap(demoTeams)!.length),
+    reviewDoctorAt: { time: settings.reviewDoctorAt, words: spokenTime(settings.reviewDoctorAt) },
     shifts: shifts.map((shift) => ({
       id: shift.id,
       name: shift.name,

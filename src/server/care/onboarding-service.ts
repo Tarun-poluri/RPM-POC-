@@ -1,9 +1,9 @@
 import "server-only";
 import { AppError } from "@/server/errors/app-error";
+import { active, activeValues, labelOf, readLookups } from "@/server/clinic/lookups";
 import { writeAudit } from "@/server/staff/audit";
 import { requireClinician } from "@/server/staff/context";
 import type { Onboarding, PatientSetup } from "@/types/staff-patient-type";
-import { NURSE_CHECKLIST_ITEMS, REMINDER_OPTIONS } from "@/utils/constant";
 import { NOT_FOUND, ageOn, careData, formatWhen, patientId } from "./context";
 
 type Client = Awaited<ReturnType<typeof requireClinician>>["supabase"];
@@ -29,6 +29,7 @@ async function findPatient(supabase: Client, id: string) {
 /** Where the checklist stands: the patient's own steps are read, the nurse's are what was ticked. */
 async function readOnboarding(supabase: Client, patient: Awaited<ReturnType<typeof findPatient>>): Promise<Onboarding> {
   const mine = (table: string, columns: string) => supabase.from(table).select(columns).eq("patient_id", patient.id);
+  const lookups = await readLookups(supabase);
   const [consents, health, link, reading, ticked] = await Promise.all([
     mine("rpm_consents", "kind").is("withdrawn_at", null),
     mine("rpm_health_profiles", "patient_id").maybeSingle(),
@@ -58,7 +59,7 @@ async function readOnboarding(supabase: Client, patient: Awaited<ReturnType<type
         "The patient doesn't leave until data arrives.",
       ),
     ],
-    nurse: NURSE_CHECKLIST_ITEMS.map((item) => step(item.key, item.label, done.has(item.key), item.note)),
+    nurse: active(lookups.checklist_item).map((item) => ({ ...item, key: item.value })).map((item) => step(item.key, item.label, done.has(item.key), item.note)),
     isFinished: !!patient.onboarded_at,
     fetchedAt: Date.now(),
   };
@@ -75,6 +76,7 @@ export async function getPatientSetup(rawId: string): Promise<PatientSetup> {
   const id = patientId(rawId);
   const { supabase } = await requireClinician();
   const patient = await findPatient(supabase, id);
+  const lookups = await readLookups(supabase);
   const [onboarding, link] = await Promise.all([
     readOnboarding(supabase, patient),
     supabase
@@ -99,10 +101,7 @@ export async function getPatientSetup(rawId: string): Promise<PatientSetup> {
     details: [
       { label: "Email", value: patient.email || "Not entered" },
       { label: "Age", value: age === null ? "Not entered" : String(age) },
-      {
-        label: "Reminder time",
-        value: REMINDER_OPTIONS.find((item) => item.value === patient.reminder_time.slice(0, 5))?.label ?? "Not entered",
-      },
+      { label: "Reminder time", value: labelOf(lookups.reminder_time, patient.reminder_time.slice(0, 5)) },
       { label: "Care team", value: team?.name ?? "" },
       { label: "Doctor", value: doctor?.full_name ?? "Not assigned" },
       { label: "Watch on loan", value: patient.watch_loan || "Not entered" },
@@ -112,9 +111,15 @@ export async function getPatientSetup(rawId: string): Promise<PatientSetup> {
   };
 }
 
-export async function setOnboardingItem(rawId: string, item: string, done: boolean): Promise<Onboarding> {
+export async function setOnboardingItem(rawId: string, item: unknown, done: unknown): Promise<Onboarding> {
   const id = patientId(rawId);
   const { supabase } = await requireClinician();
+  if (!activeValues((await readLookups(supabase)).checklist_item).includes(item as string)) {
+    throw new AppError(400, "Checklist item is required");
+  }
+  if (typeof done !== "boolean") {
+    throw new AppError(400, "Done is required");
+  }
   careData(await supabase.rpc("rpm_set_onboarding_item", { p_patient_id: id, p_item: item, p_done: done }));
   return readOnboarding(supabase, await findPatient(supabase, id));
 }

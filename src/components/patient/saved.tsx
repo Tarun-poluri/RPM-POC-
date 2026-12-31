@@ -5,7 +5,7 @@ import Card from "@/components/ui/card";
 import KeyValueList from "@/components/ui/key-value-list";
 import Notice from "@/components/ui/notice";
 import StatusIcon from "@/components/ui/status-icon";
-import { PATIENT_PATH } from "@/utils/constant";
+import { NO_DATA, PATIENT_PATH } from "@/utils/constant";
 import PatientPage from "./ui/patient-page";
 import StepActions from "./ui/step-actions";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
@@ -28,7 +28,7 @@ export default function Saved({ initialData }: SavedProps) {
       {hasCheckin && <StatusIcon status="success" label="Saved" size={64} />}
       <div>
         <h1 className="text-[34px] font-bold leading-[1.1]">
-          {hasCheckin ? "Thank you. Your check-in is saved." : "No check-in yet"}
+          {hasCheckin ? "Thank you. Your check-in is saved." : NO_DATA}
         </h1>
         {hasCheckin && <p className="mt-2 text-lg text-muted">Your care team can see it.</p>}
       </div>

@@ -1,4 +1,6 @@
 import "server-only";
+import { readLookups } from "@/server/clinic/lookups";
+import { readCareRules, readSettings, shortTime, workingDaysText } from "@/server/clinic/settings";
 import { formatDate, dayKey } from "@/server/patient/dates";
 import { requireClinician } from "@/server/staff/context";
 import type { TodayData, TodayMetrics } from "@/types/today-type";
@@ -23,6 +25,11 @@ const meta = (patient: PatientRow) => {
 /** The care team's open work and response figures. Row-level security picks the rows. */
 export async function getToday(): Promise<TodayData> {
   const { supabase, member, careTeamId } = await requireClinician();
+  const [lookups, rules, settings] = await Promise.all([
+    readLookups(supabase),
+    readCareRules(supabase),
+    readSettings(supabase),
+  ]);
   const [team, alerts, tasks, monitored, resolved, metrics] = await Promise.all([
     supabase.from("rpm_care_teams").select("name").eq("id", careTeamId).single(),
     supabase
@@ -59,9 +66,10 @@ export async function getToday(): Promise<TodayData> {
     updatedAt: formatWhen(now.toISOString()),
     date: formatDate(now, { weekday: "long", day: "numeric", month: "long" }),
     teamName: careData(team)!.name,
+    workingHours: `working hours ${shortTime(settings.workingStarts)}–${shortTime(settings.workingEnds)}, ${workingDaysText(settings.workingDays)}`,
     alerts: (careData(alerts) as unknown as OpenAlert[])
       .map((row) => {
-        const alert = toAlert(row);
+        const alert = toAlert(row, lookups);
         return {
           id: alert.id,
           level: alert.level,
@@ -83,7 +91,7 @@ export async function getToday(): Promise<TodayData> {
           Number(a.status === "acknowledged") - Number(b.status === "acknowledged"),
       ),
     tasks: (careData(tasks) as unknown as OpenTask[]).map((row) => {
-      const task = toTask(row);
+      const task = toTask(row, rules);
       return {
         id: task.id,
         patientId: row.patient_id,
@@ -111,6 +119,14 @@ export async function getToday(): Promise<TodayData> {
     }),
     monitored: patients.length,
     resolvedToday: resolved.count ?? 0,
-    metrics: { ...figures, rules: figures.rules.map((row) => ({ ...row, label: ALERT_RULES[row.rule] ?? row.rule })) },
+    metrics: {
+      ...figures,
+      rules: figures.rules.map((row) => ({ ...row, label: ALERT_RULES[row.rule] ?? row.rule })),
+      targets: {
+        ackMinutes: settings.ackTargetMinutes,
+        ackPercent: settings.ackTargetPercent,
+        falseAlarmPercent: settings.falseAlarmTargetPercent,
+      },
+    },
   };
 }

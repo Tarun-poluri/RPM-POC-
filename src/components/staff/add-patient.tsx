@@ -15,12 +15,9 @@ import type { NewPatientInput } from "@/types/staff-patient-type";
 import { forError, forSuccess } from "@/utils/common-service";
 import {
   NEW_PATIENT_CODE_PATTERN,
-  REMINDER_OPTIONS,
   patientSetupPath,
   AGE,
 } from "@/utils/constant";
-
-const DEFAULT_REMINDER = "09:00";
 
 /** YYYY-MM-DD of the day `years` years before today, in India. */
 const yearsAgo = (years: number) => {
@@ -64,7 +61,7 @@ export default function AddPatient({ options, basePath }: AddPatientProps) {
     name: "",
     email: "",
     dateOfBirth: "",
-    reminderTime: DEFAULT_REMINDER,
+    reminderTime: (options.reminderTimes.find((option) => option.isDefault) ?? options.reminderTimes[0])?.value ?? "",
     // With one doctor there is nothing to choose.
     doctorId: options.doctors.length === 1 ? options.doctors[0].id : "",
     watchLoan: "",
@@ -148,10 +145,10 @@ export default function AddPatient({ options, basePath }: AddPatientProps) {
             <SelectField
               label="Reminder time"
               onBlur={() => validator.current.showMessageFor("reminder time")}
-              options={REMINDER_OPTIONS.map((option) => option.label)}
-              value={REMINDER_OPTIONS.find((option) => option.value === form.reminderTime)?.label}
+              options={options.reminderTimes.map((option) => option.label)}
+              value={options.reminderTimes.find((option) => option.value === form.reminderTime)?.label}
               onChange={(event) =>
-                set("reminderTime", REMINDER_OPTIONS.find((option) => option.label === event.target.value)!.value)
+                set("reminderTime", options.reminderTimes.find((option) => option.label === event.target.value)!.value)
               }
               hint={validator.current.message("reminder time", form.reminderTime, "required")}
             />

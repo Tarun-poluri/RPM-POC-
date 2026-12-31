@@ -1,3 +1,4 @@
+import type { LookupOption } from "./clinic-type";
 import type { BaselineMeasure, StaffAlert } from "./staff-patient-type";
 
 export type AlertColleague = { id: string; name: string; role: string };
@@ -24,6 +25,8 @@ export type AlertDetail = Omit<StaffAlert, "owner" | "outcome"> & {
   minutesToAcknowledge: number | null;
   resolution: { outcome: string; note: string; at: string } | null;
   history: AlertHistoryItem[];
+  /** How this alert can be resolved. */
+  outcomes: LookupOption[];
   /** Who the alert can be handed to. */
   colleagues: AlertColleague[];
   measures: BaselineMeasure[];

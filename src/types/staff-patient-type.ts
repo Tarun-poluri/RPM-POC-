@@ -1,4 +1,5 @@
 import type { LIMIT_RULES } from "@/utils/constant";
+import type { LookupOption } from "./clinic-type";
 import type { Trend } from "./ui-type";
 
 /** One row of a care team's patient list. */
@@ -12,17 +13,22 @@ export type PatientListItem = {
   checkinNote: string;
   lastWatchData: string | null;
   isLinked: boolean;
-  /** Days with watch data in the last 14. */
+  /** Days with watch data in the baseline window. */
   validDays: number;
   /** At least one measurement has a baseline. */
   isBaselineActive: boolean;
   isSettingUp: boolean;
 };
 
-export type PatientList = { teamName: string; patients: PatientListItem[] };
+/** `windowDays` and `minDays`: what a baseline needs, from the thresholds version. */
+export type PatientList = { teamName: string; windowDays: number; minDays: number; patients: PatientListItem[] };
 
 /** What the add-patient form offers. */
-export type NewPatientOptions = { careTeam: string; doctors: { id: string; name: string }[] };
+export type NewPatientOptions = {
+  careTeam: string;
+  doctors: { id: string; name: string }[];
+  reminderTimes: LookupOption[];
+};
 
 /** What the add-patient form sends. */
 export type NewPatientInput = {
@@ -106,6 +112,7 @@ export type BaselineMeasure = {
   label: string;
   isActive: boolean;
   validDays: number;
+  windowDays: number;
   /** The usual range in words. Empty while there is no baseline. */
   usual: string;
   /** The day an open alert holds the baseline at. */
@@ -121,6 +128,8 @@ export type PatientBaseline = {
   today: string;
   isActive: boolean;
   validDays: number;
+  windowDays: number;
+  minDays: number;
   measures: BaselineMeasure[];
   excluded: { label: string; value: string }[];
 };

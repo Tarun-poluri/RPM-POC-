@@ -16,19 +16,14 @@ import type { Column } from "@/types/components/ui-type";
 import type { Holiday, OnCallDay, OnCallShift } from "@/types/on-call-type";
 import { cn } from "@/utils/class-names";
 import { forError, forSuccess } from "@/utils/common-service";
-import { ON_CALL_DAY_STARTS, ON_CALL_DAYS_SHOWN } from "@/utils/constant";
+import { NO_DATA, ON_CALL_DAYS_SHOWN } from "@/utils/constant";
 import { newest } from "@/utils/newest";
-
-const URGENT_STEPS = [
-  { time: "0 min", who: "Nurse of the patient's care team" },
-  { time: "10 min", who: "Doctor of the patient's care team" },
-  { time: "30 min", who: "Whoever is on call" },
-];
 
 export default function OnCall({ initialData }: OnCallProps) {
   const dispatch = useAppDispatch();
   const stored = useAppSelector((state) => state.onCall.onCall);
-  const { onCallNow, days, shifts, holidays, staff, today } = newest(stored, initialData);
+  const data = newest(stored, initialData);
+  const { onCallNow, days, shifts, holidays, staff, today, dayStarts, workingHours, urgentSteps, reviewDoctorAt } = data;
   const [leaving, setLeaving] = useState<OnCallShift | null>(null);
   const [dropping, setDropping] = useState<Holiday | null>(null);
   const [isRemoving, setIsRemoving] = useState(false);
@@ -133,7 +128,7 @@ export default function OnCall({ initialData }: OnCallProps) {
             aside={
               <span className="text-sm text-muted">
                 {gapDays ? `${gapDays} with nobody on call for some of the time` : "No gaps"} · days run{" "}
-                {ON_CALL_DAY_STARTS} to {ON_CALL_DAY_STARTS}
+                {dayStarts} to {dayStarts}
               </span>
             }
           >
@@ -147,7 +142,7 @@ export default function OnCall({ initialData }: OnCallProps) {
           </Card>
           <Card flush title="Shifts">
             <DataTable columns={shiftColumns} rows={shifts} rowKey={(shift) => shift.id} minWidth={560} />
-            {!shifts.length && <p className="p-3.5 text-[15px] text-muted">No shifts on the rota.</p>}
+            {!shifts.length && <p className="p-3.5 text-[15px] text-muted">{NO_DATA}</p>}
           </Card>
         </div>
         <div className="flex min-w-0 flex-[1_1_340px] flex-col gap-[18px]">
@@ -156,7 +151,7 @@ export default function OnCall({ initialData }: OnCallProps) {
           </Card>
           <Card title="Working hours and holidays">
             <p className="mt-1.5 text-[15px] leading-normal">
-              Monday to Friday, 9:00 to 18:00. Weekends and holidays are not working hours.
+              {workingHours}. Other days and holidays are not working hours.
             </p>
             <ul aria-label="Public holidays" className="mt-1.5 divide-y divide-line-soft">
               {holidays.map((holiday) => (
@@ -171,12 +166,12 @@ export default function OnCall({ initialData }: OnCallProps) {
                 </li>
               ))}
             </ul>
-            {!holidays.length && <p className="py-3 text-[15px] text-muted">No holidays coming up.</p>}
+            {!holidays.length && <p className="py-3 text-[15px] text-muted">{NO_DATA}</p>}
             <HolidayForm today={today} />
           </Card>
           <Card title="How alerts move" className="flex flex-col gap-3">
             <p className="text-sm text-muted">Urgent, any hour</p>
-            {URGENT_STEPS.map((step) => (
+            {urgentSteps.map((step) => (
               <p key={step.time} className="flex gap-3 text-[15px]">
                 <b className="w-16 flex-none">{step.time}</b>
                 {step.who}
@@ -184,7 +179,7 @@ export default function OnCall({ initialData }: OnCallProps) {
             ))}
             <p className="mt-1.5 text-sm text-muted">Review, working hours only</p>
             <p className="flex gap-3 text-[15px]">
-              <b className="w-16 flex-none">11:00</b>Still not acknowledged: goes to the doctor
+              <b className="w-16 flex-none">{reviewDoctorAt.time}</b>Still not acknowledged: goes to the doctor
             </p>
           </Card>
         </div>

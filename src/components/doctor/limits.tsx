@@ -16,7 +16,7 @@ import type { LimitsProps } from "@/types/components/doctor-type";
 import type { Column } from "@/types/components/ui-type";
 import type { LimitChange, PatientLimit, PatientLimits } from "@/types/staff-patient-type";
 import { forError, forSuccess, forWarning } from "@/utils/common-service";
-import { DOCTOR_PATH, LIMIT_DAYS, LIMIT_REASON_MAX, patientPath } from "@/utils/constant";
+import { DOCTOR_PATH, LIMIT_DAYS, LIMIT_REASON_MAX, NO_DATA, patientPath } from "@/utils/constant";
 import { newest } from "@/utils/newest";
 import { WHOLE_BETWEEN } from "@/utils/validator-rules";
 import StartingBaselineForm from "./ui/starting-baseline-form";
@@ -220,11 +220,13 @@ export default function Limits({ initialData }: LimitsProps) {
       <Card title="Starting baseline">
         <StartingBaselineForm patientId={data.patientId} starting={data.starting} />
       </Card>
-      {data.history.length > 0 && (
-        <Card title="Past changes">
+      <Card title="Past changes">
+        {data.history.length ? (
           <KeyValueList items={data.history.map((item) => ({ label: item.title, value: item.detail }))} />
-        </Card>
-      )}
+        ) : (
+          <p className="mt-2 text-muted">{NO_DATA}</p>
+        )}
+      </Card>
       <p className="text-[13px] text-muted">
         {data.isSignedOff
           ? "Clinic defaults signed off."

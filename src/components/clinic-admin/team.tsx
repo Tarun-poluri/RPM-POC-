@@ -18,7 +18,7 @@ import type { Column } from "@/types/components/ui-type";
 import type { NewMemberInput, TeamMember } from "@/types/team-type";
 import type { Tone } from "@/types/ui-type";
 import { forError, forSuccess } from "@/utils/common-service";
-import { PASSWORD_PATTERN, STAFF_ROLE_LABELS, TEAM_ROLES } from "@/utils/constant";
+import { NO_DATA, PASSWORD_PATTERN, STAFF_ROLE_LABELS, TEAM_ROLES } from "@/utils/constant";
 import { newest } from "@/utils/newest";
 
 const STATUSES: Record<TeamMember["status"], { tone: Tone; label: string }> = {
@@ -149,6 +149,7 @@ export default function Team({ initialData }: TeamProps) {
       <div className="flex flex-wrap items-start gap-[18px]">
         <Card flush className="min-w-0 flex-[999_1_600px] overflow-x-auto">
           <DataTable columns={columns} rows={members} rowKey={(member) => member.id} minWidth={620} />
+          {!members.length && <p className="px-5 py-4 text-muted">{NO_DATA}</p>}
         </Card>
         <div className="flex min-w-0 flex-[1_1_340px] flex-col gap-[18px]">
           <Card title="Add a nurse or doctor">
@@ -208,6 +209,7 @@ export default function Team({ initialData }: TeamProps) {
             </form>
           </Card>
           <Card title="Care teams">
+            {!careTeams.length && <p className="mt-2 text-muted">{NO_DATA}</p>}
             <KeyValueList
               items={careTeams.map((team) => ({
                 label: team.name,

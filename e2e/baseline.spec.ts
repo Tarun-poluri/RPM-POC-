@@ -128,7 +128,7 @@ test("a nurse sees the baseline and leaves days out; others cannot", async ({ pa
     const heart = page.getByRole("group", { name: "Resting heart rate" });
     await expect(heart.getByText("Usual 62 to 80, middle 71")).toBeVisible();
     await expect(heart.getByRole("img")).toBeVisible();
-    await expect(page.getByRole("group", { name: "Sleep" }).getByText("No usual range yet: 0 of 14 days with data")).toBeVisible();
+    await expect(page.getByRole("group", { name: "Sleep" }).getByText("Usual range: No data found · 0 of 14 days with data")).toBeVisible();
 
     const send = page.getByRole("button", { name: "Exclude days" });
     await send.click();

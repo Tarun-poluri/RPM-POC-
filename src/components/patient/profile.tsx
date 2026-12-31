@@ -6,7 +6,7 @@ import Card from "@/components/ui/card";
 import { SelectField } from "@/components/ui/form-field";
 import { saveReminder } from "@/store/actions/patient-action";
 import { forError, forSuccess } from "@/utils/common-service";
-import { PATIENT_PATH, REMINDER_OPTIONS } from "@/utils/constant";
+import { NO_DATA, PATIENT_PATH } from "@/utils/constant";
 import { formatDay } from "@/utils/format";
 import PatientPage from "./ui/patient-page";
 import ProfileRow from "./ui/profile-row";
@@ -25,10 +25,11 @@ export default function Profile({ initialData }: ProfileProps) {
   }, [dispatch, profile]);
   const [isLoading, setIsLoading] = useState(false);
   const { family, consentedOn } = profile;
-  const reminder = REMINDER_OPTIONS.find((option) => option.value === profile.reminderTime);
+  const { reminderTimes } = profile.options;
+  const reminder = reminderTimes.find((option) => option.value === profile.reminderTime);
 
   const changeReminder = async (label: string) => {
-    const option = REMINDER_OPTIONS.find((item) => item.label === label)!;
+    const option = reminderTimes.find((item) => item.label === label)!;
     setIsLoading(true);
     try {
       const res = await dispatch(saveReminder(option.value));
@@ -73,7 +74,7 @@ export default function Profile({ initialData }: ProfileProps) {
             <ProfileRow
               href={PATIENT_PATH.HEALTH}
               title="Your health"
-              detail={`${profile.medicines.length} medicines · ${profile.health ? "answers saved" : "not answered yet"}`}
+              detail={`Medicines: ${profile.medicines.length || NO_DATA} · ${profile.health ? "answers saved" : "not answered yet"}`}
             />
             <ProfileRow
               href={PATIENT_PATH.DETAILS}
@@ -88,7 +89,7 @@ export default function Profile({ initialData }: ProfileProps) {
           <Card title="Settings">
             <SelectField
               label="Daily reminder time"
-              options={REMINDER_OPTIONS.map((option) => option.label)}
+              options={reminderTimes.map((option) => option.label)}
               value={reminder?.label}
               disabled={isLoading}
               onChange={(event) => changeReminder(event.target.value)}
