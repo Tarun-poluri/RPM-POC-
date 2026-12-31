@@ -146,3 +146,14 @@ export interface ConfirmDialogProps {
   onConfirm: () => void;
   onCancel: () => void;
 }
+
+export interface PaginationProps {
+  /** Starts at 1. */
+  page: number;
+  pageSize: number;
+  total: number;
+  /** Page size choices, smallest first. */
+  sizes: number[];
+  onPage: (page: number) => void;
+  onPageSize: (size: number) => void;
+}

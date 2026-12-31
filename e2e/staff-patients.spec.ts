@@ -264,3 +264,19 @@ test("another care team gets 404, admins get 403, and nothing can be written dir
     expect(team.is_demo).toBe(true);
   });
 });
+
+test("the patient list is shown a page at a time", async ({ page }) => {
+  await signInStaff(page, "nurse");
+  await page.goto(NURSE_PATH.PATIENTS);
+  const pages = page.getByRole("navigation", { name: "Pages" });
+  // Five to a page, so the demo team always has a second page.
+  await pages.getByLabel("Rows per page").selectOption("5");
+  await expect(pages).toContainText("Page 1 of");
+  await expect(page.locator("tbody tr")).toHaveCount(5);
+  await expect(pages.getByRole("button", { name: "Previous" })).toBeDisabled();
+  await pages.getByRole("button", { name: "Next" }).click();
+  await expect(pages).toContainText("Page 2 of");
+  // A search starts again from the first page.
+  await page.getByLabel("Search patients").fill("p-0036");
+  await expect(page.locator("tbody tr")).toHaveCount(1);
+});
