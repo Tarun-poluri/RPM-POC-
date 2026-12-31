@@ -2,7 +2,7 @@ import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import type { NotificationData } from "@/types/notification-type";
 
 interface NotificationState {
-  /** The signed-in staff member's unread notices. */
+  /** The signed-in user's newest notices. */
   notifications: NotificationData | null;
 }
 

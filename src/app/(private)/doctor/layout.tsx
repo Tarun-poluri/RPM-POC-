@@ -1,9 +1,7 @@
 import StaffShell from "@/components/hoc/staff-shell";
-import { DOCTOR_PATH, STAFF_API } from "@/utils/constant";
-import { staffData } from "@/utils/staff-data";
+import { DOCTOR_PATH } from "@/utils/constant";
 import { getStaffUser } from "@/utils/staff-user";
 import type { ChildrenProps } from "@/types/components/common-type";
-import type { NotificationData } from "@/types/notification-type";
 
 const NAV = [
   { label: "Today", href: DOCTOR_PATH.HOME },
@@ -12,12 +10,9 @@ const NAV = [
 ];
 
 export default async function DoctorLayout({ children }: ChildrenProps) {
-  const [user, notifications] = await Promise.all([
-    getStaffUser(),
-    staffData<NotificationData>(STAFF_API.NOTIFICATIONS),
-  ]);
+  const user = await getStaffUser();
   return (
-    <StaffShell nav={NAV} user={user} notifications={notifications} live>
+    <StaffShell nav={NAV} user={user} live>
       {children}
     </StaffShell>
   );

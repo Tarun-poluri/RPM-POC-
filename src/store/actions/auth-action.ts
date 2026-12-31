@@ -35,6 +35,7 @@ export const signOut = () => async (dispatch: AppDispatch) => {
   try {
     const res = await API.post<null>(PATIENT_API.SIGN_OUT);
     dispatch(patientReducer.clearPatient());
+    dispatch(clearNotifications());
     return res.data;
   } catch (error) {
     return apiFailure(error);

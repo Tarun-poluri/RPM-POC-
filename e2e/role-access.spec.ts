@@ -1,6 +1,7 @@
 import { expect, request, test, type APIRequestContext } from "@playwright/test";
 import {
   AUDIT_API,
+  NOTIFICATION_API,
   ON_CALL_API,
   PATIENT_API,
   PATIENT_DATA_API,
@@ -76,9 +77,11 @@ const PLATFORM_CALLS: Call[] = [
 
 /** Any staff member. */
 const STAFF_CALLS: Call[] = [
-  ...gets(STAFF_API.SESSION, STAFF_API.NOTIFICATIONS),
-  ["post", STAFF_API.NOTIFICATIONS_READ, { ids: [ID] }],
+  ...gets(STAFF_API.SESSION),
 ];
+
+/** Any signed-in user, patient or staff: their own notices. */
+const OWN_CALLS: Call[] = [...gets(NOTIFICATION_API.LIST), ["post", NOTIFICATION_API.READ, { all: true }]];
 
 async function expectRefused(api: APIRequestContext, calls: Call[], status: number, who: string) {
   const wrong: string[] = [];
@@ -93,7 +96,7 @@ async function expectRefused(api: APIRequestContext, calls: Call[], status: numb
 }
 
 test("signed out, every endpoint answers 401", async ({ request: anonymous }) => {
-  const all = [...PATIENT_CALLS, ...CARE_CALLS, ...CLINIC_CALLS, ...PLATFORM_CALLS, ...STAFF_CALLS];
+  const all = [...PATIENT_CALLS, ...CARE_CALLS, ...CLINIC_CALLS, ...PLATFORM_CALLS, ...STAFF_CALLS, ...OWN_CALLS];
   await expectRefused(anonymous, all, 401, "anonymous");
   expect((await anonymous.get(`${PATIENT_API.REFRESH}-nothing`)).status()).toBe(404);
 });

@@ -104,8 +104,26 @@ within 30 minutes. The idle clock starts at sign-in (`rpm_staff_session`).
 - Escalation is SQL: `private.escalate` runs when an alert opens or becomes Urgent and on every engine tick, under
   a row lock on the alert, for `open` alerts only. Each step taken is one `notified` row in `alert_events`.
 - Messages go through `private.send_message`, which records them in `outbox` as test mode. In-app notices are in
-  `notifications`; each staff member reads their own through `/api/staff/notifications`, and screens poll it.
+  `notifications`; each staff member reads their own (see "Notifications").
 - Demo teams use 1 and 3 minutes for the doctor and on-call steps; no setting can give a real team these.
+
+## Notifications
+- Every role has a bell with the unread count in the sidebar (and in the top bar during patient setup). It opens the
+  list, newest first, with mark one and mark all. It is not on the "call now" screen. It replaces the alert banner
+  nurses and doctors had. The screen reads `GET /api/notifications` every 10 seconds, which is not activity (BR-78);
+  `POST /api/notifications/read` takes `{ ids }` or `{ all: true }`.
+- Nothing is stored twice: `src/server/notifications/` works the list out from records the caller may already read.
+  | Role | Notices | Opens |
+  |---|---|---|
+  | Nurse, doctor | Alert notices (`notifications`); the care team's open tasks | Alert; patient page |
+  | Patient | Setup step still to do; or check-ins of the last 7 days, today's check-in once the reminder time passes, watch not connected, watch silent for 12 h | The matching patient screen |
+  | Clinic admin | Days in the next 14 with time nobody is on call; care teams with no clinic email | On-call; Team |
+  | Platform admin | Failed email messages (patient code); engine heartbeat alarms | Status |
+- Alert notices keep their own `read_at`. The others are marked in `notice_reads` (migrations `0036`, `0037`):
+  one row per user and event key, read and added by that user only. A key holds record ids and days, never patient
+  data. A condition that returns on the same day (same key) stays read.
+- Patient notices are plain events with no health wording. Admins get no clinical data.
+- Not built: push, sound or browser notifications; a full history page (the list holds the newest 20 of each kind).
 
 ## Acknowledge, hand over and resolve
 - `rpm_acknowledge_alert`, `rpm_hand_over_alert` and `rpm_resolve_alert` are database functions. Each checks the care

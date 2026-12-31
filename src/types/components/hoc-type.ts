@@ -1,4 +1,3 @@
-import type { NotificationData } from "@/types/notification-type";
 import type { NavItem } from "@/types/ui-type";
 
 export interface HeaderProps {
@@ -18,12 +17,10 @@ export interface StaffShellProps {
   badge?: string;
   /** Shows the "Live" indicator for screens that update by themselves. */
   live?: boolean;
-  /** In-app alert notices, for nurses and doctors. */
-  notifications?: NotificationData;
   children: React.ReactNode;
 }
 
-export interface StaffNotificationsProps {
-  /** Read with the page; the screen keeps it current. */
-  initialData: NotificationData;
+export interface NotificationBellProps {
+  /** Where the bell sits, which decides where its panel opens. */
+  placement: "sidebar" | "header";
 }

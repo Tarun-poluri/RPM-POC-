@@ -253,6 +253,20 @@
       "when": 1798711868863,
       "tag": "0035_email_only_access",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1798714009775,
+      "tag": "0036_lonely_mongoose",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1798714015526,
+      "tag": "0037_notice_reads_access",
+      "breakpoints": true
     }
   ]
 }

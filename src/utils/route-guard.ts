@@ -1,5 +1,6 @@
 import {
   CLINIC_ADMIN_API_ROOT,
+  NOTIFICATION_API,
   PATIENT_API_ROOT,
   PATIENT_AUTH_API_ROOT,
   PLATFORM_ADMIN_API_ROOT,
@@ -25,6 +26,8 @@ const isUnder = (pathname: string, root: string) => pathname === root || pathnam
 
 /** Who may call the endpoints under each root. */
 const API_ROOTS: { root: string; allows: (role: Role) => boolean }[] = [
+  // Each user's own notices: any role that is signed in.
+  { root: NOTIFICATION_API.LIST, allows: () => true },
   { root: PATIENT_API_ROOT, allows: (role) => role === "patient" },
   { root: STAFF_API_ROOT, allows: (role) => role !== "patient" },
   { root: CLINIC_ADMIN_API_ROOT, allows: (role) => role === "clinic_admin" },

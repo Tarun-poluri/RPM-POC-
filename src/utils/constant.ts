@@ -77,11 +77,15 @@ export const STAFF_API = {
   SIGN_OUT: "/api/staff/auth/sign-out",
   /** GET: who is signed in. POST: the user is active. */
   SESSION: "/api/staff/session",
-  /** The caller's unread in-app alert notices. */
-  NOTIFICATIONS: "/api/staff/notifications",
-  NOTIFICATIONS_READ: "/api/staff/notifications/read",
   /** The nurse's and doctor's Today screen. Reading it is not activity (BR-78). */
   TODAY: "/api/staff/today",
+};
+
+/** The signed-in user's own notices, whatever their role. Reading them is not activity (BR-78). */
+export const NOTIFICATION_API = {
+  LIST: "/api/notifications",
+  /** POST marks `{ ids }`, or `{ all: true }`, as read. */
+  READ: "/api/notifications/read",
 };
 
 /** The clinic admin's staff list. */
@@ -348,9 +352,15 @@ export const NOTIFICATION_STEPS: Record<string, string> = {
   urgent_reminder: "Your alert is still open 60 minutes after you acknowledged it",
   handover: "Alert handed to you",
 };
-/** How often staff screens read new notices, and how many they list at once. */
+/** How often screens read new notices, and how many of one kind they list at once. */
 export const NOTIFICATION_REFRESH_MS = 10_000;
 export const NOTIFICATION_LIST_LIMIT = 20;
+/** The most notices one "mark all as read" reaches, and the most ids one call may name. */
+export const NOTIFICATION_READ_LIMIT = 500;
+/** How long after a check-in it is still listed. */
+export const NOTIFICATION_CHECKIN_DAYS = 7;
+/** A linked watch silent this long gets a sync nudge. Migration `0026` holds the same. */
+export const SYNC_NUDGE_HOURS = 12;
 
 /** The engine needs a look after this long without a heartbeat (BR-98). Migration `0030` holds the same. */
 export const HEARTBEAT_STALE_MS = 2 * 60 * 1000;

@@ -1,5 +1,6 @@
 import Footer from "@/components/hoc/footer";
 import Header from "@/components/hoc/header";
+import NotificationBell from "@/components/hoc/notification-bell";
 import { PatientFrame } from "@/components/patient/ui/patient-shell";
 import { get } from "@/store/server-api-action/server-apis";
 import type { PatientProfile } from "@/types/patient-type";
@@ -17,6 +18,7 @@ export default async function SetupLayout({ children }: ChildrenProps) {
     <div className="flex min-h-screen flex-col">
       <Header product="check-in">
         <span className="text-[15px] text-muted">Signed in · {profile.email}</span>
+        <NotificationBell placement="header" />
       </Header>
       <main className="flex-1">{children}</main>
       <Footer />

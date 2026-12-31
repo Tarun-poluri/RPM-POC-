@@ -683,6 +683,29 @@ export const notifications = table(
   ],
 );
 
+/**
+ * Notices a user has read, for those worked out from other records (a task, a check-in, a rota gap). Staff
+ * alert notices keep their own `read_at`. `key` names the event and holds no patient data.
+ */
+export const noticeReads = table(
+  "notice_reads",
+  {
+    userId: uuid("user_id").notNull(),
+    key: text("key").notNull(),
+    readAt: stamp("read_at").notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.key] }),
+    check("rpm_notice_reads_key", sql`length(${t.key}) <= 100`),
+    select("notice_reads_read_own", sql`${t.userId} = ${signedInUser}`),
+    pgPolicy("notice_reads_add_own", {
+      for: "insert",
+      to: "authenticated",
+      withCheck: sql`${t.userId} = ${signedInUser}`,
+    }),
+  ],
+);
+
 /** Who is on call and when (BR-41). The clinic admin adds and removes shifts. */
 export const onCallShifts = table(
   "on_call_shifts",
