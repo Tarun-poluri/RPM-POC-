@@ -364,3 +364,9 @@ export const TASK_KINDS: Record<string, string> = {
 export const RESPONSE_TARGETS = { ACK_MINUTES: 10, ACK_PERCENT: 90, FALSE_ALARM_PERCENT: 30 };
 /** How many of a patient's alerts their page lists. */
 export const ALERT_LIST_LIMIT = 20;
+
+/** The clinic admin's view of the audit log. `code` and `page` narrow it. */
+export const AUDIT_API = { LIST: "/api/clinic-admin/audit" };
+export const AUDIT_PAGE_SIZE = 50;
+/** A patient code, e.g. P-0042 or SIM-01. The audit log keeps at most 20 digits of one. */
+export const PATIENT_CODE_PATTERN = /^[A-Z]{1,5}-\d{1,20}$/;

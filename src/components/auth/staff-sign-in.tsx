@@ -119,7 +119,7 @@ export default function StaffSignIn() {
         </form>
       </Card>
       <p className="text-center text-sm text-muted">
-        Patients sign in on RPM check-in with their phone. Staff screens show sample data.
+        Patients sign in on RPM check-in with their phone. All patients and readings here are invented test data.
       </p>
     </>
   );

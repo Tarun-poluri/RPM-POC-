@@ -1,6 +1,8 @@
 import Access from "@/components/clinic-admin/access";
-import { AUDIT_LOG } from "@/utils/mock-data/admin";
+import type { AuditData } from "@/types/audit-type";
+import { AUDIT_API } from "@/utils/constant";
+import { staffData } from "@/utils/staff-data";
 
-export default function AccessPage() {
-  return <Access entries={AUDIT_LOG} />;
+export default async function AccessPage() {
+  return <Access initialData={await staffData<AuditData>(AUDIT_API.LIST)} />;
 }

@@ -1,9 +1,9 @@
 import type { TeamData } from "@/types/team-type";
 import type { OnCallData, OnCallStaff } from "@/types/on-call-type";
-import type { AuditEntry } from "@/utils/mock-data/admin";
+import type { AuditData } from "@/types/audit-type";
 
 export interface AccessProps {
-  entries: AuditEntry[];
+  initialData: AuditData;
 }
 
 export interface OnCallProps {

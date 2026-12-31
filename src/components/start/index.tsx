@@ -48,7 +48,7 @@ export default function Start({ flows }: StartProps) {
       ))}
       <p className="text-sm text-muted">
         Messages show the patient code (P-0042), never a name. The app flags readings for clinician
-        review. All data on these screens is sample data.
+        review. All patients and readings here are invented test data.
       </p>
     </main>
   );
