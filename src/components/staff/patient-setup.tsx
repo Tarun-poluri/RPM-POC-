@@ -93,7 +93,7 @@ export default function PatientSetup({ initialData, basePath }: PatientSetupProp
           {initialData.signupLinkAt && (
             <Notice tone="info" className="mt-3.5">
               <b>Test mode.</b> Sign-up link recorded {initialData.signupLinkAt}. No message was sent: ask the patient
-              to open the sign-up page and use this mobile number.
+              to open the sign-up page and use this email address.
             </Notice>
           )}
         </Card>

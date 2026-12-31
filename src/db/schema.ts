@@ -60,7 +60,10 @@ export const careTeams = table(
     id: id(),
     name: text("name").notNull().unique(),
     clinicName: text("clinic_name"),
+    /** No longer used: the clinic is reached by email. */
     clinicPhone: text("clinic_phone"),
+    /** Where patients write to their care team. The clinic admin keeps it. */
+    clinicEmail: text("clinic_email"),
     /** Simulated patients belong only to a demo team (BR-87). */
     isDemo: boolean("is_demo").notNull().default(false),
     createdAt: createdAt(),
@@ -85,8 +88,8 @@ export const patients = table(
       .notNull()
       .references(() => careTeams.id),
     code: text("code").notNull().unique(),
-    /** Country code and number without "+", the format Supabase Auth stores. */
-    phone: text("phone").notNull().unique(),
+    /** No longer used: patients are known by email. Kept, with its old values. */
+    phone: text("phone").unique(),
     fullName: text("full_name").notNull(),
     doctorId: uuid("doctor_id").references((): AnyPgColumn => staff.id),
     /** Invented by the simulator; belongs only to a demo team (BR-87). */
@@ -104,6 +107,8 @@ export const patients = table(
     createdAt: createdAt(),
   },
   (t) => [
+    /** One record to an email, however it is typed. Sign-up finds the record by it. */
+    uniqueIndex("rpm_patients_email_unique").on(sql`lower(${t.email})`).where(sql`${t.email} <> ''`),
     readOwn("patient_read_own", sql`${t.authUserId} = ${signedInUser}`),
     select("patients_staff_read", sql`${t.careTeamId} = ${clinicalTeam}`),
     pgPolicy("patient_update_own", {
@@ -159,7 +164,9 @@ export const familyMembers = table(
     patientId: patientId().primaryKey(),
     name: text("name").notNull(),
     relationship: text("relationship").notNull(),
-    phone: text("phone").notNull(),
+    email: text("email"),
+    /** No longer used. */
+    phone: text("phone"),
   },
   (t) => [
     readOwn("family_members_read_own", own(t.patientId)),

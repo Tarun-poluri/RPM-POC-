@@ -71,12 +71,16 @@ export default function AlertDetail({ initialData, basePath }: AlertDetailProps)
           </Button>
         </Card>
       )}
-      <Card title="Call" className="flex flex-col gap-2.5">
-        <ButtonLink href={`tel:${alert.patient.phone}`} size="lg">
-          Call patient · {alert.patient.phone}
-        </ButtonLink>
+      <Card title="Contact" className="flex flex-col gap-2.5">
+        {alert.patient.email ? (
+          <ButtonLink href={`mailto:${alert.patient.email}`} size="lg">
+            Email patient
+          </ButtonLink>
+        ) : (
+          <p className="text-muted">No email yet. Add it on the patient page.</p>
+        )}
         {alert.patient.family && (
-          <a href={`tel:${alert.patient.family.phone}`} className="text-[15px] font-semibold">
+          <a href={`mailto:${alert.patient.family.email}`} className="text-[15px] font-semibold">
             {alert.patient.family.label}
           </a>
         )}
@@ -117,7 +121,7 @@ export default function AlertDetail({ initialData, basePath }: AlertDetailProps)
       name={alert.patient.name}
       meta={alert.patient.meta}
       aside={aside}
-      footnote="Alerts never close by themselves. Acknowledge here: the WhatsApp button is not connected. RPM flags readings for clinician review. It is not an emergency service."
+      footnote="Alerts never close by themselves. Acknowledge here: email messages are in test mode. RPM flags readings for clinician review. It is not an emergency service."
     >
       <Card title="Why this alert">
         <p className="mt-2">

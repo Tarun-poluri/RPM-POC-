@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { PUBLIC_PATH } from "@/utils/constant";
-import PhoneCodeScreen from "./ui/phone-code-screen";
+import PatientAuthScreen from "./ui/patient-auth-screen";
 
 export default function PatientSignUp() {
   return (
-    <PhoneCodeScreen
+    <PatientAuthScreen
       mode="signup"
       title="Sign up"
-      intro="Use the mobile number your clinic has. We'll send you a 6-digit code."
+      intro="Use the email address your clinic has, and choose a password."
       submitLabel="Sign up"
       alternate={
         <>

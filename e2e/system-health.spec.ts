@@ -17,7 +17,7 @@ test.beforeAll(async () => {
     [{ code }] = await sql`SELECT code FROM rpm_patients WHERE id = ${patient}`;
     [{ id: messageId }] = await sql`INSERT INTO rpm_outbox
         (patient_id, patient_code, channel, kind, body, status, attempts)
-      VALUES (${patient}, ${code}, 'sms', 'urgent_nurse', ${SECRET_BODY}, 'failed', 3) RETURNING id`;
+      VALUES (${patient}, ${code}, 'email', 'urgent_nurse', ${SECRET_BODY}, 'failed', 3) RETURNING id`;
   });
 });
 
@@ -70,7 +70,6 @@ test("the status screen lists a failed message by code only, and retries it", as
   const services = [
     "Garmin data (ROOK)",
     "Alert engine",
-    "WhatsApp and SMS",
     "Email",
     "Message queue",
     "Database and sign-in",
@@ -81,12 +80,13 @@ test("the status screen lists a failed message by code only, and retries it", as
   await expect(page.getByRole("region", { name: "Alert engine" })).toContainText("Working");
   await expect(page.getByRole("region", { name: "Garmin data (ROOK)" })).toContainText("Test mode");
   await expect(page.getByRole("region", { name: "Email" })).toContainText("nothing is sent");
-  await expect(page.getByRole("region", { name: "WhatsApp and SMS" })).toContainText("failed");
+  await expect(page.getByRole("region", { name: "Email" })).toContainText("failed");
+  await expect(page.getByRole("main")).not.toContainText(/WhatsApp|SMS/);
   await expect(page.getByText("Sample data")).toHaveCount(0);
 
   const row = page.getByRole("row").filter({ hasText: code });
-  await expect(row).toContainText("SMS");
-  await row.getByRole("button", { name: `Retry SMS message for ${code}` }).click();
+  await expect(row).toContainText("Email");
+  await row.getByRole("button", { name: `Retry Email message for ${code}` }).click();
   await expect(page.getByText("Recorded again in test mode. Nothing was sent.")).toBeVisible();
   await expect(row).toHaveCount(0);
 

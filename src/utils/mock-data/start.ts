@@ -20,7 +20,7 @@ const staffSignIn: NavItem = { label: "Sign in", href: PUB.STAFF_LOGIN };
 export const ROLE_FLOWS: RoleFlow[] = [
   {
     role: "Patient",
-    summary: "Signs in once at the clinic with a phone code. After that, a WhatsApp link each day opens the check-in directly.",
+    summary: "Signs up once at the clinic with their email and a password, then checks in each day.",
     steps: [
       { label: "Sign in", href: PUB.LOGIN },
       { label: "Consent", href: PT.CONSENT },
@@ -39,11 +39,11 @@ export const ROLE_FLOWS: RoleFlow[] = [
   },
   {
     role: "Nurse",
-    summary: "First to respond. Gets Urgent alerts at once and works a live queue in the app. WhatsApp is in test mode.",
+    summary: "First to respond. Gets Urgent alerts at once and works a live queue in the app. Email is in test mode.",
     steps: [
       staffSignIn,
       { label: "Today queue", href: NU.HOME },
-      { label: "Acknowledge, call, resolve", href: NU.PATIENTS },
+      { label: "Acknowledge, contact, resolve", href: NU.PATIENTS },
     ],
     also: [
       { label: "Patients", href: NU.PATIENTS },

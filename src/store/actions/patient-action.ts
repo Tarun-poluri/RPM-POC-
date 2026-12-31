@@ -67,9 +67,9 @@ export const addMedicine = (name: string, schedule: string) => async (dispatch: 
   }
 };
 
-export const setWatchLink = (linked: boolean, email?: string) => async (dispatch: AppDispatch) => {
+export const setWatchLink = (linked: boolean) => async (dispatch: AppDispatch) => {
   try {
-    const res = await API.put<PatientProfile>(PATIENT_DATA_API.WATCH, { linked, email });
+    const res = await API.put<PatientProfile>(PATIENT_DATA_API.WATCH, { linked });
     if (res.data.data) {
       dispatch(patientReducer.setProfile(res.data.data));
     }

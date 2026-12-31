@@ -13,7 +13,7 @@ export async function requirePatient() {
   const patient = unwrap(
     await supabase
       .from("rpm_patients")
-      .select("*, rpm_care_teams(name, clinic_name, clinic_phone)")
+      .select("*, rpm_care_teams(name, clinic_name, clinic_email)")
       .eq("auth_user_id", data.user.id)
       .maybeSingle(),
   );

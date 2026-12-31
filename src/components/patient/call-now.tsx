@@ -31,11 +31,11 @@ export default function CallNow({ initialData }: CallNowProps) {
       </div>
       <Card className="flex flex-col items-start gap-3">
         <p className="text-[17px] leading-normal">
-          Your check-in has been saved and flagged for your care team. <b>Call them too.</b>
+          Your check-in has been saved and flagged for your care team. <b>Email them too.</b>
         </p>
-        {initialData.clinicPhone && (
-          <ButtonLink href={`tel:${initialData.clinicPhone}`} variant="ghost">
-            Call your nurse
+        {initialData.clinicEmail && (
+          <ButtonLink href={`mailto:${initialData.clinicEmail}`} variant="ghost">
+            Email your nurse
           </ButtonLink>
         )}
       </Card>

@@ -1,6 +1,5 @@
 "use client";
 
-import { isValidPhoneNumber } from "libphonenumber-js";
 import { useRef, useState } from "react";
 import SimpleReactValidator from "simple-react-validator";
 import { Button, TextButton } from "@/components/ui/button";
@@ -11,17 +10,16 @@ import DataTable from "@/components/ui/data-table";
 import { SelectField, TextField } from "@/components/ui/form-field";
 import KeyValueList from "@/components/ui/key-value-list";
 import PageHeader from "@/components/ui/page-header";
-import PhoneField from "@/components/ui/phone-field";
 import { addMember, deactivateMember } from "@/store/actions/team-action";
+import ClinicEmailForm from "./ui/clinic-email-form";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import type { TeamProps } from "@/types/components/clinic-admin-type";
 import type { Column } from "@/types/components/ui-type";
 import type { NewMemberInput, TeamMember } from "@/types/team-type";
 import type { Tone } from "@/types/ui-type";
 import { forError, forSuccess } from "@/utils/common-service";
-import { MOBILE_PATTERN, PASSWORD_PATTERN, STAFF_ROLE_LABELS, TEAM_ROLES } from "@/utils/constant";
+import { PASSWORD_PATTERN, STAFF_ROLE_LABELS, TEAM_ROLES } from "@/utils/constant";
 import { newest } from "@/utils/newest";
-import { formatPhone } from "@/utils/phone";
 
 const STATUSES: Record<TeamMember["status"], { tone: Tone; label: string }> = {
   invited: { tone: "info", label: "Invited" },
@@ -43,7 +41,6 @@ export default function Team({ initialData }: TeamProps) {
         email: ":attribute must be a valid email address",
         max: ":attribute is too long",
         person_name: ":attribute must be at least 2 letters, with no numbers",
-        mobile: ":attribute must be a valid number for the chosen country",
         password_strength: ":attribute must be at least 8 characters, with a letter and a number",
       },
       element: (text: string) => (
@@ -53,12 +50,6 @@ export default function Team({ initialData }: TeamProps) {
       ),
       validators: {
         person_name: { message: "", rule: (value: string) => /^\p{L}[\p{L}\p{M} .'-]+$/u.test(value.trim()) },
-        // India: 10 digits starting 6 to 9. Other countries: the numbering plan.
-        mobile: {
-          message: "",
-          rule: (value: string) =>
-            value.startsWith("+91") ? MOBILE_PATTERN.test(value.slice(3)) : isValidPhoneNumber(value),
-        },
         password_strength: { message: "", rule: (value: string) => PASSWORD_PATTERN.test(value) },
       },
     }),
@@ -66,7 +57,6 @@ export default function Team({ initialData }: TeamProps) {
   const emptyForm: NewMemberInput = {
     name: "",
     email: "",
-    mobile: "",
     role: "",
     // With one care team there is nothing to choose.
     careTeamId: careTeams.length === 1 ? careTeams[0].id : "",
@@ -129,7 +119,6 @@ export default function Team({ initialData }: TeamProps) {
         <>
           <b>{member.name}</b>
           <span className="block break-all text-[13px] text-muted">{member.email}</span>
-          {member.mobile && <span className="block text-[13px] text-muted">{formatPhone(member.mobile)}</span>}
         </>
       ),
     },
@@ -181,13 +170,6 @@ export default function Team({ initialData }: TeamProps) {
                 onChange={(event) => set("email", event.target.value)}
                 hint={validator.current.message("work email", form.email, "required|email|max:100")}
               />
-              <PhoneField
-                label="Mobile number"
-                onBlur={() => validator.current.showMessageFor("mobile number")}
-                value={form.mobile}
-                onChange={(mobile) => set("mobile", mobile)}
-                hint={validator.current.message("mobile number", form.mobile, "required|mobile")}
-              />
               <SelectField
                 label="Role"
                 onBlur={() => validator.current.showMessageFor("role")}
@@ -232,6 +214,12 @@ export default function Team({ initialData }: TeamProps) {
                 value: `${team.nurses} ${team.nurses === 1 ? "nurse" : "nurses"} · ${team.doctors} ${team.doctors === 1 ? "doctor" : "doctors"}`,
               }))}
             />
+            <div className="mt-3.5 flex flex-col gap-3.5">
+              {careTeams.map((team) => (
+                <ClinicEmailForm key={team.id} team={team} />
+              ))}
+              <p className="text-sm text-muted">Patients of a team write to its clinic email.</p>
+            </div>
           </Card>
         </div>
       </div>

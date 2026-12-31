@@ -4,30 +4,26 @@ import { PATIENT, signIn } from "./auth";
 
 test.describe.configure({ mode: "serial" });
 
-test("a wrong code is refused with a toast", async ({ page }) => {
-  test.setTimeout(120_000);
+test("a wrong password is refused with a toast", async ({ page }) => {
+  await signIn(page.request);
+  await page.context().clearCookies();
   await page.goto(PUBLIC_PATH.LOGIN);
-  await page.getByLabel("Mobile number").fill(PATIENT.mobile.slice(3));
-  // Auth makes a number wait between codes, and other tests sign in with this one.
-  await expect(async () => {
-    await page.getByRole("button", { name: "Send code" }).click();
-    await expect(page.getByLabel("6-digit code")).toBeVisible({ timeout: 4000 });
-  }).toPass({ timeout: 90_000, intervals: [6000] });
-  await page.getByLabel("6-digit code").fill("000000");
+  await page.getByLabel("Email").fill(PATIENT.email);
+  await page.getByLabel("Password", { exact: true }).fill("Wrong-password-1");
   await page.getByRole("button", { name: "Sign in" }).click();
-  // Shown as a toast and on the form.
-  await expect(page.getByText("That code is wrong or has expired.").first()).toBeVisible();
+  await expect(page.getByText("Wrong email or password.").first()).toBeVisible();
 });
 
 test("validation messages appear on submit and follow the typing", async ({ page }) => {
   await page.goto(PUBLIC_PATH.LOGIN);
-  await page.getByRole("button", { name: "Send code" }).click();
-  await expect(page.getByText("Mobile number is required")).toBeVisible();
-  await page.getByLabel("Mobile number").fill("12");
-  await expect(page.getByText("Mobile number is required")).toBeHidden();
-  await expect(page.getByText(/Mobile number must be a valid number/)).toBeVisible();
-  await page.getByLabel("Mobile number").fill(PATIENT.mobile.slice(3));
-  await expect(page.getByText(/Mobile number (must be|is required)/)).toBeHidden();
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByText("Email is required")).toBeVisible();
+  await expect(page.getByText("Password is required")).toBeVisible();
+  await page.getByLabel("Email").fill("not-an-email");
+  await expect(page.getByText("Email is required")).toBeHidden();
+  await expect(page.getByText("Email must be a valid email address")).toBeVisible();
+  await page.getByLabel("Email").fill(PATIENT.email);
+  await expect(page.getByText(/^Email (must be|is required)/)).toBeHidden();
 });
 
 test("patient completes setup, checks in and manages the watch", async ({ page }) => {

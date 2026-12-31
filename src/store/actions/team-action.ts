@@ -19,6 +19,18 @@ export const addMember = (input: NewMemberInput) => async (dispatch: AppDispatch
   }
 };
 
+export const saveClinicEmail = (id: string, email: string) => async (dispatch: AppDispatch) => {
+  try {
+    const res = await API.put<TeamData>(TEAM_API.careTeam(id), { email });
+    if (res.data.data) {
+      dispatch(setTeam(res.data.data));
+    }
+    return res.data;
+  } catch (error) {
+    return apiFailure(error);
+  }
+};
+
 export const deactivateMember = (id: string) => async (dispatch: AppDispatch) => {
   try {
     const res = await API.patch<TeamData>(TEAM_API.member(id));

@@ -20,7 +20,6 @@ import {
   REMINDER_OPTIONS,
   SMOKING_OPTIONS,
 } from "@/utils/constant";
-import { formatPhone, toE164 } from "@/utils/phone";
 import { formatDuration } from "@/utils/format";
 import { toAlert, toTask, type AlertRow, type TaskRow } from "./alerts";
 import { readBaseline } from "./baseline-service";
@@ -118,9 +117,9 @@ export async function getPatient(rawId: string): Promise<PatientDetail> {
     await supabase
       .from("rpm_patients")
       .select(
-        `id, code, full_name, phone, date_of_birth, gender, city, email, reminder_time, watch_loan, onboarded_at,
+        `id, code, full_name, date_of_birth, gender, city, email, reminder_time, watch_loan, onboarded_at,
          doctor:rpm_staff!doctor_id(full_name), rpm_care_teams(name), rpm_watch_links(linked, last_synced_at),
-         rpm_family_members(name, relationship, phone),
+         rpm_family_members(name, relationship, email),
          rpm_health_profiles(breathlessness, conditions, oxygen, smoking, updated_at),
          rpm_medicines(id, name, schedule, created_at),
          rpm_checkins(id, created_at, breathing, phlegm_changed, inhaler_more, fever, spo2, by_family, note),
@@ -146,10 +145,11 @@ export async function getPatient(rawId: string): Promise<PatientDetail> {
     throw new AppError(404, NOT_FOUND);
   }
   await writeAudit(supabase, "Opened patient page", patient.code);
+  const canEditEmail = careData(await supabase.rpc("rpm_email_editable", { p_patient_id: id })) as boolean;
 
   const doctor = one<{ full_name: string }>(patient.doctor);
   const team = one<{ name: string }>(patient.rpm_care_teams);
-  const family = one<{ name: string; relationship: string; phone: string }>(patient.rpm_family_members);
+  const family = one<{ name: string; relationship: string; email: string | null }>(patient.rpm_family_members);
   const health = one<{
     breathlessness: number;
     conditions: string[];
@@ -168,7 +168,8 @@ export async function getPatient(rawId: string): Promise<PatientDetail> {
     code: patient.code,
     name: patient.full_name,
     summary: [patient.code, age === null ? "" : `${age} y`, team?.name].filter(Boolean).join(" · "),
-    phone: toE164(`+${patient.phone}`),
+    email: patient.email ?? "",
+    canEditEmail,
     isSettingUp: !patient.onboarded_at,
     isLinked: link?.linked ?? false,
     lastWatchData: lastData(link, days),
@@ -177,7 +178,6 @@ export async function getPatient(rawId: string): Promise<PatientDetail> {
     alerts: (patient.rpm_alerts as unknown as AlertRow[]).map(toAlert),
     tasks: (patient.rpm_tasks as TaskRow[]).map(toTask),
     details: [
-      { label: "Mobile (WhatsApp)", value: formatPhone(patient.phone) },
       { label: "Date of birth", value: patient.date_of_birth ? dayLabel(patient.date_of_birth) + " " + patient.date_of_birth.slice(0, 4) : "Not entered" },
       { label: "Gender", value: labelOf(GENDER_OPTIONS, patient.gender) },
       { label: "City or town", value: patient.city || "Not entered" },
@@ -187,7 +187,9 @@ export async function getPatient(rawId: string): Promise<PatientDetail> {
       { label: "Watch on loan", value: patient.watch_loan || "Not entered" },
       {
         label: "Family member",
-        value: family ? `${family.name} (${family.relationship}) · ${formatPhone(toE164(family.phone))}` : "Not added",
+        value: family
+          ? [`${family.name} (${family.relationship})`, family.email].filter(Boolean).join(" · ")
+          : "Not added",
       },
     ],
     health: health
@@ -245,13 +247,21 @@ export async function getNewPatientOptions(): Promise<NewPatientOptions> {
   };
 }
 
+/** Only while the patient has no login; the database checks that and records the change. */
+export async function setPatientEmail(rawId: string, email: string): Promise<PatientDetail> {
+  const id = patientId(rawId);
+  const { supabase } = await requireClinician();
+  careData(await supabase.rpc("rpm_set_patient_email", { p_patient_id: id, p_email: email }));
+  return getPatient(id);
+}
+
 /** The database assigns the code unless staff gave one, records the sign-up link and writes the audit row in one step. */
 export async function addPatient(input: NewPatientInput): Promise<CreatedPatient> {
   const { supabase } = await requireClinician();
   const id = careData(
     await supabase.rpc("rpm_add_patient", {
       p_full_name: input.name,
-      p_phone: input.mobile.slice(1),
+      p_email: input.email,
       p_date_of_birth: input.dateOfBirth,
       p_reminder_time: input.reminderTime,
       p_doctor_id: input.doctorId,

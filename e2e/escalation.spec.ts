@@ -115,8 +115,6 @@ test("BR-32, BR-37, BR-40: every channel is queued as test mode, by patient code
     const link = `${text} Open: /nurse/alert/${alert.id}`;
     expect(rows.map((row) => [row.channel, row.status, row.body])).toEqual([
       ["email", "test_mode", link],
-      ["sms", "test_mode", link],
-      ["whatsapp", "test_mode", text],
     ]);
     expect(rows.every((row) => row.recipient_staff_id === team.nurse.id)).toBe(true);
   });
@@ -145,9 +143,9 @@ test("BR-33-36: a Friday evening Review alert waits for Monday 9 am, and reaches
     expect(await stepsAt(sql, id, alert, IST(6, "09:00"))).toEqual(["review_nurse"]);
     expect(await stepsAt(sql, id, alert, IST(6, "10:59"))).toEqual(["review_nurse"]);
     expect(await stepsAt(sql, id, alert, IST(6, "11:00"))).toEqual(["review_doctor", "review_nurse"]);
-    // In-app plus WhatsApp, and nothing else.
+    // In-app plus email, and nothing else.
     const channels = await sql`SELECT DISTINCT channel FROM rpm_outbox WHERE patient_id = ${id}`;
-    expect(channels.map((row) => row.channel)).toEqual(["whatsapp"]);
+    expect(channels.map((row) => row.channel)).toEqual(["email"]);
   });
 });
 
@@ -188,15 +186,14 @@ test("an urgent check-in raises the open Review alert, which then escalates as U
   });
 });
 
-test("BR-39: a WhatsApp message that fails is queued again as SMS", async () => {
+test("a failed email is not sent another way: email is the only channel", async () => {
   await scenario(async (sql, id) => {
-    const team = await realTeam(sql, id);
+    await realTeam(sql, id);
     const alert = await openedAt(sql, id, "review", IST(6, "10:00"));
     await stepsAt(sql, id, alert, IST(6, "10:00"));
-    await sql`UPDATE rpm_outbox SET status = 'failed' WHERE patient_id = ${id} AND channel = 'whatsapp'`;
-    const rows = await sql`SELECT channel, status, recipient_staff_id FROM rpm_outbox
-      WHERE patient_id = ${id} AND channel = 'sms'`;
-    expect(rows).toEqual([{ channel: "sms", status: "test_mode", recipient_staff_id: team.nurse.id }]);
+    await sql`UPDATE rpm_outbox SET status = 'failed' WHERE patient_id = ${id} AND channel = 'email'`;
+    const rows = await sql`SELECT channel, status FROM rpm_outbox WHERE patient_id = ${id}`;
+    expect(rows).toEqual([{ channel: "email", status: "failed" }]);
   });
 });
 

@@ -1,5 +1,5 @@
 import type { NextRequest } from "next/server";
-import { clearAuthCookies, guardResponse, isSignInPage, verifySession } from "@/utils/proxy-services";
+import { clearAuthCookies, guardResponse, isPrivatePage, isSignInPage, verifySession } from "@/utils/proxy-services";
 import { guardRoute } from "@/utils/route-guard";
 
 /** Route guard: verifies and refreshes the session, then allows, redirects by role, or refuses. */
@@ -14,6 +14,10 @@ export default async function proxy(request: NextRequest) {
       : action.type === "allow" && isSignInPage(request.nextUrl.pathname);
   if (isDead && goesToSignIn) {
     clearAuthCookies(request, result);
+  }
+  // Never stored, so the Back button after signing out asks the server again.
+  if (isPrivatePage(request.nextUrl.pathname)) {
+    result.headers.set("Cache-Control", "no-store");
   }
   return result;
 }

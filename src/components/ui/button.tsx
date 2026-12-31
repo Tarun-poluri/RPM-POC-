@@ -36,7 +36,7 @@ export function Button({
   return <button type={type} className={buttonClass({ variant, size, className })} {...props} />;
 }
 
-/** A link that looks like a button. `tel:` links render as a plain anchor. */
+/** A link that looks like a button. `tel:` and `mailto:` links render as a plain anchor. */
 export function ButtonLink({
   variant,
   size,
@@ -45,7 +45,7 @@ export function ButtonLink({
   children,
 }: ButtonStyleProps & { href: string; children: React.ReactNode }) {
   const classes = buttonClass({ variant, size, className });
-  if (href.startsWith("tel:")) {
+  if (/^(tel|mailto):/.test(href)) {
     return (
       <a href={href} className={classes}>
         {children}

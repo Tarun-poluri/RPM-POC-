@@ -17,7 +17,6 @@ export const SIGN_IN_MUTATION: DocumentNode = gql`
       id
       last_login_at
       last_name
-      phone
       platform
       role
       updated_at
@@ -91,7 +90,6 @@ mutation UpdateUser($updateUserId: String!, $updateUserInput: UpdateUserInput!) 
       avatar_path
       first_name
       last_name
-      phone
       profile {
         session_description
         session_topic

@@ -11,13 +11,10 @@ export const ROLE_ROUTES: Record<Role, { root: string; home: string }> = {
 };
 
 /**
- * The role in a verified access token. Staff roles live in `app_metadata`, which users cannot
- * change. Patients have no role there and sign in with a phone.
+ * The role in a verified access token. It lives in `app_metadata`, which users cannot change: only the
+ * server sets it, when it makes the account.
  */
-export function roleFromClaims(claims: { app_metadata?: Record<string, unknown>; phone?: string }): Role | null {
+export function roleFromClaims(claims: { app_metadata?: Record<string, unknown> }): Role | null {
   const role = claims.app_metadata?.role;
-  if (typeof role === "string") {
-    return role !== "patient" && role in ROLE_ROUTES ? (role as Role) : null;
-  }
-  return claims.phone ? "patient" : null;
+  return typeof role === "string" && role in ROLE_ROUTES ? (role as Role) : null;
 }

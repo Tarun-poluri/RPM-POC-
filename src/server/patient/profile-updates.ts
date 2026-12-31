@@ -61,11 +61,8 @@ export async function addMedicine(name: string, schedule: string) {
 }
 
 /** Records the link status only (test mode): there is no ROOK account to authorise a real link with. */
-export async function setWatchLink(linked: boolean, email: string | null) {
-  const { supabase, patient } = await requirePatient();
-  if (email) {
-    unwrap(await supabase.from("rpm_patients").update({ email }).eq("id", patient.id));
-  }
+export async function setWatchLink(linked: boolean) {
+  const { supabase } = await requirePatient();
   unwrap(await supabase.rpc("rpm_set_watch_link", { p_linked: linked }));
 }
 

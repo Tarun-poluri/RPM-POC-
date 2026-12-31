@@ -10,8 +10,8 @@ type TeamKey = "A" | "B" | null;
 
 /** The demo patients' team, and a second one that must never see them. */
 const TEAMS = {
-  A: { name: "Pulmonary A (demo)", clinicName: "Demo Clinic", clinicPhone: "[CLINIC NUMBER]", isDemo: true },
-  B: { name: "Pulmonary B (demo)", clinicName: "Demo Clinic", clinicPhone: "[CLINIC NUMBER]", isDemo: true },
+  A: { name: "Pulmonary A (demo)", clinicName: "Demo Clinic", clinicEmail: "care-team@clinic.example", isDemo: true },
+  B: { name: "Pulmonary B (demo)", clinicName: "Demo Clinic", clinicEmail: "care-team@clinic.example", isDemo: true },
 };
 
 const member = (login: string, role: Role, team: TeamKey, fullName: string) => ({

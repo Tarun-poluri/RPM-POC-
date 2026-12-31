@@ -1,38 +1,32 @@
 import "server-only";
 import { AppError } from "@/server/errors/app-error";
-import type { PatientAuthMode } from "@/types/api-type";
-import { CODE_PATTERN, MOBILE_PATTERN } from "@/utils/constant";
-import { isValidPhoneNumber } from "libphonenumber-js";
+import { EMAIL_PATTERN, LIMITS, PASSWORD_PATTERN } from "@/utils/constant";
 
-/** A number in E.164 form, e.g. "+919000000001". */
-export const isMobile = (value: string) => {
-  if (!value.startsWith("+")) {
-    return false;
-  }
-  return value.startsWith("+91") ? MOBILE_PATTERN.test(value.slice(3)) : isValidPhoneNumber(value);
-};
+export const isEmail = (value: string) => EMAIL_PATTERN.test(value) && value.length <= LIMITS.EMAIL;
 
-function parseMobile(value: unknown): string {
-  if (typeof value !== "string" || !isMobile(value)) {
-    throw new AppError(400, "Enter a valid mobile number.");
+/** The email as it is stored: trimmed and in lower case. */
+export function parseEmail(value: unknown): string {
+  const email = typeof value === "string" ? value.trim().toLowerCase() : "";
+  if (!isEmail(email)) {
+    throw new AppError(400, "Email must be a valid email address");
   }
-  return value;
+  return email;
 }
 
-export function parseSendCode(body: Record<string, unknown>) {
-  const mobile = parseMobile(body.mobile);
-  const { mode } = body;
-  if (mode !== "signin" && mode !== "signup") {
-    throw new AppError(400, "Invalid request.");
+export function parseSignIn(body: Record<string, unknown>) {
+  const email = parseEmail(body.email);
+  const { password } = body;
+  if (typeof password !== "string" || !password) {
+    throw new AppError(400, "Password is required");
   }
-  return { mobile, mode: mode as PatientAuthMode };
+  return { email, password };
 }
 
-export function parseVerifyCode(body: Record<string, unknown>) {
-  const mobile = parseMobile(body.mobile);
-  const { code } = body;
-  if (typeof code !== "string" || !CODE_PATTERN.test(code)) {
-    throw new AppError(400, "Enter the 6-digit code.");
+/** A new password must also be strong enough. */
+export function parseSignUp(body: Record<string, unknown>) {
+  const credentials = parseSignIn(body);
+  if (!PASSWORD_PATTERN.test(credentials.password)) {
+    throw new AppError(400, "Password must be at least 8 characters, with a letter and a number");
   }
-  return { mobile, code };
+  return credentials;
 }

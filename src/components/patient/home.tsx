@@ -72,12 +72,12 @@ export default function Home({ initialData }: HomeProps) {
           <Card title="Need help?" className="flex flex-col gap-3">
             <p className="leading-normal">
               Your care team reviews your check-ins and readings. <b>No alert does not mean you are well.</b>{" "}
-              If you feel worse, call your nurse.
+              If you feel worse, email your nurse.
             </p>
             <div className="flex flex-wrap gap-2.5">
-              {home.clinicPhone && (
-                <ButtonLink href={`tel:${home.clinicPhone}`} variant="ghost">
-                  Call your nurse
+              {home.clinicEmail && (
+                <ButtonLink href={`mailto:${home.clinicEmail}`} variant="ghost">
+                  Email your nurse
                 </ButtonLink>
               )}
               <ButtonLink href={`tel:${EMERGENCY_NUMBERS[0]}`} variant="danger">

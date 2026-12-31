@@ -1,6 +1,5 @@
 import "server-only";
 import type { PatientProfile, Watch } from "@/types/patient-type";
-import { formatPhone } from "@/utils/phone";
 import { requirePatient, unwrap, type PatientContext } from "./context";
 
 export async function getWatch({ supabase, patient }: PatientContext): Promise<Watch> {
@@ -26,7 +25,7 @@ export async function getProfile(): Promise<PatientProfile> {
     supabase.from(table).select(columns).eq("patient_id", patient.id);
 
   const [family, health, medicines, consents, watch, criticalSpo2] = await Promise.all([
-    mine("rpm_family_members", "name, relationship, phone").maybeSingle(),
+    mine("rpm_family_members", "name, relationship, email").maybeSingle(),
     mine("rpm_health_profiles", "breathlessness, conditions, oxygen, smoking").maybeSingle(),
     mine("rpm_medicines", "id, name, schedule").order("created_at"),
     mine("rpm_consents", "kind, given_at").is("withdrawn_at", null).order("given_at"),
@@ -42,14 +41,13 @@ export async function getProfile(): Promise<PatientProfile> {
     firstName: names[0],
     initials: names.map((part: string) => part[0]).slice(0, 2).join("").toUpperCase(),
     code: patient.code,
-    phone: formatPhone(patient.phone),
     dateOfBirth: patient.date_of_birth ?? "",
     gender: patient.gender ?? "",
     city: patient.city ?? "",
     email: patient.email ?? "",
     reminderTime: patient.reminder_time.slice(0, 5),
     careTeam: patient.rpm_care_teams?.name ?? "",
-    clinicPhone: patient.rpm_care_teams?.clinic_phone ?? "",
+    clinicEmail: patient.rpm_care_teams?.clinic_email ?? "",
     setupCompleted: Boolean(patient.setup_completed_at),
     consentedOn: new Set(given.map((row) => row.kind)).size === 2 ? given[0].given_at : null,
     family: unwrap(family) as unknown as PatientProfile["family"],

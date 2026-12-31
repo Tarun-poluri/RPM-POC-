@@ -6,23 +6,18 @@ import { PATIENT_API, STAFF_API } from "../src/utils/constant";
 
 config({ path: ".env.local", quiet: true });
 
-/** Supabase test number with a fixed code, seeded by `npm run db:seed`. No message is sent. */
-export const PATIENT = { mobile: "+919000000001", code: "123456" };
+/** A demo patient, seeded by `npm run db:seed`. Its login uses the seed password, like the test staff. */
+export const PATIENT = { email: "p-0036@patients.example" };
+export const patientPassword = () => process.env.SEED_USER_PASSWORD!;
 
-/** Signs in through the endpoints, keeping the session cookies in `request`. */
+/** Signs in through the endpoints, signing up first if this patient never has, keeping the cookies in `request`. */
 export async function signIn(request: APIRequestContext, patient = PATIENT) {
-  let mode = "signup";
-  const send = async () => {
-    const res = await request.post(PATIENT_API.SEND_CODE, { data: { ...patient, mode } });
-    if (res.status() === 409) {
-      mode = "signin";
-    }
-    return res;
-  };
-  // Auth makes a number wait a few seconds between codes.
-  await expect.poll(async () => (await send()).status(), { timeout: 90_000, intervals: [6000] }).toBe(200);
-  const verify = await request.post(PATIENT_API.VERIFY_CODE, { data: patient });
-  expect(verify.status()).toBe(200);
+  const data = { ...patient, password: patientPassword() };
+  let res = await request.post(PATIENT_API.SIGN_UP, { data });
+  if (res.status() === 409) {
+    res = await request.post(PATIENT_API.SIGN_IN, { data });
+  }
+  expect([200, 201]).toContain(res.status());
 }
 
 /**

@@ -8,7 +8,6 @@ export const NOT_FOUND = "Patient not found.";
 
 /** The database's own refusals, as the replies staff see. */
 const REFUSALS: Record<string, [number, string]> = {
-  "23505": [409, "This mobile number is already used by another patient."],
   "42501": [403, "Your account can't do this."],
   RP400: [400, "Choose a doctor from your care team."],
   RP404: [404, NOT_FOUND],
@@ -25,6 +24,10 @@ const REFUSALS: Record<string, [number, string]> = {
   RP440: [409, "This message is no longer failed."],
   RP450: [409, "This patient code is already in use"],
   RP451: [400, "Patient code must be P- followed by 4 to 6 digits"],
+  RP460: [400, "Email must be a valid email address"],
+  RP461: [409, "This email is already used by another patient."],
+  RP462: [409, "This email belongs to a staff account."],
+  RP463: [409, "This patient already signs in with their email."],
 };
 
 /** `unwrap` for staff calls. */

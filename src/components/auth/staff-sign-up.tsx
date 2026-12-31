@@ -1,6 +1,5 @@
 "use client";
 
-import { isValidPhoneNumber } from "libphonenumber-js";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
@@ -9,12 +8,11 @@ import { Button } from "@/components/ui/button";
 import Card from "@/components/ui/card";
 import { SelectField, TextField } from "@/components/ui/form-field";
 import PageHeader from "@/components/ui/page-header";
-import PhoneField from "@/components/ui/phone-field";
 import { signUpStaff } from "@/store/actions/auth-action";
 import { useAppDispatch } from "@/store/hooks";
 import type { AdminSignUpInput } from "@/types/team-type";
 import { forError, forSuccess } from "@/utils/common-service";
-import { ADMIN_SIGNUP_ROLES, MOBILE_PATTERN, PASSWORD_PATTERN, PUBLIC_PATH, STAFF_ROLE_LABELS } from "@/utils/constant";
+import { ADMIN_SIGNUP_ROLES, PASSWORD_PATTERN, PUBLIC_PATH, STAFF_ROLE_LABELS } from "@/utils/constant";
 
 const CHOOSE = "Choose one";
 
@@ -31,7 +29,6 @@ export default function StaffSignUp() {
         max: ":attribute is too long",
         in: ":attribute must match the password",
         person_name: ":attribute must be at least 2 letters, with no numbers",
-        mobile: ":attribute must be a valid number for the chosen country",
         password_strength: ":attribute must be at least 8 characters, with a letter and a number",
       },
       element: (text: string) => (
@@ -41,12 +38,6 @@ export default function StaffSignUp() {
       ),
       validators: {
         person_name: { message: "", rule: (value: string) => /^\p{L}[\p{L}\p{M} .'-]+$/u.test(value.trim()) },
-        // India: 10 digits starting 6 to 9. Other countries: the numbering plan.
-        mobile: {
-          message: "",
-          rule: (value: string) =>
-            value.startsWith("+91") ? MOBILE_PATTERN.test(value.slice(3)) : isValidPhoneNumber(value),
-        },
         password_strength: { message: "", rule: (value: string) => PASSWORD_PATTERN.test(value) },
       },
     }),
@@ -56,7 +47,6 @@ export default function StaffSignUp() {
   const [form, setForm] = useState<AdminSignUpInput>({
     name: "",
     email: "",
-    mobile: "",
     password: "",
     role: "",
   });
@@ -107,13 +97,6 @@ export default function StaffSignUp() {
             value={form.email}
             onChange={(event) => set("email", event.target.value)}
             hint={validator.current.message("work email", form.email, "required|email|max:100")}
-          />
-          <PhoneField
-            label="Mobile number"
-            onBlur={() => validator.current.showMessageFor("mobile number")}
-            value={form.mobile}
-            onChange={(mobile) => set("mobile", mobile)}
-            hint={validator.current.message("mobile number", form.mobile, "required|mobile")}
           />
           <div className="grid gap-3.5 sm:grid-cols-2">
             <TextField

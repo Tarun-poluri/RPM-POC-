@@ -1,6 +1,6 @@
 import { expect, test, type BrowserContext } from "@playwright/test";
 import { DOCTOR_PATH, NURSE_PATH, PATIENT_API, PATIENT_DATA_API, PATIENT_PATH, PUBLIC_PATH } from "../src/utils/constant";
-import { PATIENT, readSession, signIn, signInStaff, staffEmail } from "./auth";
+import { PATIENT, passwordStep, patientPassword, readSession, signIn, signInStaff, staffEmail } from "./auth";
 
 test.describe.configure({ mode: "serial" });
 
@@ -22,14 +22,16 @@ test("signed out: pages go to the right sign-in and endpoints answer 401", async
   expect((await read.json()).success).toBe(false);
 });
 
-test("sign-up refuses a number that already has an account", async ({ page }) => {
+test("sign-up refuses an email that already has an account", async ({ page }) => {
   await signIn(page.request);
   await page.context().clearCookies();
   await page.goto(PUBLIC_PATH.SIGNUP);
-  await page.getByLabel("Mobile number").fill(PATIENT.mobile.slice(3));
-  await page.getByRole("button", { name: "Send code" }).click();
+  await page.getByLabel("Email").fill(PATIENT.email);
+  await page.getByLabel("Password", { exact: true }).fill("Another-pass-1");
+  await page.getByLabel("Confirm password").fill("Another-pass-1");
+  await page.getByRole("button", { name: "Sign up" }).click();
   await expect(page.getByText("This user already exists. Please sign in.")).toBeVisible();
-  await expect(page.getByLabel("6-digit code")).toHaveCount(0);
+  await expect(page).toHaveURL(PUBLIC_PATH.SIGNUP);
 });
 
 test("signing out asks first, then calls the sign-out endpoint", async ({ page }) => {
@@ -53,13 +55,44 @@ test("signing out asks first, then calls the sign-out endpoint", async ({ page }
   expect((await page.request.get(PATIENT_DATA_API.PROFILE)).status()).toBe(401);
 });
 
+test("after signing out, Back ends on the patient sign-in page", async ({ page }) => {
+  await signIn(page.request);
+  await page.goto(PATIENT_PATH.HOME);
+  await page.getByRole("link", { name: /profile/i }).first().click();
+  await expect(page).toHaveURL(PATIENT_PATH.PROFILE);
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await page.getByRole("button", { name: "Yes, sign out" }).click();
+  await expect(page).toHaveURL(PUBLIC_PATH.LOGIN, { timeout: 30_000 });
+
+  await page.goBack();
+  await expect(page).toHaveURL(/\/login\?redirect=/);
+  await expect(page.getByRole("heading", { level: 1, name: "Sign in" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Sign out" })).toHaveCount(0);
+});
+
+test("after signing out, Back ends on the staff sign-in page", async ({ page }) => {
+  await passwordStep(page.request, "form");
+  await page.goto(NURSE_PATH.HOME);
+  expect((await page.request.get(NURSE_PATH.HOME)).headers()["cache-control"]).toContain("no-store");
+  await page.getByRole("link", { name: "Patients", exact: true }).first().click();
+  await expect(page).toHaveURL(NURSE_PATH.PATIENTS);
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await page.getByRole("button", { name: "Yes, sign out" }).click();
+  await expect(page).toHaveURL(PUBLIC_PATH.STAFF_LOGIN, { timeout: 30_000 });
+
+  await page.goBack();
+  await expect(page).toHaveURL(/\/staff\/sign-in\?redirect=/);
+  await expect(page.getByRole("button", { name: "Sign out" })).toHaveCount(0);
+  await expect(page.getByText("Test Form Nurse")).toHaveCount(0);
+});
+
 test("pictures load without a sign-in", async ({ request }) => {
   const res = await request.get("/images/patient-check-in.svg", { maxRedirects: 0 });
   expect(res.status()).toBe(200);
 });
 
 test("status codes: 400 for bad input, 404 for an unknown address", async ({ request }) => {
-  const bad = await request.post(PATIENT_API.SEND_CODE, { data: {} });
+  const bad = await request.post(PATIENT_API.SIGN_IN, { data: {} });
   expect(bad.status()).toBe(400);
   const missing = await request.get("/api/nothing-here");
   expect(missing.status()).toBe(404);
@@ -118,17 +151,19 @@ test("tokens: renewed when expired, signed out when tampered or dead", async ({ 
   expect((await context.cookies()).filter((cookie) => cookie.name.includes("-auth-token"))).toEqual([]);
 });
 
-test("the country code is chosen from a dropdown and sent with the number", async ({ page }) => {
-  let sent = "";
-  // Answered here, so no message is sent to a real number.
-  await page.route(`**${PATIENT_API.SEND_CODE}`, async (route) => {
-    sent = route.request().postData() ?? "";
-    await route.fulfill({ status: 200, json: { success: true, message: "Sent.", data: null } });
+test("sign-up is refused for an email no clinic has added, and for a staff email", async ({ request }) => {
+  const post = async (email: string) => {
+    const res = await request.post(PATIENT_API.SIGN_UP, { data: { email, password: "Some-pass-123" } });
+    return [res.status(), (await res.json()).message];
+  };
+  expect(await post(`nobody-${Date.now()}@patients.example`)).toEqual([
+    403,
+    "This email isn't registered with your clinic. Ask your nurse.",
+  ]);
+  expect(await post(staffEmail("nurse"))).toEqual([409, "This user already exists. Please sign in."]);
+  // A staff sign-in is not a patient sign-in.
+  const staff = await request.post(PATIENT_API.SIGN_IN, {
+    data: { email: staffEmail("nurse"), password: patientPassword() },
   });
-  await page.goto(PUBLIC_PATH.SIGNUP);
-  await page.getByLabel("Country code").selectOption("GB");
-  await page.getByLabel("Mobile number").fill("7400123456");
-  await page.getByRole("button", { name: "Send code" }).click();
-  await expect(page.getByLabel("6-digit code")).toBeVisible();
-  expect(JSON.parse(sent).mobile).toBe("+447400123456");
+  expect(staff.status()).toBe(401);
 });

@@ -1,4 +1,4 @@
-import type { TeamData } from "@/types/team-type";
+import type { CareTeam, TeamData } from "@/types/team-type";
 import type { OnCallData, OnCallStaff } from "@/types/on-call-type";
 import type { AuditData } from "@/types/audit-type";
 
@@ -22,4 +22,8 @@ export interface HolidayFormProps {
 
 export interface TeamProps {
   initialData: TeamData;
+}
+
+export interface ClinicEmailFormProps {
+  team: CareTeam;
 }

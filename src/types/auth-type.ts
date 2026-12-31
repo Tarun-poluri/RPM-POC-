@@ -30,7 +30,6 @@ export interface User {
   first_name: string;
   last_login_at: string | null;
   last_name: string;
-  phone: string;
   platform: string;
   profile:{
     timezone: string;

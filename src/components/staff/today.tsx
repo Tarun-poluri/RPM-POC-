@@ -18,7 +18,7 @@ import QueueRow from "./ui/queue-row";
 import TodayMetrics from "./ui/today-metrics";
 
 const SECTIONS = [
-  { level: "urgent", title: "Call the patient now" },
+  { level: "urgent", title: "Contact the patient now" },
   { level: "review", title: "Look at today, in working hours" },
 ] as const;
 
@@ -51,12 +51,15 @@ const alertItem = (alert: TodayAlert, basePath: string) => ({
   },
 });
 
+const EmailLink = ({ email }: { email: string }) =>
+  email ? <a href={`mailto:${email}`}>Email patient</a> : <span>No email yet</span>;
+
 const taskItem = (task: TodayTask, basePath: string) => ({
   name: task.name,
   meta: task.meta,
   reason: task.label,
   detail: `Since ${task.since}`,
-  status: <a href={`tel:${task.phone}`}>Call patient</a>,
+  status: <EmailLink email={task.email} />,
   action: { label: "Open patient", href: patientPath(basePath, task.patientId), variant: "ghost" as const },
 });
 
@@ -65,7 +68,7 @@ const unlinkedItem = (patient: UnlinkedPatient, basePath: string) => ({
   meta: patient.meta,
   reason: "Watch not linked",
   detail: patient.lastWatchData ? `Last watch data ${patient.lastWatchData}` : "No watch data yet",
-  status: <a href={`tel:${patient.phone}`}>Call patient</a>,
+  status: <EmailLink email={patient.email} />,
   action: { label: "View patient", href: patientPath(basePath, patient.patientId), variant: "ghost" as const },
 });
 

@@ -140,14 +140,14 @@ async function addCheckins(patientId: string, person: SimPatient) {
 async function load(person: SimPatient, careTeamId: string, doctorId: string) {
   let row = await simulated(person.code, careTeamId);
   if (!row) {
-    const { code, fullName, phone, dateOfBirth } = person;
+    const { code, fullName, email, dateOfBirth } = person;
     await db
       .insert(patients)
-      .values({ code, fullName, phone, dateOfBirth, careTeamId, doctorId, isSimulated: true, city: "Demo City" })
+      .values({ code, fullName, email, dateOfBirth, careTeamId, doctorId, isSimulated: true, city: "Demo City" })
       .onConflictDoNothing();
     row = await simulated(person.code, careTeamId);
     if (!row) {
-      throw new Error(`${person.code} could not be added: its phone number is already in use.`);
+      throw new Error(`${person.code} could not be added: its email is already in use.`);
     }
   }
   await db

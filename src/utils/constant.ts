@@ -47,8 +47,6 @@ export const PLATFORM_ADMIN_PATH = {
 
 export const EMERGENCY_NUMBERS = ["112", "108"];
 export const EMERGENCY_NOTICE = "Not an emergency service - call 112/108";
-/** Placeholder until the clinic confirms its number. */
-export const CLINIC_PHONE = "[CLINIC NUMBER]";
 
 export const pagePerOptions = [5, 10, 25];
 export const limit = 10;
@@ -90,6 +88,8 @@ export const STAFF_API = {
 export const TEAM_API = {
   LIST: "/api/clinic-admin/team",
   member: (id: string) => `/api/clinic-admin/team/${id}`,
+  /** PUT keeps the care team's clinic email, which its patients write to. */
+  careTeam: (id: string) => `/api/clinic-admin/care-teams/${id}`,
 };
 /** The clinic admin's rota and holiday list. */
 export const ON_CALL_API = {
@@ -120,6 +120,8 @@ export const STAFF_PATIENT_API = {
   LIST: "/api/staff/patients",
   OPTIONS: "/api/staff/patients/options",
   detail: (id: string) => `/api/staff/patients/${id}`,
+  /** PUT adds or corrects the email of a patient who has no login yet. */
+  email: (id: string) => `/api/staff/patients/${id}/email`,
   /** What the checklist page shows. Reading it is recorded as opening the page. */
   setup: (id: string) => `/api/staff/patients/${id}/setup`,
   /** The checklist alone: read to keep it current, and written by ticking. */
@@ -234,14 +236,12 @@ export const SIGNED_OUT_NOTICE_KEY = "rpm-signed-out";
 
 export const PATIENT_API = {
   REFRESH: "/api/patient/auth/refresh",
-  SEND_CODE: "/api/patient/auth/send-code",
-  VERIFY_CODE: "/api/patient/auth/verify-code",
+  SIGN_IN: "/api/patient/auth/sign-in",
+  SIGN_UP: "/api/patient/auth/sign-up",
   SIGN_OUT: "/api/patient/auth/sign-out",
 };
 
-/** Indian mobile numbers. Other countries are checked by the phone library. */
-export const MOBILE_PATTERN = /^[6-9]\d{9}$/;
-export const CODE_PATTERN = /^\d{6}$/;
+export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** Called by the watch data provider, with no session. It checks a signature instead (BR-01). */
 export const WEBHOOK_API = { ROOK: "/api/webhooks/rook" };
@@ -319,7 +319,7 @@ export const ERROR_MESSAGE = {
   FORBIDDEN: "Your account can't open this.",
 };
 
-/** Field limits. Placeholders: the checks on date of birth and phone numbers are not decided (OQ-34). */
+/** Field limits. Placeholders: the checks on date of birth are not decided (OQ-34). */
 export const LIMITS = { NAME: 100, CITY: 100, RELATIONSHIP: 40, MEDICINE: 100, EMAIL: 100, NOTE: 500, WATCH: 100 };
 export const AGE = { MIN: 18, MAX: 110 };
 export const SPO2 = { MIN: 50, MAX: 100 };
@@ -357,7 +357,7 @@ export const HEARTBEAT_STALE_MS = 2 * 60 * 1000;
 /** A message still queued after this long means the queue needs a look. */
 export const QUEUE_STALE_MS = 5 * 60 * 1000;
 export const STATUS_REFRESH_MS = 30 * 1000;
-export const MESSAGE_CHANNELS: Record<string, string> = { whatsapp: "WhatsApp", sms: "SMS", email: "Email" };
+export const MESSAGE_CHANNELS: Record<string, string> = { email: "Email" };
 export const ALERT_STATUSES = { open: "Open", acknowledged: "Acknowledged", resolved: "Resolved" } as const;
 export const TASK_KINDS: Record<string, string> = {
   data_gap: "No watch data for 24 hours",

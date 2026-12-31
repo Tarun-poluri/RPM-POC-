@@ -162,9 +162,16 @@ test("an unattended screen signs itself out after 30 minutes", async ({ page }) 
   await page.clock.install();
   await page.goto(NURSE_PATH.HOME);
   await expect(page.getByText("Test Idle Nurse")).toBeVisible();
+  await page.getByRole("link", { name: "Patients", exact: true }).first().click();
+  await expect(page).toHaveURL(NURSE_PATH.PATIENTS);
   await page.waitForLoadState("networkidle");
   await page.clock.fastForward("31:00");
   await expect(page).toHaveURL(`${PUBLIC_PATH.STAFF_LOGIN}?session=idle`, { timeout: 30_000 });
   await expect(page.getByText("You were signed out after 30 minutes without activity.")).toBeVisible();
   expect((await page.request.get(STAFF_API.SESSION)).status()).toBe(401);
+
+  // Back does not bring the signed-in pages back.
+  await page.goBack();
+  await expect(page).toHaveURL(/\/staff\/sign-in\?redirect=/);
+  await expect(page.getByText("Test Idle Nurse")).toHaveCount(0);
 });

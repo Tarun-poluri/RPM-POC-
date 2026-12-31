@@ -167,7 +167,7 @@ Already built before this run: patient module (sign-up, sign-in, setup, check-in
   takes only its list of roles and links from `start.ts`.
 - Patient Home and Progress: "usual range" is the lowest and highest of earlier days
   (`src/server/patient/readings.ts`), a display placeholder. It is not the baseline staff see, so they can differ.
-- Patient screens show "[CLINIC NUMBER]" when the care team has no clinic phone.
+- Patient screens show no email button when the care team has no clinic email.
 - Watch connection, messages and ROOK are test mode (see the phase 5 and 6 notes).
 
 ## Removed at the developer's request (restore before real patients or any public access)
@@ -176,8 +176,17 @@ Already built before this run: patient module (sign-up, sign-in, setup, check-in
   make an admin account.
 - Details and how to restore: "Removed protections" in the SDD. `ADMIN_SIGNUP_CODE` is no longer read.
 
+## Email only (feature/email-only)
+- Mobile numbers are gone from every screen and form. Patients sign up and in with email and password; only for an
+  email staff have added. Messages are email, test mode. See "Email only" in the SDD.
+- Migrations `0034_email_only` and `0035_email_only_access` are applied to the shared database. Code from before this
+  branch no longer works against it (`rpm_add_patient` and `rpm_is_signed_up` changed).
+- Demo patients are `p-0036@patients.example` to `p-0041@patients.example`; a test sign-up uses `SEED_USER_PASSWORD`.
+- Other patients added earlier have no email: staff add it on the patient page.
+- Not verified: the email address itself (no message is sent), so whoever knows it can claim the record.
+- Signing out: Back now ends on the sign-in page, for every role and after the idle sign-out.
+
 ## Known issues
-- Flagged by stage 06 QA (see the report): no staff password reset, open admin sign-up, `rpm_is_signed_up` callable
-  without signing in, demo nurse `nurse@clinic.example` showing as deactivated.
+- Flagged by stage 06 QA (see the report): no staff password reset, open admin sign-up, demo nurse `nurse@clinic.example` showing as deactivated.
 - Fixed earlier: the idle sign-out that lost `?session=idle` in the production build; sign-out now loads the
   full page (all 163 tests then passed).

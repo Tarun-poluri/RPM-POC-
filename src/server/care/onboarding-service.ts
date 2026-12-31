@@ -4,7 +4,6 @@ import { writeAudit } from "@/server/staff/audit";
 import { requireClinician } from "@/server/staff/context";
 import type { Onboarding, PatientSetup } from "@/types/staff-patient-type";
 import { NURSE_CHECKLIST_ITEMS, REMINDER_OPTIONS } from "@/utils/constant";
-import { formatPhone } from "@/utils/phone";
 import { NOT_FOUND, ageOn, careData, formatWhen, patientId } from "./context";
 
 type Client = Awaited<ReturnType<typeof requireClinician>>["supabase"];
@@ -15,7 +14,7 @@ async function findPatient(supabase: Client, id: string) {
     await supabase
       .from("rpm_patients")
       .select(
-        `id, code, full_name, phone, date_of_birth, gender, city, reminder_time, watch_loan, auth_user_id,
+        `id, code, full_name, email, date_of_birth, gender, city, reminder_time, watch_loan, auth_user_id,
          onboarded_at, doctor:rpm_staff!doctor_id(full_name), rpm_care_teams(name)`,
       )
       .eq("id", id)
@@ -44,7 +43,7 @@ async function readOnboarding(supabase: Client, patient: Awaited<ReturnType<type
   return {
     patientId: patient.id,
     phone: [
-      step("signed_up", "Signed up with a phone code", !!patient.auth_user_id),
+      step("signed_up", "Signed up with their email", !!patient.auth_user_id),
       step(
         "consent",
         "Consent given: monitoring, and sharing with the care team",
@@ -98,7 +97,7 @@ export async function getPatientSetup(rawId: string): Promise<PatientSetup> {
     code: patient.code,
     name: patient.full_name,
     details: [
-      { label: "Mobile (WhatsApp)", value: formatPhone(patient.phone) },
+      { label: "Email", value: patient.email || "Not entered" },
       { label: "Age", value: age === null ? "Not entered" : String(age) },
       {
         label: "Reminder time",

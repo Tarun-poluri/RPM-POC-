@@ -7,6 +7,7 @@ import type {
   NewPatientInput,
   Onboarding,
   PatientBaseline,
+  PatientDetail,
   PatientLimits,
   StartingBaselineInput,
 } from "@/types/staff-patient-type";
@@ -91,6 +92,15 @@ export const excludeBaselineDays = (id: string, input: ExclusionInput) => async 
     if (res.data.data) {
       dispatch(staffPatientReducer.setBaseline(res.data.data));
     }
+    return res.data;
+  } catch (error) {
+    return apiFailure(error);
+  }
+};
+
+export const savePatientEmail = (id: string, email: string) => async () => {
+  try {
+    const res = await API.put<PatientDetail>(STAFF_PATIENT_API.email(id), { email });
     return res.data;
   } catch (error) {
     return apiFailure(error);

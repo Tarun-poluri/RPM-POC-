@@ -27,8 +27,7 @@ export type NewPatientOptions = { careTeam: string; doctors: { id: string; name:
 /** What the add-patient form sends. */
 export type NewPatientInput = {
   name: string;
-  /** E.164, e.g. "+919000000001". */
-  mobile: string;
+  email: string;
   dateOfBirth: string;
   reminderTime: string;
   doctorId: string;
@@ -186,7 +185,10 @@ export type PatientDetail = {
   code: string;
   name: string;
   summary: string;
-  phone: string;
+  /** Empty for a record added before patients were known by email. */
+  email: string;
+  /** True until the patient signs in with their email. */
+  canEditEmail: boolean;
   isSettingUp: boolean;
   isLinked: boolean;
   /** When watch data last arrived. Null before any. */
