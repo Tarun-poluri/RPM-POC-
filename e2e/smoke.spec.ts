@@ -48,7 +48,7 @@ test.describe("smoke: every open screen renders", () => {
 
 test("patient pages need a sign-in", async ({ page }) => {
   await page.goto(PATIENT_PATH.PROFILE);
-  await expect(page).toHaveURL(`${PUBLIC_PATH.LOGIN}?redirect=${encodeURIComponent(PATIENT_PATH.PROFILE)}`);
+  await expect(page).toHaveURL(PUBLIC_PATH.LOGIN);
 });
 
 test.describe("smoke: staff screens", () => {

@@ -5,9 +5,8 @@ import { reportStaffActivity, signOutStaff } from "@/store/actions/auth-action";
 import { useAppDispatch } from "@/store/hooks";
 import { forError } from "@/utils/common-service";
 import {
+  IDLE_NOTICE_KEY,
   PUBLIC_PATH,
-  SESSION_ENDED_PARAM,
-  SESSION_IDLE,
   STAFF_ACTIVITY_KEY,
   STAFF_ACTIVITY_PING_MS,
   STAFF_IDLE_LIMIT_MS,
@@ -39,7 +38,8 @@ export default function StaffIdle() {
       } catch (error) {
         forError((error as Error).message);
       } finally {
-        window.location.replace(`${PUBLIC_PATH.STAFF_LOGIN}?${SESSION_ENDED_PARAM}=${SESSION_IDLE}`);
+        sessionStorage.setItem(IDLE_NOTICE_KEY, "1");
+        window.location.replace(PUBLIC_PATH.STAFF_LOGIN);
       }
       return true;
     };

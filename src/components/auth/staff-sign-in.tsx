@@ -10,8 +10,7 @@ import PageHeader from "@/components/ui/page-header";
 import { signInStaff } from "@/store/actions/auth-action";
 import { useAppDispatch } from "@/store/hooks";
 import { forError, forSuccess, forWarning } from "@/utils/common-service";
-import { REDIRECT_PARAM, SESSION_ENDED_PARAM, SESSION_IDLE, SIGNED_OUT_NOTICE_KEY } from "@/utils/constant";
-import { safeRedirect } from "@/utils/safe-redirect";
+import { IDLE_NOTICE_KEY, SESSION_IDLE, SIGNED_OUT_NOTICE_KEY } from "@/utils/constant";
 
 export default function StaffSignIn() {
   const router = useRouter();
@@ -49,7 +48,10 @@ export default function StaffSignIn() {
   }, []);
 
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get(SESSION_ENDED_PARAM) === SESSION_IDLE) {
+    // A query left by the server's redirect is not for the reader to see.
+    window.history.replaceState(null, "", window.location.pathname);
+    if (sessionStorage.getItem(IDLE_NOTICE_KEY)) {
+      sessionStorage.removeItem(IDLE_NOTICE_KEY);
       forWarning("You were signed out after 30 minutes without activity.", SESSION_IDLE);
     }
     const notice = sessionStorage.getItem(SIGNED_OUT_NOTICE_KEY);
@@ -69,10 +71,7 @@ export default function StaffSignIn() {
           return;
         }
         forSuccess(res.message);
-        // Back to the page they asked for, if it belongs to their role.
-        const root = res.data.next.slice(0, res.data.next.indexOf("/", 1));
-        const back = safeRedirect(new URLSearchParams(window.location.search).get(REDIRECT_PARAM), root);
-        router.replace(back ?? res.data.next);
+        router.replace(res.data.next);
       } catch (error) {
         forError((error as Error).message);
       } finally {

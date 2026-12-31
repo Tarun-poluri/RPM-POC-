@@ -27,7 +27,6 @@ const PATIENT_TABLES = [
 /** The id Supabase gave this sign-in, from inside its access token. */
 const sessionId = (cookies: Parameters<typeof sessionFrom>[0]): string =>
   JSON.parse(Buffer.from(sessionFrom(cookies).session.access_token.split(".")[1], "base64url").toString()).session_id;
-const loginFor = (login: string, page: string) => `${login}?redirect=${encodeURIComponent(page)}`;
 
 /** How many rows of each patient table this session can read. */
 async function patientRows(name: string) {
@@ -133,7 +132,7 @@ test("deactivated staff lose access at once and cannot sign in", async ({ page }
   try {
     expect((await patientRows("leaver")).every((count) => count === 0)).toBe(true);
     await page.goto(NURSE_PATH.HOME);
-    await expect(page).toHaveURL(loginFor(PUBLIC_PATH.STAFF_LOGIN, NURSE_PATH.HOME));
+    await expect(page).toHaveURL(PUBLIC_PATH.STAFF_LOGIN);
     const res = await page.request.post(STAFF_API.SIGN_IN, {
       data: { email: staffEmail("leaver"), password: process.env.SEED_USER_PASSWORD },
     });
@@ -154,7 +153,7 @@ test("30 idle minutes end the session on the server", async ({ page }) => {
   expect((await patientRows("stale")).every((count) => count === 0)).toBe(true);
   expect((await page.request.get(STAFF_API.SESSION)).status()).toBe(401);
   await page.goto(NURSE_PATH.HOME);
-  await expect(page).toHaveURL(loginFor(PUBLIC_PATH.STAFF_LOGIN, NURSE_PATH.HOME));
+  await expect(page).toHaveURL(PUBLIC_PATH.STAFF_LOGIN);
 });
 
 test("an unattended screen signs itself out after 30 minutes", async ({ page }) => {
@@ -166,12 +165,12 @@ test("an unattended screen signs itself out after 30 minutes", async ({ page }) 
   await expect(page).toHaveURL(NURSE_PATH.PATIENTS);
   await page.waitForLoadState("networkidle");
   await page.clock.fastForward("31:00");
-  await expect(page).toHaveURL(`${PUBLIC_PATH.STAFF_LOGIN}?session=idle`, { timeout: 30_000 });
+  await expect(page).toHaveURL(PUBLIC_PATH.STAFF_LOGIN, { timeout: 30_000 });
   await expect(page.getByText("You were signed out after 30 minutes without activity.")).toBeVisible();
   expect((await page.request.get(STAFF_API.SESSION)).status()).toBe(401);
 
   // Back does not bring the signed-in pages back.
   await page.goBack();
-  await expect(page).toHaveURL(/\/staff\/sign-in\?redirect=/);
+  await expect(page).toHaveURL(PUBLIC_PATH.STAFF_LOGIN);
   await expect(page.getByText("Test Idle Nurse")).toHaveCount(0);
 });
