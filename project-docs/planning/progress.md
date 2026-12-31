@@ -162,6 +162,5 @@ Already built before this run: patient module (sign-up, sign-in, setup, check-in
 - Details and how to restore: "Removed protections" in the SDD. `ADMIN_SIGNUP_CODE` is no longer read.
 
 ## Known issues
-- Production build only: after staff sign-out the address can keep `?redirect=` (cached sign-in page). Test "staff sign in on the form and return to the page they asked for" fails there on that check.
 - Production build only: "an unattended screen signs itself out after 30 minutes" reaches sign-in without
   `?session=idle`. It passes on the dev server.

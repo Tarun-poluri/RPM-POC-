@@ -89,6 +89,7 @@ test("staff sign in on the form and return to the page they asked for", async ({
   await page.getByRole("button", { name: "Sign out" }).click();
   await page.getByRole("button", { name: "Yes, sign out" }).click();
   await expect(page).toHaveURL(PUBLIC_PATH.STAFF_LOGIN, { timeout: 30_000 });
+  await expect(page.getByText("You've signed out.")).toBeVisible();
   await page.goto(NURSE_PATH.HOME);
   await expect(page).toHaveURL(loginFor(PUBLIC_PATH.STAFF_LOGIN, NURSE_PATH.HOME));
 });

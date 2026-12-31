@@ -1,16 +1,14 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import ConfirmDialog from "@/components/ui/confirm-dialog";
 import { signOutStaff } from "@/store/actions/auth-action";
 import { useAppDispatch } from "@/store/hooks";
-import { forError, forSuccess } from "@/utils/common-service";
-import { PUBLIC_PATH } from "@/utils/constant";
+import { forError } from "@/utils/common-service";
+import { PUBLIC_PATH, SIGNED_OUT_NOTICE_KEY } from "@/utils/constant";
 
 export default function StaffSignOut() {
-  const router = useRouter();
   const dispatch = useAppDispatch();
   const [isLoading, setIsLoading] = useState(false);
   const [isAsking, setIsAsking] = useState(false);
@@ -22,8 +20,9 @@ export default function StaffSignOut() {
       if (!res.success) {
         return;
       }
-      forSuccess(res.message);
-      router.replace(PUBLIC_PATH.STAFF_LOGIN);
+      // A full load: the router would reuse a cached sign-in page, and signed-in data would stay in memory.
+      sessionStorage.setItem(SIGNED_OUT_NOTICE_KEY, res.message);
+      window.location.replace(PUBLIC_PATH.STAFF_LOGIN);
     } catch (error) {
       forError((error as Error).message);
     } finally {

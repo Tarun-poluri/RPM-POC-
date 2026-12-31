@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { reportStaffActivity, signOutStaff } from "@/store/actions/auth-action";
 import { useAppDispatch } from "@/store/hooks";
@@ -22,7 +21,6 @@ const CHECK_MS = 15 * 1000;
  * The server applies the same limit, so a closed or sleeping screen is covered too.
  */
 export default function StaffIdle() {
-  const router = useRouter();
   const dispatch = useAppDispatch();
 
   useEffect(() => {
@@ -41,7 +39,7 @@ export default function StaffIdle() {
       } catch (error) {
         forError((error as Error).message);
       } finally {
-        router.replace(`${PUBLIC_PATH.STAFF_LOGIN}?${SESSION_ENDED_PARAM}=${SESSION_IDLE}`);
+        window.location.replace(`${PUBLIC_PATH.STAFF_LOGIN}?${SESSION_ENDED_PARAM}=${SESSION_IDLE}`);
       }
       return true;
     };
@@ -71,7 +69,7 @@ export default function StaffIdle() {
       EVENTS.forEach((name) => window.removeEventListener(name, onActivity));
       window.clearInterval(timer);
     };
-  }, [dispatch, router]);
+  }, [dispatch]);
 
   return null;
 }
