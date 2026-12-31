@@ -186,6 +186,12 @@ Already built before this run: patient module (sign-up, sign-in, setup, check-in
 - Not verified: the email address itself (no message is sent), so whoever knows it can claim the record.
 - Signing out: Back now ends on the sign-in page, for every role and after the idle sign-out.
 
+## Notification bell (feature/notifications)
+- A bell with the unread count for every role, replacing the nurse and doctor alert banner. See "Notifications" in the SDD.
+- Migrations `0036_lonely_mongoose` (`rpm_notice_reads`) and `0037_notice_reads_access` are applied to the shared database.
+- `/api/staff/notifications` is now `/api/notifications`.
+- Urgent alerts now show as a red count on the bell, not a banner across the screen: confirm this is enough for BR-32.
+
 ## Known issues
 - Flagged by stage 06 QA (see the report): no staff password reset, open admin sign-up, demo nurse `nurse@clinic.example` showing as deactivated.
 - Fixed earlier: the idle sign-out that lost `?session=idle` in the production build; sign-out now loads the

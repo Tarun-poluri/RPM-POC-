@@ -1,16 +1,17 @@
-/** One unread in-app alert notice. It names the patient by code only. */
-export type StaffNotice = {
+/** One notice for the signed-in user. Its text names a patient by code only. */
+export type Notice = {
   id: string;
-  level: "urgent" | "review";
+  tone: "urgent" | "review" | "info";
   text: string;
   at: string;
-  /** Null when the reader can no longer see the patient. */
-  alertId: string | null;
+  /** The screen it is about. Null when there is none, or the reader can no longer open it. */
+  href: string | null;
+  isRead: boolean;
 };
 
 export type NotificationData = {
-  /** The newest unread notices. */
-  items: StaffNotice[];
+  /** Newest first. */
+  items: Notice[];
   unread: number;
   fetchedAt: number;
 };

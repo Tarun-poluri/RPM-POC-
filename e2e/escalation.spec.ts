@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { NURSE_PATH, STAFF_API } from "../src/utils/constant";
+import { NOTIFICATION_API, NURSE_PATH } from "../src/utils/constant";
 import { dataClient, savedStaff, signInStaff, staffEmail, withDatabase } from "./auth";
 import { addPatient, scenario, type Sql } from "./scenario";
 
@@ -234,17 +234,21 @@ test("staff read their own notices on screen, and mark them read", async ({ page
     expect((await change.eq("staff_id", first.id)).error).not.toBeNull();
 
     await signInStaff(page, "nurse");
-    expect((await page.request.post(STAFF_API.NOTIFICATIONS_READ, { data: { ids: ["x"] } })).status()).toBe(400);
+    expect((await page.request.post(NOTIFICATION_API.READ, { data: { ids: ["x"] } })).status()).toBe(400);
     await page.goto(NURSE_PATH.PATIENTS);
-    const panel = page.getByRole("region", { name: "Alert notifications" });
-    await panel.getByRole("button", { name: "Show" }).click();
+    await page.getByRole("button", { name: /^Notifications/ }).click();
+    const panel = page.getByRole("dialog", { name: "Notifications" });
     await expect(panel.getByText(`Urgent alert: ${first.code}`)).toBeVisible();
 
     // A new one arrives without a reload.
     const second = await urgentPatient();
+    await expect(page.getByRole("region", { name: "Urgent alerts" })).toBeVisible({ timeout: 30_000 });
     await expect(panel.getByText(`Urgent alert: ${second.code}`)).toBeVisible({ timeout: 30_000 });
-    await panel.getByRole("button", { name: "Mark as read" }).click();
-    await expect(page.getByText(`Urgent alert: ${second.code}`)).toBeHidden();
+    const row = panel.getByRole("listitem").filter({ hasText: second.code });
+    await panel.getByRole("listitem").filter({ hasText: first.code }).getByRole("button", { name: "Mark as read" }).click();
+    await expect(row.getByRole("button", { name: "Mark as read" })).toBeVisible();
+    await row.getByRole("button", { name: "Mark as read" }).click();
+    await expect(row.getByRole("button", { name: "Mark as read" })).toBeHidden();
     const [notice] = await withDatabase(
       (sql) => sql`SELECT read_at FROM rpm_notifications WHERE id = ${mine[0]}`,
     );
@@ -255,5 +259,5 @@ test("staff read their own notices on screen, and mark them read", async ({ page
 });
 
 test("signed out, the notices endpoint refuses", async ({ request }) => {
-  expect((await request.get(STAFF_API.NOTIFICATIONS)).status()).toBe(401);
+  expect((await request.get(NOTIFICATION_API.LIST)).status()).toBe(401);
 });
