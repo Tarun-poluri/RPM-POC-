@@ -207,7 +207,7 @@ export default function Details({ initialData }: DetailsProps) {
           <b>{profile.code}</b> is your patient code. Messages about you use this code, not your name.
         </Notice>
         <Button type="submit" size="lg" className="lg:w-auto! lg:min-w-[260px] lg:self-end" disabled={isLoading}>
-          {inSetup ? "Continue" : "Save"}
+          {isLoading ? "Please wait…" : inSetup ? "Continue" : "Save"}
         </Button>
       </form>
       {!inSetup && (

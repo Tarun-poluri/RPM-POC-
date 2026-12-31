@@ -134,11 +134,19 @@ test("a nurse sees the baseline and leaves days out; others cannot", async ({ pa
     await send.click();
     await expect(page.getByText("First day is required")).toBeVisible();
     await expect(page.getByText("Reason is required")).toBeVisible();
+    await page.getByLabel("First day").fill(dayBefore(2));
+    await page.getByLabel("Last day").fill(dayBefore(10));
+    await page.getByLabel("Reason").fill("Hospital stay (invented)");
+    await expect(page.getByText("Last day can't be before the first day")).toBeVisible();
     await page.getByLabel("First day").fill(dayBefore(10));
     await page.getByLabel("Last day").fill(dayBefore(2));
-    await page.getByLabel("Reason").fill("Hospital stay (invented)");
+    // Fields that are left show their messages, which must not come back after saving.
+    await page.getByLabel("Reason").blur();
     await send.click();
+    await page.getByRole("dialog", { name: "Exclude these days?" }).getByRole("button", { name: "Yes, exclude" }).click();
     await expect(page.getByText("Days left out of the baseline.")).toBeVisible();
+    await expect(page.getByLabel("First day")).toHaveValue("");
+    await expect(page.getByRole("main").getByRole("alert").filter({ hasText: "is required" })).toHaveCount(0);
     await expect(page.getByRole("heading", { name: "Days left out" })).toBeVisible();
     // 9 days out leaves 11 of the 20, still enough for a baseline.
     await expect(page.getByLabel("Reason")).toHaveValue("");

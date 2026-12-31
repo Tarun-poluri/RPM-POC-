@@ -186,7 +186,7 @@ export default function CheckIn({ initialData }: CheckInProps) {
               )}
             </div>
             <Button type="submit" size="lg" className="lg:w-auto! lg:min-w-[260px] lg:self-end" disabled={isLoading}>
-              Send check-in
+              {isLoading ? "Please wait…" : "Send check-in"}
             </Button>
           </form>
         </Card>

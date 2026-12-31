@@ -8,8 +8,8 @@
 | 03 DB | per phase | Each phase adds its tables, RLS and seed |
 | 04 phases and specs | done | `phases.md`, `specs/` |
 | 05 implement | done | Phases 1-7 |
-| 06 QA | not started | |
-| 07 test and build | not started | |
+| 06 QA | done | `project-docs/qa/stage-06-qa-report.md`; 7 items flagged. Not committed |
+| 07 test and build | done | Lint, types, build pass; 174 e2e tests and 23 scenarios passed |
 
 Already built before this run: patient module (sign-up, sign-in, setup, check-in, home, progress, profile).
 
@@ -177,5 +177,7 @@ Already built before this run: patient module (sign-up, sign-in, setup, check-in
 - Details and how to restore: "Removed protections" in the SDD. `ADMIN_SIGNUP_CODE` is no longer read.
 
 ## Known issues
-- None open. The idle sign-out that lost `?session=idle` in the production build is fixed: sign-out now loads the
+- Flagged by stage 06 QA (see the report): no staff password reset, open admin sign-up, `rpm_is_signed_up` callable
+  without signing in, demo nurse `nurse@clinic.example` showing as deactivated.
+- Fixed earlier: the idle sign-out that lost `?session=idle` in the production build; sign-out now loads the
   full page (all 163 tests then passed).

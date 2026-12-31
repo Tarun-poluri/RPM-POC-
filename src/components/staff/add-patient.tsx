@@ -168,7 +168,7 @@ export default function AddPatient({ options, basePath }: AddPatientProps) {
           </div>
           <div className="flex flex-wrap gap-2.5">
             <Button type="submit" disabled={isLoading}>
-              Add patient
+              {isLoading ? "Please wait…" : "Add patient"}
             </Button>
             <ButtonLink href={basePath} variant="ghost">
               Cancel

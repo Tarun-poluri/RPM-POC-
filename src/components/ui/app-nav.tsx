@@ -20,7 +20,7 @@ export default function AppNav({ label, items, className, inverted }: AppNavProp
           href={item.href}
           aria-current={item.href === active ? "page" : undefined}
           className={cn(
-            "flex-none whitespace-nowrap rounded-[10px] px-3.5 py-2 text-[15px] font-semibold no-underline",
+            "flex-none whitespace-nowrap rounded-[10px] px-2.5 py-2 sm:px-3.5 text-[15px] font-semibold no-underline",
             inverted
               ? item.href === active
                 ? "bg-white text-navy"

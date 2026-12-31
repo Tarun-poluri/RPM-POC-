@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Button, ButtonLink } from "@/components/ui/button";
 import Card from "@/components/ui/card";
+import ConfirmDialog from "@/components/ui/confirm-dialog";
 import { setWatchLink } from "@/store/actions/patient-action";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { forError, forSuccess } from "@/utils/common-service";
@@ -17,6 +18,7 @@ export default function WatchCard({ watch, fetchedAt }: WatchCardProps) {
   const { linked, lastReadingDay } = saved && saved.fetchedAt > fetchedAt ? saved.watch : watch;
   const dispatch = useAppDispatch();
   const [isLoading, setIsLoading] = useState(false);
+  const [isAsking, setIsAsking] = useState(false);
 
   const disconnect = async () => {
     setIsLoading(true);
@@ -30,6 +32,7 @@ export default function WatchCard({ watch, fetchedAt }: WatchCardProps) {
       forError((error as Error).message);
     } finally {
       setIsLoading(false);
+      setIsAsking(false);
     }
   };
 
@@ -50,7 +53,7 @@ export default function WatchCard({ watch, fetchedAt }: WatchCardProps) {
           variant="ghost"
           size="sm"
           disabled={isLoading}
-          onClick={disconnect}
+          onClick={() => setIsAsking(true)}
         >
           Disconnect Garmin
         </Button>
@@ -59,6 +62,15 @@ export default function WatchCard({ watch, fetchedAt }: WatchCardProps) {
           Connect Garmin
         </ButtonLink>
       )}
+      <ConfirmDialog
+        open={isAsking}
+        title="Disconnect Garmin?"
+        message="Your care team stops getting new watch readings until you connect again."
+        confirmLabel="Yes, disconnect"
+        isLoading={isLoading}
+        onConfirm={disconnect}
+        onCancel={() => setIsAsking(false)}
+      />
     </Card>
   );
 }

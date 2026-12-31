@@ -81,11 +81,12 @@ export function parseDetails(body: Body): DetailsInput {
 }
 
 export function parseHealth(body: Body): HealthAnswers {
-  const breathlessness = Number(body.breathlessness);
-  if (!Number.isInteger(breathlessness) || !(breathlessness in BREATHLESSNESS_OPTIONS)) {
+  const { breathlessness } = body;
+  // A number only: null or "" would otherwise be stored as the first answer.
+  if (typeof breathlessness !== "number" || !Number.isInteger(breathlessness) || !(breathlessness in BREATHLESSNESS_OPTIONS)) {
     throw invalid("Choose when you get breathless.");
   }
-  if (!Array.isArray(body.conditions)) {
+  if (!Array.isArray(body.conditions) || !body.conditions.length) {
     throw invalid("Choose your other conditions.");
   }
   return {

@@ -101,6 +101,16 @@ export default function Health({ initialData }: HealthProps) {
     }
   };
 
+  /** Enter in a medicine field adds the medicine, rather than saving the whole page without it. */
+  const addOnEnter = (event: React.KeyboardEvent) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      if (!isLoading) {
+        add();
+      }
+    }
+  };
+
   const save = async (event: React.FormEvent) => {
     event.preventDefault();
     if (validator.current.allValid()) {
@@ -210,6 +220,7 @@ export default function Health({ initialData }: HealthProps) {
                   label="Medicine"
                   onBlur={() => medicineValidator.current.showMessageFor("medicine")}
                   value={medicine.name}
+                  onKeyDown={addOnEnter}
                   onChange={(event) => setMedicine({ ...medicine, name: event.target.value })}
                   hint={medicineValidator.current.message("medicine", medicine.name.trim(), `required|max:${LIMITS.MEDICINE}`)}
                 />
@@ -217,18 +228,19 @@ export default function Health({ initialData }: HealthProps) {
                   label="How often"
                   onBlur={() => medicineValidator.current.showMessageFor("how often")}
                   value={medicine.schedule}
+                  onKeyDown={addOnEnter}
                   onChange={(event) => setMedicine({ ...medicine, schedule: event.target.value })}
                   hint={medicineValidator.current.message("how often", medicine.schedule.trim(), `required|max:${LIMITS.MEDICINE}`)}
                 />
               </div>
               <TextButton onClick={add} disabled={isLoading}>
-                + Add a medicine
+                {isLoading ? "Please wait…" : "+ Add a medicine"}
               </TextButton>
             </Card>
           </div>
         </div>
         <Button type="submit" size="lg" className="lg:w-auto! lg:min-w-[260px] lg:self-end" disabled={isLoading}>
-          {inSetup ? "Continue" : "Save"}
+          {isLoading ? "Please wait…" : inSetup ? "Continue" : "Save"}
         </Button>
       </form>
       <ButtonLink href={inSetup ? PATIENT_PATH.DETAILS : PATIENT_PATH.PROFILE} variant="ghost" className="lg:w-auto! lg:self-end">

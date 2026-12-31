@@ -39,7 +39,7 @@ export const ROLE_FLOWS: RoleFlow[] = [
   },
   {
     role: "Nurse",
-    summary: "First to respond. Gets Urgent alerts at once on WhatsApp and works a live queue in the app.",
+    summary: "First to respond. Gets Urgent alerts at once and works a live queue in the app. WhatsApp is in test mode.",
     steps: [
       staffSignIn,
       { label: "Today queue", href: NU.HOME },
