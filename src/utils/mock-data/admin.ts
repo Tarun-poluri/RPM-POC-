@@ -1,23 +1,3 @@
-export type Shift = { day: string; doctor: string; isToday?: boolean; warning?: string };
-
-export const ON_CALL_DOCTORS = ["Dr Arjun Rao", "Dr Neha Sharma"];
-
-export const SHIFTS: Shift[] = [
-  { day: "Monday 14 Dec", doctor: "Dr Neha Sharma" },
-  { day: "Tuesday 15 Dec", doctor: "Dr Arjun Rao" },
-  { day: "Wednesday 16 Dec", doctor: "Dr Neha Sharma" },
-  { day: "Thursday 17 Dec", doctor: "Dr Arjun Rao", isToday: true },
-  { day: "Friday 18 Dec", doctor: "Dr Neha Sharma" },
-  { day: "Saturday 19 Dec", doctor: "Dr Arjun Rao" },
-  { day: "Sunday 20 Dec", doctor: "Nobody yet", warning: "Pick someone before Saturday" },
-];
-
-export const HOLIDAYS = [
-  { label: "Friday 25 Dec", value: "Christmas" },
-  { label: "Friday 1 Jan", value: "New Year's Day" },
-  { label: "Tuesday 26 Jan", value: "Republic Day" },
-];
-
 export type AuditEntry = { time: string; who: string; what: string; patient: string };
 
 export const AUDIT_LOG: AuditEntry[] = [

@@ -218,6 +218,20 @@
       "when": 1798636275502,
       "tag": "0030_system_health_access",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1798637136108,
+      "tag": "0031_light_king_bedlam",
+      "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1798637139526,
+      "tag": "0032_on_call_admin_access",
+      "breakpoints": true
     }
   ]
 }

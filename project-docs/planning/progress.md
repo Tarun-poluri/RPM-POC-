@@ -30,6 +30,7 @@ Already built before this run: patient module (sign-up, sign-in, setup, check-in
   - [x] System health and failed messages (feature/system-health)
 - [ ] 7 Clinic admin
   - [x] Team: staff accounts, admin sign-up, deactivation (feature/team)
+  - [x] On-call rota and public holidays (feature/on-call)
 
 ## Phase 2 notes
 - The checklist leaves out kit, loan form and day-3 call: FEAT-10 puts them before the pilot.
@@ -138,11 +139,21 @@ Already built before this run: patient module (sign-up, sign-in, setup, check-in
 
 ## Phase 7 notes (team)
 - Developer's decisions replace the invitations: see "Staff accounts" in the SDD. Staff self sign-up was removed.
-- Still to do: on-call rota, public holidays, access and audit view.
+- Still to do: access and audit view.
 - Not built: password change or reset, reactivating, adding care teams,
   deactivating an admin.
 - `e2e/team.spec.ts` leaves its accounts as deactivated staff rows with no sign-in (audit records are
   append-only).
+
+## Phase 7 notes (on-call rota and holidays)
+- The clinic admin adds and removes shifts (any active nurse or doctor, India time, 366 days at most, no overlap
+  for one person) and holidays (today or later). No editing: remove and add again. Changes are audited.
+- The screen checks the next 14 days, 09:00 to 09:00 (OQ-34), for any time with nobody on call.
+- The seeded test shift of `doctor@clinic.example` runs to 2100, so no gap shows until it is removed. Scenario
+  and escalation tests expect it. `npm run db:seed` restores it only when the rota table is empty.
+- No holidays are loaded: which calendar applies is open (OQ-14). Review escalation reads the list live.
+- Nobody on call at minute 30 is still open (OQ-07): the step is retried until someone is on the rota.
+- Migrations `0031_light_king_bedlam` and `0032_on_call_admin_access` are applied.
 
 ## Removed at the developer's request (restore before real patients or any public access)
 - [ ] Staff MFA (BR-77): sign-in is email and password only (migration `0019_staff_password_access`).
@@ -152,3 +163,5 @@ Already built before this run: patient module (sign-up, sign-in, setup, check-in
 
 ## Known issues
 - Production build only: after staff sign-out the address can keep `?redirect=` (cached sign-in page). Test "staff sign in on the form and return to the page they asked for" fails there on that check.
+- Production build only: "an unattended screen signs itself out after 30 minutes" reaches sign-in without
+  `?session=idle`. It passes on the dev server.
