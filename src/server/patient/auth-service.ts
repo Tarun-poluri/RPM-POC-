@@ -1,54 +1,79 @@
 import "server-only";
 import { AppError } from "@/server/errors/app-error";
 import { createClient } from "@/server/supabase";
+import { createAdminClient } from "@/server/supabase-admin";
 import { unwrap } from "@/server/patient/context";
-import type { PatientAuthMode } from "@/types/api-type";
 import { ERROR_MESSAGE, PATIENT_PATH } from "@/utils/constant";
 
-export async function sendCode(mobile: string, mode: PatientAuthMode): Promise<void> {
-  const supabase = await createClient();
-  if (mode === "signup") {
-    const { data: signedUp, error: lookupError } = await supabase.rpc("rpm_is_signed_up", { p_phone: mobile });
-    if (lookupError) {
-      throw lookupError;
-    }
-    if (signedUp) {
-      throw new AppError(409, "This user already exists. Please sign in.");
-    }
+const WRONG = "Wrong email or password.";
+const EXISTS = "This user already exists. Please sign in.";
+const NOT_REGISTERED = "This email isn't registered with your clinic. Ask your nurse.";
+
+/**
+ * Makes a login for a patient whom a nurse or doctor has already added with this email, then signs in.
+ * The email is not verified (nothing is sent in this POC), so whoever knows it can claim the record.
+ */
+export async function signUp(email: string, password: string): Promise<{ next: string }> {
+  const admin = createAdminClient();
+  const { data: state, error: lookupError } = await admin.rpc("rpm_patient_signup_state", { p_email: email });
+  if (lookupError) {
+    throw lookupError;
   }
-  const { error } = await supabase.auth.signInWithOtp({
-    phone: mobile,
-    options: { shouldCreateUser: mode === "signup" },
+  if (state === "exists") {
+    throw new AppError(409, EXISTS);
+  }
+  if (state !== "open") {
+    throw new AppError(403, NOT_REGISTERED);
+  }
+
+  const { data, error } = await admin.auth.admin.createUser({
+    email,
+    password,
+    email_confirm: true,
+    app_metadata: { role: "patient" },
   });
-  if (!error) {
-    return;
+  if (error) {
+    if (error.code === "email_exists") {
+      throw new AppError(409, EXISTS);
+    }
+    if (error.code === "weak_password") {
+      throw new AppError(400, "Choose a stronger password.");
+    }
+    throw new Error("The account could not be created.");
   }
-  if (error.status === 429) {
-    throw new AppError(429, "Please wait a minute before asking for another code.");
+
+  try {
+    return await signIn(email, password);
+  } catch (refused) {
+    // Nothing else was made, so the login is taken back.
+    await admin.auth.admin.deleteUser(data.user.id);
+    throw refused;
   }
-  throw new AppError(
-    400,
-    mode === "signin"
-      ? "We couldn't send a code. If this is your first time, sign up instead."
-      : "We couldn't send a code to this number. Check it, or ask your nurse.",
-  );
 }
 
-/** Signs in, then joins the login to the record the nurse created. */
-export async function verifyCode(mobile: string, token: string): Promise<{ next: string }> {
+/** Signs in, then joins the login to the record staff created. */
+export async function signIn(email: string, password: string): Promise<{ next: string }> {
   const supabase = await createClient();
-  const { error } = await supabase.auth.verifyOtp({ phone: mobile, token, type: "sms" });
-  if (error) {
-    throw new AppError(401, "That code is wrong or has expired.");
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error?.status === 429) {
+    throw new AppError(429, "Too many attempts. Please wait a minute.");
+  }
+  if (error || !data.user) {
+    throw new AppError(401, WRONG);
+  }
+  // A staff account is answered like a wrong password.
+  if (data.user.app_metadata?.role !== "patient") {
+    await supabase.auth.signOut({ scope: "local" });
+    throw new AppError(401, WRONG);
   }
 
   const { data: patientId, error: linkError } = await supabase.rpc("rpm_link_patient");
   if (linkError || !patientId) {
-    await supabase.auth.signOut();
+    await supabase.auth.signOut({ scope: "local" });
     if (linkError) {
       throw linkError;
     }
-    throw new AppError(403, "This number isn't registered with your clinic. Ask your nurse.");
+    throw new AppError(403, NOT_REGISTERED);
   }
 
   const [patient, consents] = await Promise.all([

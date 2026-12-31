@@ -120,3 +120,9 @@ export interface TimelineProps {
 export interface PatientPageProps {
   params: Promise<{ id: string }>;
 }
+
+export interface PatientEmailFormProps {
+  patientId: string;
+  /** Empty when none has been entered. */
+  email: string;
+}

@@ -13,7 +13,6 @@ import {
   LIMITS,
   STAFF_ROLE_LABELS,
 } from "@/utils/constant";
-import { toE164 } from "@/utils/phone";
 import { toAlert, type AlertRow } from "./alerts";
 import { readBaseline } from "./baseline-service";
 import { ageOn, careData, formatWhen } from "./context";
@@ -118,7 +117,7 @@ export async function getAlert(rawId: string): Promise<AlertDetail> {
   const [patientResult, checkins, others, colleagues, baseline] = await Promise.all([
     supabase
       .from("rpm_patients")
-      .select("id, code, full_name, phone, date_of_birth, rpm_care_teams(name), rpm_family_members(name, relationship, phone)")
+      .select("id, code, full_name, email, date_of_birth, rpm_care_teams(name), rpm_family_members(name, relationship, email)")
       .eq("id", row.patient_id)
       .single(),
     supabase
@@ -147,7 +146,7 @@ export async function getAlert(rawId: string): Promise<AlertDetail> {
   await writeAudit(supabase, "Opened alert", patient.code);
 
   const team = one<{ name: string }>(patient.rpm_care_teams);
-  const family = one<{ name: string; relationship: string; phone: string }>(patient.rpm_family_members);
+  const family = one<{ name: string; relationship: string; email: string | null }>(patient.rpm_family_members);
   const age = ageOn(patient.date_of_birth);
   const isMine = row.owner_id === member.id;
   const isOwnerInactive = !!row.owner && row.owner.status !== "active";
@@ -160,9 +159,9 @@ export async function getAlert(rawId: string): Promise<AlertDetail> {
       id: patient.id,
       name: patient.full_name,
       meta: [patient.code, age === null ? "" : `${age} y`, team?.name].filter(Boolean).join(" · "),
-      phone: toE164(`+${patient.phone}`),
-      family: family
-        ? { label: `Call ${family.name} (${family.relationship})`, phone: toE164(family.phone) }
+      email: patient.email ?? "",
+      family: family?.email
+        ? { label: `Email ${family.name} (${family.relationship})`, email: family.email }
         : null,
     },
     owner: row.owner?.full_name ?? null,

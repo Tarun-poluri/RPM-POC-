@@ -6,7 +6,7 @@ import { PATIENT, signIn } from "./auth";
 test.describe.configure({ mode: "serial" });
 
 /** Has not given consent, so the consent boxes are shown. */
-const NEW_PATIENT = { mobile: "+919000000006", code: "123456" };
+const NEW_PATIENT = { email: "p-0041@patients.example" };
 
 /** Fails the test if a form lets a request through to an endpoint. */
 function watchWrites(page: Page) {
@@ -44,13 +44,13 @@ test("details, health, watch and check-in refuse bad input", async ({ page }) =>
   await page.getByLabel("Date of birth").fill("2025-01-01");
   await page.getByLabel("City or town").fill("   ");
   await page.getByLabel("Name", { exact: true }).fill("Priya");
-  await page.getByLabel("Phone", { exact: true }).fill("12345");
+  await page.getByLabel("Their email").fill("priya");
   await page.getByRole("button", { name: /^(Continue|Save)$/ }).click();
   await expect(page.getByText("Full name must be at least 2 letters", { exact: false })).toBeVisible();
   await expect(page.getByText("Date of birth must be a real date", { exact: false })).toBeVisible();
   await expect(page.getByText("City or town is required", { exact: false })).toBeVisible();
   await expect(page.getByText("Relationship is required", { exact: false })).toBeVisible();
-  await expect(page.getByText("Phone must be a valid number", { exact: false })).toBeVisible();
+  await expect(page.getByText("Family email must be a valid email address", { exact: false })).toBeVisible();
 
   await page.goto(PATIENT_PATH.HEALTH);
   await page.getByRole("button", { name: "+ Add a medicine" }).click();

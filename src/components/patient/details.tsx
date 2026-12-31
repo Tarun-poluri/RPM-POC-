@@ -1,6 +1,5 @@
 "use client";
 
-import { isValidPhoneNumber } from "libphonenumber-js";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import SimpleReactValidator from "simple-react-validator";
@@ -10,14 +9,12 @@ import { SelectField, TextField } from "@/components/ui/form-field";
 import Notice from "@/components/ui/notice";
 import { saveDetails } from "@/store/actions/patient-action";
 import { forError, forSuccess } from "@/utils/common-service";
-import { GENDER_OPTIONS, PATIENT_PATH, REMINDER_OPTIONS, AGE, LIMITS, MOBILE_PATTERN } from "@/utils/constant";
+import { GENDER_OPTIONS, PATIENT_PATH, REMINDER_OPTIONS, AGE, LIMITS } from "@/utils/constant";
 import PatientPage from "./ui/patient-page";
 import StepProgress from "./ui/step-progress";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { setProfile } from "@/store/reducers/patient-reducer";
 import { newest } from "@/utils/newest";
-import { toE164 } from "@/utils/phone";
-import PhoneField from "@/components/ui/phone-field";
 import type { DetailsProps } from "@/types/components/patient-type";
 
 /** YYYY-MM-DD of the day `years` years before today, in India. */
@@ -50,7 +47,7 @@ export default function Details({ initialData }: DetailsProps) {
         required: ":attribute is required",
         max: ":attribute is too long",
         person_name: ":attribute must be at least 2 letters, with no numbers",
-        mobile: ":attribute must be a valid number for the chosen country",
+        email: ":attribute must be a valid email address",
         birth_date: `:attribute must be a real date, for an age of ${AGE.MIN} to ${AGE.MAX}`,
       },
       element: (text: string) => (
@@ -60,12 +57,6 @@ export default function Details({ initialData }: DetailsProps) {
       ),
       validators: {
         person_name: { message: "", rule: (value: string) => /^\p{L}[\p{L}\p{M} .'-]+$/u.test(value.trim()) },
-        // India: 10 digits starting 6 to 9. Other countries: the numbering plan.
-        mobile: {
-          message: "",
-          rule: (value: string) =>
-            value.startsWith("+91") ? MOBILE_PATTERN.test(value.slice(3)) : isValidPhoneNumber(value),
-        },
         birth_date: { message: "", rule: (value: string) => value >= EARLIEST_BIRTH && value <= LATEST_BIRTH },
       },
     }),
@@ -81,7 +72,7 @@ export default function Details({ initialData }: DetailsProps) {
   const [family, setFamily] = useState(() => ({
     name: profile.family?.name ?? "",
     relationship: profile.family?.relationship ?? "",
-    phone: toE164(profile.family?.phone ?? ""),
+    email: profile.family?.email ?? "",
   }));
   const hasFamily = Object.values(family).some((value) => value.trim());
   const inSetup = !profile.setupCompleted;
@@ -158,12 +149,7 @@ export default function Details({ initialData }: DetailsProps) {
               onChange={(event) => set("city")(event.target.value)}
               hint={validator.current.message("city or town", form.city, `required|person_name|max:${LIMITS.CITY}`)}
             />
-            <TextField
-              label="Phone (WhatsApp)"
-              value={profile.phone}
-              readOnly
-              hint="To change it, you'll need a new login code."
-            />
+            <TextField label="Email" value={profile.email} readOnly hint="You sign in with this email." />
             <SelectField
               label="Daily reminder time"
               options={REMINDER_OPTIONS.map((option) => option.label)}
@@ -176,7 +162,7 @@ export default function Details({ initialData }: DetailsProps) {
               <h2 className="text-lg font-bold">
                 Family member who helps you <span className="font-normal text-muted">(optional)</span>
               </h2>
-              <p className="mt-1 text-sm text-muted">Your nurse can call them if they can&apos;t reach you.</p>
+              <p className="mt-1 text-sm text-muted">Your nurse can email them if they can&apos;t reach you.</p>
             </div>
             <TextField
               label="Name"
@@ -193,12 +179,17 @@ export default function Details({ initialData }: DetailsProps) {
                 onChange={setRelative("relationship")}
                 hint={validator.current.message("relationship", family.relationship, `${familyRule}person_name|max:${LIMITS.RELATIONSHIP}`)}
               />
-              <PhoneField
-                label="Phone"
-                onBlur={() => validator.current.showMessageFor("phone")}
-                value={family.phone}
-                onChange={(phone) => setFamily({ ...family, phone })}
-                hint={validator.current.message("phone", family.phone, `${familyRule}mobile`)}
+              <TextField
+                label="Their email"
+                onBlur={() => validator.current.showMessageFor("family email")}
+                type="email"
+                value={family.email}
+                onChange={setRelative("email")}
+                hint={validator.current.message(
+                  "family email",
+                  family.email,
+                  `${familyRule}email|max:${LIMITS.EMAIL}`,
+                )}
               />
             </div>
           </Card>

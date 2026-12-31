@@ -20,7 +20,7 @@ export type TodayTask = {
   patientId: string;
   name: string;
   meta: string;
-  phone: string;
+  email: string;
   label: string;
   since: string;
 };
@@ -30,7 +30,7 @@ export type UnlinkedPatient = {
   patientId: string;
   name: string;
   meta: string;
-  phone: string;
+  email: string;
   /** Null when no watch data ever arrived. */
   lastWatchData: string | null;
 };

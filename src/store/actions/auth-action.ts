@@ -1,6 +1,5 @@
 "use client";
 
-import type { PatientAuthMode } from "@/types/api-type";
 import type { AdminSignUpInput } from "@/types/team-type";
 import { apiFailure } from "@/utils/api-failure";
 import { PATIENT_API, STAFF_API } from "@/utils/constant";
@@ -13,18 +12,18 @@ import { clearToday } from "../reducers/today-reducer";
 import * as API from "../server-api-action/client-apis";
 import type { AppDispatch } from "../store";
 
-export const sendCode = (mobile: string, mode: PatientAuthMode) => async () => {
+export const signInPatient = (email: string, password: string) => async () => {
   try {
-    const res = await API.post<null>(PATIENT_API.SEND_CODE, { mobile, mode });
+    const res = await API.post<{ next: string }>(PATIENT_API.SIGN_IN, { email, password });
     return res.data;
   } catch (error) {
     return apiFailure(error);
   }
 };
 
-export const verifyCode = (mobile: string, code: string) => async () => {
+export const signUpPatient = (email: string, password: string) => async () => {
   try {
-    const res = await API.post<{ next: string }>(PATIENT_API.VERIFY_CODE, { mobile, code });
+    const res = await API.post<{ next: string }>(PATIENT_API.SIGN_UP, { email, password });
     return res.data;
   } catch (error) {
     return apiFailure(error);

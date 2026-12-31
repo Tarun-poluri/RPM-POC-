@@ -1,6 +1,6 @@
 import type { PatientAuthMode } from "@/types/api-type";
 
-export interface PhoneCodeScreenProps {
+export interface PatientAuthScreenProps {
   mode: PatientAuthMode;
   title: string;
   intro: string;

@@ -4,8 +4,8 @@ import { dataClient, savedStaff, signInStaff, staffEmail, withDatabase } from ".
 
 test.describe.configure({ mode: "serial" });
 
-/** An invented number, new each run. No message is ever sent to it. */
-const DIGITS = `6${String(Date.now()).slice(-9)}`;
+/** An invented address, new each run. No message is ever sent to it. */
+const EMAIL = `onboarding-${Date.now()}@patients.example`;
 const NAME = "Test Onboarding Patient";
 /** The patient this run adds, and removes again at the end. */
 let added = { id: "", code: "" };
@@ -14,7 +14,7 @@ const message = async (res: APIResponse) => [res.status(), (await res.json()).me
 
 // Only the rows this run made. The audit log keeps its entries under the code.
 test.afterAll(async () => {
-  await withDatabase((sql) => sql`DELETE FROM rpm_patients WHERE phone = ${`91${DIGITS}`} AND full_name = ${NAME}`);
+  await withDatabase((sql) => sql`DELETE FROM rpm_patients WHERE email LIKE ${`%${EMAIL}`} AND full_name = ${NAME}`);
 });
 
 test("the list shows the care team's patients, with search and filters", async ({ page }) => {
@@ -40,7 +40,7 @@ test("adding a patient: the same checks on the form and the server, then a code"
   await page.getByRole("button", { name: "Add patient" }).click();
   for (const text of [
     "Full name is required",
-    "Mobile number is required",
+    "Email is required",
     "Date of birth is required",
     "Garmin connect check is required",
   ]) {
@@ -56,7 +56,7 @@ test("adding a patient: the same checks on the form and the server, then a code"
   const options = (await (await page.request.get(STAFF_PATIENT_API.OPTIONS)).json()).data;
   const input = {
     name: NAME,
-    mobile: `+91${DIGITS}`,
+    email: EMAIL,
     dateOfBirth: "1960-04-12",
     reminderTime: "09:00",
     doctorId: options.doctors[0].id,
@@ -64,20 +64,25 @@ test("adding a patient: the same checks on the form and the server, then a code"
     hasGarminPhone: true,
   };
   const post = (change: object) => page.request.post(STAFF_PATIENT_API.LIST, { data: { ...input, ...change } });
-  expect(await message(await post({ mobile: "" }))).toEqual([400, "Mobile number is required"]);
+  expect(await message(await post({ email: "" }))).toEqual([400, "Email is required"]);
+  expect(await message(await post({ email: "asha" }))).toEqual([400, "Email must be a valid email address"]);
+  expect(await message(await post({ email: staffEmail("nurse") }))).toEqual([
+    409,
+    "This email belongs to a staff account.",
+  ]);
   expect(await message(await post({ name: "R2" }))).toEqual([
     400,
     "Full name must be at least 2 letters, with no numbers",
   ]);
   expect((await post({ hasGarminPhone: false })).status()).toBe(400);
   expect((await post({ doctorId: "00000000-0000-0000-0000-000000000000" })).status()).toBe(400);
-  expect(await message(await post({ mobile: "+919000000001" }))).toEqual([
+  expect(await message(await post({ email: "P-0036@Patients.example" }))).toEqual([
     409,
-    "This mobile number is already used by another patient.",
+    "This email is already used by another patient.",
   ]);
 
   await page.getByLabel("Full name").fill(NAME);
-  await page.getByLabel("Mobile number").fill(DIGITS);
+  await page.getByLabel("Email").fill(EMAIL);
   await page.getByLabel("Date of birth").fill(input.dateOfBirth);
   await page.getByLabel("Doctor").selectOption(options.doctors[0].name);
   await page.getByLabel("Watch on loan (optional)").fill(input.watchLoan);
@@ -87,7 +92,7 @@ test("adding a patient: the same checks on the form and the server, then a code"
   await expect(page.getByText("No message was sent", { exact: false })).toBeVisible();
 
   await withDatabase(async (sql) => {
-    const [row] = await sql`SELECT id, code, doctor_id, is_simulated FROM rpm_patients WHERE phone = ${`91${DIGITS}`}`;
+    const [row] = await sql`SELECT id, code, doctor_id, is_simulated FROM rpm_patients WHERE email = ${EMAIL}`;
     added = { id: row.id, code: row.code };
     expect(added.code).toMatch(/^P-\d{4,}$/);
     expect(row.doctor_id).toBe(input.doctorId);
@@ -95,8 +100,39 @@ test("adding a patient: the same checks on the form and the server, then a code"
     expect(queued.status).toBe("test_mode");
     expect(queued.body).toContain(added.code);
     expect(queued.body).not.toContain(NAME);
-    expect(queued.body).not.toContain(DIGITS);
+    expect(queued.body).not.toContain(EMAIL);
   });
+});
+
+test("staff correct the email of a patient who has no sign-in yet", async ({ page }) => {
+  test.setTimeout(90_000);
+  await signInStaff(page, "nurse");
+  await page.goto(patientPath(NURSE_PATH.PATIENTS, added.id));
+  const field = page.getByLabel("Patient email");
+  await expect(field).toHaveValue(EMAIL);
+  await field.fill("asha");
+  await page.getByRole("button", { name: "Save email" }).click();
+  await expect(page.getByText("Patient email must be a valid email address")).toBeVisible();
+  await field.fill(`fixed-${EMAIL}`);
+  await page.getByRole("button", { name: "Save email" }).click();
+  await expect(page.getByText("Email saved.")).toBeVisible();
+
+  const put = (email: string) => page.request.put(STAFF_PATIENT_API.email(added.id), { data: { email } });
+  expect(await message(await put("p-0036@patients.example"))).toEqual([
+    409,
+    "This email is already used by another patient.",
+  ]);
+  expect((await put(EMAIL)).status()).toBe(200);
+  // Another care team cannot.
+  const other = await dataClient(savedStaff("nurse-b").cookies).rpc("rpm_set_patient_email", {
+    p_patient_id: added.id,
+    p_email: `other-${EMAIL}`,
+  });
+  expect(other.error!.code).toBe("RP404");
+  const actions = await withDatabase(
+    (sql) => sql`SELECT 1 FROM rpm_audit_log WHERE patient_code = ${added.code} AND action = 'Changed patient email'`,
+  );
+  expect(actions.length).toBeGreaterThan(0);
 });
 
 test("the checklist follows the patient's steps, and finishes only when all are done", async ({ page }) => {
@@ -117,7 +153,7 @@ test("the checklist follows the patient's steps, and finishes only when all are 
   const bad = await page.request.put(STAFF_PATIENT_API.onboarding(added.id), { data: { item: "x", done: true } });
   expect(bad.status()).toBe(400);
 
-  // What the patient does on their own phone, and the watch's first day.
+  // What the patient does on their own device, and the watch's first day.
   await withDatabase(async (sql) => {
     await sql`UPDATE rpm_patients SET auth_user_id = gen_random_uuid(), city = 'Pune', gender = 'female'
       WHERE id = ${added.id}`;

@@ -16,7 +16,7 @@ export default async function SetupLayout({ children }: ChildrenProps) {
   return (
     <div className="flex min-h-screen flex-col">
       <Header product="check-in">
-        <span className="text-[15px] text-muted">Signed in · {profile.phone}</span>
+        <span className="text-[15px] text-muted">Signed in · {profile.email}</span>
       </Header>
       <main className="flex-1">{children}</main>
       <Footer />

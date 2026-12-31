@@ -14,7 +14,7 @@ export interface Watch {
 export interface FamilyMember {
   name: string;
   relationship: string;
-  phone: string;
+  email: string;
 }
 
 export interface HealthAnswers {
@@ -35,7 +35,6 @@ export interface PatientProfile extends Snapshot {
   firstName: string;
   initials: string;
   code: string;
-  phone: string;
   dateOfBirth: string;
   gender: string;
   city: string;
@@ -43,7 +42,7 @@ export interface PatientProfile extends Snapshot {
   /** HH:MM, 24 hour. */
   reminderTime: string;
   careTeam: string;
-  clinicPhone: string;
+  clinicEmail: string;
   setupCompleted: boolean;
   consentedOn: string | null;
   family: FamilyMember | null;
@@ -64,7 +63,7 @@ export interface PatientHome extends Snapshot {
   checkinDays: number;
   nightsWorn: number;
   readings: ReadingStatus;
-  clinicPhone: string;
+  clinicEmail: string;
   watch: Watch;
 }
 

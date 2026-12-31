@@ -5,14 +5,14 @@ import { seedStaff } from "./seed-staff";
 import { seedThresholds } from "./seed-thresholds";
 import { careTeams, medicines, patients, staff, watchDaily } from "./schema";
 
-/** Invented people and readings on the Supabase test phone numbers. Safe to run again. */
+/** Invented people and readings, on \`.example\` addresses that reach nobody. Safe to run again. */
 const PATIENTS = [
-  { code: "P-0036", phone: "919000000001", fullName: "Lakshmi Iyer", dateOfBirth: "1958-03-14", city: "Chennai" },
-  { code: "P-0037", phone: "919000000002", fullName: "Ramesh Kumar", dateOfBirth: "1955-07-02", city: "Pune" },
-  { code: "P-0038", phone: "919000000003", fullName: "Meena Sharma", dateOfBirth: "1961-11-20", city: "Jaipur" },
-  { code: "P-0039", phone: "919000000004", fullName: "Joseph Mathew", dateOfBirth: "1952-01-09", city: "Kochi" },
-  { code: "P-0040", phone: "919000000005", fullName: "Fatima Shaikh", dateOfBirth: "1959-05-27", city: "Mumbai" },
-  { code: "P-0041", phone: "919000000006", fullName: "Gurpreet Singh", dateOfBirth: "1964-09-03", city: "Ludhiana" },
+  { code: "P-0036", fullName: "Lakshmi Iyer", dateOfBirth: "1958-03-14", city: "Chennai" },
+  { code: "P-0037", fullName: "Ramesh Kumar", dateOfBirth: "1955-07-02", city: "Pune" },
+  { code: "P-0038", fullName: "Meena Sharma", dateOfBirth: "1961-11-20", city: "Jaipur" },
+  { code: "P-0039", fullName: "Joseph Mathew", dateOfBirth: "1952-01-09", city: "Kochi" },
+  { code: "P-0040", fullName: "Fatima Shaikh", dateOfBirth: "1959-05-27", city: "Mumbai" },
+  { code: "P-0041", fullName: "Gurpreet Singh", dateOfBirth: "1964-09-03", city: "Ludhiana" },
 ];
 const MEDICINES = [
   { name: "Tiotropium inhaler", schedule: "Once a day" },
@@ -26,19 +26,21 @@ const wobble = (day: number, spread: number) => ((day * 7) % (spread * 2 + 1)) -
 async function seed() {
   // First: the engine refuses check-ins and ticks without a thresholds version.
   await seedThresholds();
-  const team = { name: "Pulmonary A (demo)", clinicName: "Demo Clinic", clinicPhone: "[CLINIC NUMBER]", isDemo: true };
+  const team = { name: "Pulmonary A (demo)", clinicName: "Demo Clinic", clinicEmail: "care-team@clinic.example", isDemo: true };
 
   await db.insert(careTeams).values(team).onConflictDoUpdate({ target: careTeams.name, set: team });
   const [{ id: careTeamId }] = await db.select().from(careTeams).where(eq(careTeams.name, team.name));
 
   for (const [index, person] of PATIENTS.entries()) {
-    await db.insert(patients).values({ ...person, careTeamId }).onConflictDoNothing();
+    const email = `${person.code.toLowerCase()}@patients.example`;
+    await db.insert(patients).values({ ...person, email, careTeamId }).onConflictDoNothing();
     // Fill blanks only, so details a patient has changed are kept.
     await db
       .update(patients)
       .set({ dateOfBirth: person.dateOfBirth, city: person.city })
-      .where(and(eq(patients.phone, person.phone), isNull(patients.dateOfBirth)));
-    const [{ id }] = await db.select().from(patients).where(eq(patients.phone, person.phone));
+      .where(and(eq(patients.code, person.code), isNull(patients.dateOfBirth)));
+    await db.update(patients).set({ email }).where(and(eq(patients.code, person.code), isNull(patients.email)));
+    const [{ id }] = await db.select().from(patients).where(eq(patients.code, person.code));
 
     const has = await db.select().from(medicines).where(eq(medicines.patientId, id)).limit(1);
     if (!has.length) {

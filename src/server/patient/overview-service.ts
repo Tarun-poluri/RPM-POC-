@@ -48,7 +48,7 @@ export async function getHome(): Promise<PatientHome> {
     checkinDays: checkins.size,
     nightsWorn: readings.filter((row) => row.day >= daysAgo(7) && row.sleep_minutes !== null).length,
     readings: overall,
-    clinicPhone: context.patient.rpm_care_teams?.clinic_phone ?? "",
+    clinicEmail: context.patient.rpm_care_teams?.clinic_email ?? "",
     watch,
   };
 }

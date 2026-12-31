@@ -25,8 +25,8 @@ export async function scenario(run: (sql: Sql, id: string) => Promise<void>) {
 /** In the test nurse's care team. Outside `scenario`, delete the row when done. */
 export async function addPatient(sql: postgres.Sql | Sql) {
   const tag = `${Date.now()}${Math.floor(Math.random() * 1000)}`;
-  const [row] = await sql`INSERT INTO rpm_patients (care_team_id, code, phone, full_name, onboarded_at)
-    SELECT care_team_id, ${`T-${tag}`}, ${`90${tag.slice(-10)}`}, 'Test Alert Patient', now() - interval '30 days'
+  const [row] = await sql`INSERT INTO rpm_patients (care_team_id, code, email, full_name, onboarded_at)
+    SELECT care_team_id, ${`T-${tag}`}, ${`t-${tag}@patients.example`}, 'Test Alert Patient', now() - interval '30 days'
     FROM rpm_staff WHERE email = ${staffEmail("nurse")} RETURNING id`;
   return row.id as string;
 }

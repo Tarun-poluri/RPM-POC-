@@ -2,8 +2,6 @@
 export type NewAccountInput = {
   name: string;
   email: string;
-  /** E.164, e.g. "+919000000001". */
-  mobile: string;
   password: string;
 };
 
@@ -17,13 +15,12 @@ export type TeamMember = {
   id: string;
   name: string;
   email: string;
-  mobile: string;
   role: string;
   roleLabel: string;
   careTeam: string;
   status: "invited" | "active" | "deactivated";
 };
 
-export type CareTeam = { id: string; name: string; nurses: number; doctors: number };
+export type CareTeam = { id: string; name: string; clinicEmail: string; nurses: number; doctors: number };
 
 export type TeamData = { members: TeamMember[]; careTeams: CareTeam[]; fetchedAt: number };

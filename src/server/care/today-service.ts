@@ -3,17 +3,16 @@ import { formatDate, dayKey } from "@/server/patient/dates";
 import { requireClinician } from "@/server/staff/context";
 import type { TodayData, TodayMetrics } from "@/types/today-type";
 import { ALERT_RULES } from "@/utils/constant";
-import { toE164 } from "@/utils/phone";
 import { toAlert, toTask, type AlertRow, type TaskRow } from "./alerts";
 import { ageOn, careData, formatWhen, one } from "./context";
 
-type PatientRow = { code: string; full_name: string; date_of_birth: string | null; phone: string };
+type PatientRow = { code: string; full_name: string; date_of_birth: string | null; email: string | null };
 type OpenAlert = AlertRow & { owner_id: string | null; rpm_patients: PatientRow };
 type OpenTask = TaskRow & { patient_id: string; rpm_patients: PatientRow };
 type Link = { linked: boolean; last_synced_at: string | null };
 type MonitoredRow = PatientRow & { id: string; rpm_watch_links: Link | Link[] | null };
 
-const PATIENT = "rpm_patients(code, full_name, date_of_birth, phone)";
+const PATIENT = "rpm_patients(code, full_name, date_of_birth, email)";
 const LEVEL_ORDER = { urgent: 0, review: 1 };
 
 const meta = (patient: PatientRow) => {
@@ -40,7 +39,7 @@ export async function getToday(): Promise<TodayData> {
     supabase.from("rpm_tasks").select(`id, kind, since, patient_id, ${PATIENT}`).is("closed_at", null).order("since"),
     supabase
       .from("rpm_patients")
-      .select("id, code, full_name, date_of_birth, phone, rpm_watch_links(linked, last_synced_at)")
+      .select("id, code, full_name, date_of_birth, email, rpm_watch_links(linked, last_synced_at)")
       .not("onboarded_at", "is", null)
       .order("code"),
     supabase
@@ -90,7 +89,7 @@ export async function getToday(): Promise<TodayData> {
         patientId: row.patient_id,
         name: row.rpm_patients.full_name,
         meta: meta(row.rpm_patients),
-        phone: toE164(`+${row.rpm_patients.phone}`),
+        email: row.rpm_patients.email ?? "",
         label: task.label,
         since: task.since,
       };
@@ -105,7 +104,7 @@ export async function getToday(): Promise<TodayData> {
           patientId: row.id,
           name: row.full_name,
           meta: meta(row),
-          phone: toE164(`+${row.phone}`),
+          email: row.email ?? "",
           lastWatchData: link?.last_synced_at ? formatWhen(link.last_synced_at) : null,
         },
       ];

@@ -14,7 +14,6 @@ import WatchCard from "./ui/watch-card";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { setProfile } from "@/store/reducers/patient-reducer";
 import { newest } from "@/utils/newest";
-import { formatPhone, toE164 } from "@/utils/phone";
 import type { ProfileProps } from "@/types/components/patient-type";
 
 export default function Profile({ initialData }: ProfileProps) {
@@ -66,7 +65,7 @@ export default function Profile({ initialData }: ProfileProps) {
               detail={[
                 profile.dateOfBirth && `${formatDay(profile.dateOfBirth)} ${profile.dateOfBirth.slice(0, 4)}`,
                 profile.city,
-                profile.phone,
+                profile.email,
               ]
                 .filter(Boolean)
                 .join(" · ")}
@@ -79,7 +78,9 @@ export default function Profile({ initialData }: ProfileProps) {
             <ProfileRow
               href={PATIENT_PATH.DETAILS}
               title="Family member who helps you"
-              detail={family ? `${family.name} (${family.relationship}) · ${formatPhone(toE164(family.phone))}` : "Not added"}
+              detail={
+                family ? [`${family.name} (${family.relationship})`, family.email].filter(Boolean).join(" · ") : "Not added"
+              }
             />
           </Card>
         </div>

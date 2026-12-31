@@ -15,7 +15,7 @@ test.describe.configure({ mode: "serial" });
 const PREFIX = `e2e-made-${Date.now()}`;
 const madeEmail = (name: string) => `${PREFIX}-${name}@clinic.example`;
 const PASSWORD = `Pw1-${Math.random().toString(36).slice(2)}`;
-const account = (name: string) => ({ name: "Made By Test", email: madeEmail(name), mobile: "+919812345678", password: PASSWORD });
+const account = (name: string) => ({ name: "Made By Test", email: madeEmail(name), password: PASSWORD });
 const madeStaff = () =>
   withDatabase((sql) => sql`SELECT email, role, status, care_team_id FROM rpm_staff WHERE email LIKE ${`${PREFIX}%`}`);
 
@@ -45,7 +45,6 @@ test("an admin signs up, and only an admin", async ({ page }) => {
 
   await page.getByLabel("Full name").fill("Made By Test");
   await page.getByLabel("Work email").fill(madeEmail("admin"));
-  await page.getByLabel("Mobile number").fill("9812345678");
   await page.getByLabel("Password", { exact: true }).fill("short");
   await page.getByLabel("Confirm password").fill(PASSWORD);
   await expect(page.getByText("Password must be at least 8 characters, with a letter and a number")).toBeVisible();
@@ -116,7 +115,6 @@ test("the clinic admin adds a nurse, who signs in with the password", async ({ p
   await expect(page.getByText("Initial password is required")).toBeVisible();
   await page.getByLabel("Full name").fill("Made Nurse");
   await page.getByLabel("Work email").fill(madeEmail("nurse"));
-  await page.getByLabel("Mobile number").fill("9812345678");
   await page.getByLabel("Role").selectOption("Nurse");
   await page.getByLabel("Care team").selectOption("Pulmonary A (demo)");
   await page.getByLabel("Initial password").fill(PASSWORD);
@@ -172,4 +170,29 @@ test("the eye button shows and hides a password, and an empty field says so when
   await expect(password).toHaveAttribute("type", "text");
   await page.getByRole("button", { name: "Hide password" }).click();
   await expect(password).toHaveAttribute("type", "password");
+});
+
+test("the clinic admin keeps the clinic email, and no staff account takes a patient's email", async ({ page }) => {
+  await signInStaff(page, "clinic-admin");
+  const team = (await readTeam(page.request)).careTeams.find((item) => item.name === "Pulmonary A (demo)")!;
+  await page.goto(CLINIC_ADMIN_PATH.HOME);
+  const field = page.getByLabel(`Clinic email for ${team.name}`, { exact: true });
+  const save = page.getByRole("button", { name: `Save clinic email for ${team.name}` });
+  await field.fill("not-an-email");
+  await save.click();
+  await expect(page.getByText("Clinic email must be a valid email address")).toBeVisible();
+  expect((await page.request.put(TEAM_API.careTeam(team.id), { data: { email: "no" } })).status()).toBe(400);
+
+  const changed = `changed-${PREFIX}@clinic.example`;
+  await field.fill(changed);
+  await save.click();
+  await expect(page.getByText("Clinic email saved.")).toBeVisible();
+  expect((await readTeam(page.request)).careTeams.find((item) => item.id === team.id)!.clinicEmail).toBe(changed);
+  const restored = await page.request.put(TEAM_API.careTeam(team.id), { data: { email: team.clinicEmail } });
+  expect(restored.status()).toBe(200);
+
+  const taken = await page.request.post(TEAM_API.LIST, {
+    data: { ...account("x"), email: "p-0038@patients.example", role: "nurse", careTeamId: team.id },
+  });
+  expect(taken.status()).toBe(409);
 });

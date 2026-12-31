@@ -5,7 +5,7 @@ import { setWatchLink } from "@/server/patient/profile-updates";
 import { parseWatch } from "@/server/patient/validation";
 
 export const PUT = withErrorHandler(async (request) => {
-  const { linked, email } = parseWatch(await readBody(request));
-  await setWatchLink(linked, email);
+  const { linked } = parseWatch(await readBody(request));
+  await setWatchLink(linked);
   return ok(await getProfile(), "Watch status updated.");
 });

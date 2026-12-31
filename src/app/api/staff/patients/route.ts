@@ -1,9 +1,9 @@
-import { isValidPhoneNumber } from "libphonenumber-js";
 import { created, ok, readBody } from "@/server/api-response";
 import { addPatient, listPatients } from "@/server/care/patient-service";
 import { AppError } from "@/server/errors/app-error";
 import { withErrorHandler } from "@/server/errors/error-handler";
-import { MOBILE_PATTERN, NEW_PATIENT_CODE_PATTERN, REMINDER_OPTIONS } from "@/utils/constant";
+import { parseEmail } from "@/server/patient/auth-validation";
+import { NEW_PATIENT_CODE_PATTERN, REMINDER_OPTIONS } from "@/utils/constant";
 
 export const GET = withErrorHandler(async () => ok(await listPatients()));
 
@@ -11,9 +11,9 @@ export const POST = withErrorHandler(async (request) => {
   const body = await readBody(request);
   const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
   const refuse = (message: string) => new AppError(400, message);
-  const [name, mobile, dateOfBirth, reminderTime, doctorId, watchLoan, patientCode] = [
+  const [name, email, dateOfBirth, reminderTime, doctorId, watchLoan, patientCode] = [
     body.name,
-    body.mobile,
+    body.email,
     body.dateOfBirth,
     body.reminderTime,
     body.doctorId,
@@ -31,13 +31,10 @@ export const POST = withErrorHandler(async (request) => {
   if (name.length > 100) {
     throw refuse("Full name is too long");
   }
-  if (!mobile) {
-    throw refuse("Mobile number is required");
+  if (!email) {
+    throw refuse("Email is required");
   }
-  const isMobile = mobile.startsWith("+91") ? MOBILE_PATTERN.test(mobile.slice(3)) : isValidPhoneNumber(mobile);
-  if (!mobile.startsWith("+") || !isMobile) {
-    throw refuse("Mobile number must be a valid number for the chosen country");
-  }
+  parseEmail(email);
   // Codes go into messages, so nothing but the code's own shape is taken.
   if (patientCode && !NEW_PATIENT_CODE_PATTERN.test(patientCode)) {
     throw refuse("Patient code must be P- followed by 4 to 6 digits");
@@ -67,7 +64,7 @@ export const POST = withErrorHandler(async (request) => {
 
   const patient = await addPatient({
     name,
-    mobile,
+    email: parseEmail(email),
     dateOfBirth,
     reminderTime,
     doctorId,

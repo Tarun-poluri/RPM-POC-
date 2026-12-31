@@ -88,7 +88,9 @@ export async function getSystemStatus(): Promise<SystemStatus> {
     supabase.rpc("rpm_failed_messages"),
   ]);
   const snapshot = careData(status) as Snapshot;
-  const failures: FailedMessage[] = (careData(failed) as FailedRow[]).map((row) => ({
+  // Messages that failed on a channel no longer used cannot be sent again, so they are left out.
+  const byEmail = (careData(failed) as FailedRow[]).filter((row) => row.channel in MESSAGE_CHANNELS);
+  const failures: FailedMessage[] = byEmail.map((row) => ({
     id: row.id,
     patientCode: row.patient_code,
     channel: MESSAGE_CHANNELS[row.channel] ?? row.channel,
@@ -100,7 +102,6 @@ export async function getSystemStatus(): Promise<SystemStatus> {
     services: [
       watchData(snapshot),
       engine(snapshot),
-      messaging("WhatsApp and SMS", ["whatsapp", "sms"], snapshot),
       messaging("Email", ["email"], snapshot),
       queue(snapshot),
       {
@@ -111,7 +112,7 @@ export async function getSystemStatus(): Promise<SystemStatus> {
       },
     ],
     failures,
-    failedTotal: Object.values(snapshot.channels).reduce((sum, channel) => sum + channel.failed, 0),
+    failedTotal: snapshot.channels.email?.failed ?? 0,
     fetchedAt: Date.now(),
   };
 }

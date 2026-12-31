@@ -13,7 +13,7 @@ import {
   REMINDER_OPTIONS,
   SMOKING_OPTIONS,
 } from "@/utils/constant";
-import { isMobile } from "@/server/patient/auth-validation";
+import { isEmail } from "@/server/patient/auth-validation";
 
 type Body = Record<string, unknown>;
 
@@ -74,7 +74,7 @@ export function parseDetails(body: Body): DetailsInput {
       ? {
           name: text(family.name, "family member's name", LIMITS.NAME, isName),
           relationship: text(family.relationship, "relationship", LIMITS.RELATIONSHIP, isName),
-          phone: text(family.phone, "family member's phone", 16, isMobile),
+          email: text(family.email, "family member's email", LIMITS.EMAIL, isEmail).toLowerCase(),
         }
       : null,
   };
@@ -103,11 +103,7 @@ export const parseMedicine = (body: Body) => ({
 });
 
 export function parseWatch(body: Body) {
-  const email = typeof body.email === "string" && body.email.trim() ? body.email.trim() : null;
-  if (email && (email.length > LIMITS.EMAIL || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))) {
-    throw invalid("Check the email address.");
-  }
-  return { linked: flag(body.linked, "watch"), email };
+  return { linked: flag(body.linked, "watch") };
 }
 
 export function parseCheckin(body: Body): CheckinInput {

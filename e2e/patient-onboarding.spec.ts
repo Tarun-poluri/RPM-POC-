@@ -1,59 +1,35 @@
-import { createServerClient } from "@supabase/ssr";
-import { expect, test, type APIResponse, type BrowserContext } from "@playwright/test";
+import { expect, test, type APIResponse } from "@playwright/test";
 import { DOCTOR_PATH, PATIENT_API, PATIENT_PATH, PUBLIC_PATH, STAFF_PATIENT_API } from "../src/utils/constant";
 import { adminClient, anonClient, dataClient, savedStaff, signInStaff, withDatabase } from "./auth";
 
 test.describe.configure({ mode: "serial" });
 
-/** Invented numbers and a code, new each run. No message is ever sent to them. */
+/** Invented addresses and a code, new each run. No message is ever sent to them. */
 const STAMP = String(Date.now());
-const DIGITS = `7${STAMP.slice(-9)}`;
-const OTHER_DIGITS = `8${STAMP.slice(-9)}`;
+const EMAIL = `signup-${STAMP}@patients.example`;
+const OTHER_EMAIL = `signup-other-${STAMP}@patients.example`;
 const CODE = `P-${STAMP.slice(-6)}`;
 const NAME = "Test Signup Patient";
-let accountId = "";
+const PASSWORD = `Test-1-${STAMP}`;
+const accounts: string[] = [];
 
 const message = async (res: APIResponse) => [res.status(), (await res.json()).message];
+const patientRow = () =>
+  withDatabase(async (sql) => {
+    const [row] = await sql`SELECT id, code, auth_user_id FROM rpm_patients WHERE email = ${EMAIL}`;
+    return row;
+  });
 
 // Only what this run made. The audit log keeps its entries under the code.
 test.afterAll(async () => {
-  await withDatabase(
+  const linked = await withDatabase(
     (sql) => sql`DELETE FROM rpm_patients WHERE full_name = ${NAME}
-      AND phone = ANY(${[`91${DIGITS}`, `91${OTHER_DIGITS}`]})`,
+      AND email = ANY(${[EMAIL, OTHER_EMAIL]}) RETURNING auth_user_id`,
   );
-  if (accountId) {
-    await adminClient().auth.admin.deleteUser(accountId);
+  for (const id of [...accounts, ...linked.map((row) => row.auth_user_id).filter(Boolean)]) {
+    await adminClient().auth.admin.deleteUser(id);
   }
 });
-
-/**
- * Stands in for the login code, which only reaches Supabase's test numbers: makes a confirmed phone
- * account, signs it in, joins it to the record as `verifyCode` does, and puts the session in the browser.
- */
-async function signUpByPhone(context: BrowserContext, phone: string) {
-  const password = `Test-${crypto.randomUUID()}`;
-  const made = await adminClient().auth.admin.createUser({ phone, password, phone_confirm: true });
-  expect(made.error).toBeNull();
-  accountId = made.data.user!.id;
-
-  const jar = new Map<string, string>();
-  const client = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
-    {
-      cookies: {
-        getAll: () => [...jar].map(([name, value]) => ({ name, value })),
-        setAll: (all) => all.forEach(({ name, value }) => jar.set(name, value)),
-      },
-    },
-  );
-  expect((await client.auth.signInWithPassword({ phone, password })).error).toBeNull();
-  const linked = await client.rpc("rpm_link_patient");
-  expect(linked.error).toBeNull();
-  await expect.poll(() => jar.size).toBeGreaterThan(0);
-  await context.addCookies([...jar].map(([name, value]) => ({ name, value, domain: "localhost", path: "/" })));
-  return linked.data as string;
-}
 
 test("a doctor can give the patient code, in the right shape and only once", async ({ page }) => {
   test.setTimeout(90_000);
@@ -72,7 +48,7 @@ test("a doctor can give the patient code, in the right shape and only once", asy
   const options = (await (await page.request.get(STAFF_PATIENT_API.OPTIONS)).json()).data;
   const input = {
     name: NAME,
-    mobile: `+91${OTHER_DIGITS}`,
+    email: OTHER_EMAIL,
     dateOfBirth: "1960-04-12",
     reminderTime: "09:00",
     doctorId: options.doctors[0].id,
@@ -87,7 +63,7 @@ test("a doctor can give the patient code, in the right shape and only once", asy
   expect(await message(await post({ patientCode: "p-0036" }))).toEqual([409, "This patient code is already in use"]);
 
   await page.getByLabel("Full name").fill(NAME);
-  await page.getByLabel("Mobile number").fill(DIGITS);
+  await page.getByLabel("Email").fill(EMAIL);
   await page.getByLabel("Date of birth").fill(input.dateOfBirth);
   await page.getByLabel("Doctor").selectOption(options.doctors[0].name);
   await page.getByRole("checkbox").check();
@@ -101,7 +77,7 @@ test("a doctor can give the patient code, in the right shape and only once", asy
   expect((await automatic.json()).data.code).toMatch(/^P-\d{4,}$/);
 
   await withDatabase(async (sql) => {
-    const [row] = await sql`SELECT code FROM rpm_patients WHERE phone = ${`91${DIGITS}`}`;
+    const [row] = await sql`SELECT code FROM rpm_patients WHERE email = ${EMAIL}`;
     expect(row.code).toBe(CODE);
     const actions = await sql`SELECT 1 FROM rpm_audit_log WHERE patient_code = ${CODE} AND action = 'Added patient'`;
     expect(actions).toHaveLength(1);
@@ -109,7 +85,7 @@ test("a doctor can give the patient code, in the right shape and only once", asy
   // The database refuses free text from a direct call too.
   const direct = await dataClient(savedStaff("doctor").cookies).rpc("rpm_add_patient", {
     p_full_name: NAME,
-    p_phone: `91${DIGITS}`,
+    p_email: `direct-${EMAIL}`,
     p_date_of_birth: input.dateOfBirth,
     p_reminder_time: input.reminderTime,
     p_doctor_id: input.doctorId,
@@ -119,33 +95,49 @@ test("a doctor can give the patient code, in the right shape and only once", asy
   expect(direct.error!.code).toBe("RP451");
 });
 
-test("the added patient signs up with that number, and gives consent themselves first", async ({ page }) => {
+test("the added patient signs up with that email, and gives consent themselves first", async ({ page }) => {
   test.setTimeout(150_000);
-  const isSignedUp = async () => (await anonClient().rpc("rpm_is_signed_up", { p_phone: `+91${DIGITS}` })).data;
   const consents = () =>
     withDatabase(async (sql) => {
       const rows = await sql`SELECT c.kind FROM rpm_consents c JOIN rpm_patients p ON p.id = c.patient_id
-        WHERE p.phone = ${`91${DIGITS}`}`;
+        WHERE p.email = ${EMAIL}`;
       return rows.length;
     });
-  expect(await isSignedUp()).toBe(false);
+  expect((await patientRow()).auth_user_id).toBeNull();
   expect(await consents()).toBe(0);
 
   // Staff cannot consent for them.
   const doctor = dataClient(savedStaff("doctor").cookies);
-  const id = await withDatabase(async (sql) => {
-    const [row] = await sql`SELECT id FROM rpm_patients WHERE phone = ${`91${DIGITS}`}`;
-    return row.id as string;
-  });
+  const { id } = await patientRow();
   const forged = await doctor.from("rpm_consents").insert({ patient_id: id, kind: "monitoring", notice_version: "x" });
   expect(forged.error).not.toBeNull();
+  // Sign-up is the server's to do: nobody may ask who has signed up.
+  expect((await anonClient().rpc("rpm_patient_signup_state", { p_email: EMAIL })).error).not.toBeNull();
 
-  expect(await signUpByPhone(page.context(), `91${DIGITS}`)).toBe(id);
-  expect(await isSignedUp()).toBe(true);
-  const again = await page.request.post(PATIENT_API.SEND_CODE, {
-    data: { mobile: `+91${DIGITS}`, mode: "signup" },
-  });
-  expect(again.status()).toBe(409);
+  // A login the app did not make for a patient cannot claim the record.
+  const stray = await adminClient().auth.admin.createUser({ email: EMAIL, password: PASSWORD, email_confirm: true });
+  expect(stray.error).toBeNull();
+  const outsider = anonClient();
+  expect((await outsider.auth.signInWithPassword({ email: EMAIL, password: PASSWORD })).error).toBeNull();
+  expect((await outsider.rpc("rpm_link_patient")).data).toBeNull();
+  expect((await adminClient().auth.admin.deleteUser(stray.data.user!.id)).error).toBeNull();
+
+  await page.goto(PUBLIC_PATH.SIGNUP);
+  await page.getByLabel("Email").fill(EMAIL.toUpperCase());
+  await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
+  await page.getByLabel("Confirm password").fill(PASSWORD);
+  await page.getByRole("button", { name: "Sign up" }).click();
+  await expect(page).toHaveURL(PATIENT_PATH.CONSENT, { timeout: 30_000 });
+  expect((await patientRow()).auth_user_id).not.toBeNull();
+
+  const again = await page.request.post(PATIENT_API.SIGN_UP, { data: { email: EMAIL, password: PASSWORD } });
+  expect(await message(again)).toEqual([409, "This user already exists. Please sign in."]);
+  // Once they sign in with it, staff can no longer change it.
+  const staffPage = await page.context().browser()!.newContext({ baseURL: new URL(page.url()).origin });
+  await staffPage.addCookies(savedStaff("doctor").cookies);
+  const changed = await staffPage.request.put(STAFF_PATIENT_API.email(id), { data: { email: OTHER_EMAIL } });
+  expect(await message(changed)).toEqual([409, "This patient already signs in with their email."]);
+  await staffPage.close();
 
   await page.goto(PATIENT_PATH.CONSENT);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Before we start");

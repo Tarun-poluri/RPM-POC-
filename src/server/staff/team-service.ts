@@ -1,5 +1,6 @@
 import "server-only";
 import { AppError } from "@/server/errors/app-error";
+import { parseEmail } from "@/server/patient/auth-validation";
 import { unwrap } from "@/server/patient/context";
 import { createStaffAccount } from "@/server/staff/account-service";
 import { writeAudit } from "@/server/staff/audit";
@@ -14,8 +15,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** Every staff member and care team, as the clinic admin's session may read them. */
 async function readTeam(supabase: Awaited<ReturnType<typeof createClient>>): Promise<TeamData> {
   const [staff, teams] = await Promise.all([
-    supabase.from("rpm_staff").select("id, full_name, email, mobile, role, status, care_team_id").order("full_name"),
-    supabase.from("rpm_care_teams").select("id, name").order("name"),
+    supabase.from("rpm_staff").select("id, full_name, email, role, status, care_team_id").order("full_name"),
+    supabase.from("rpm_care_teams").select("id, name, clinic_email").order("name"),
   ]);
   const rows = unwrap(staff)!;
   const careTeams = unwrap(teams)!;
@@ -27,15 +28,15 @@ async function readTeam(supabase: Awaited<ReturnType<typeof createClient>>): Pro
       id: row.id,
       name: row.full_name,
       email: row.email,
-      mobile: row.mobile ?? "",
       role: row.role,
       roleLabel: STAFF_ROLE_LABELS[row.role as keyof typeof STAFF_ROLE_LABELS],
       careTeam: careTeams.find((team) => team.id === row.care_team_id)?.name ?? "All",
       status: row.status as TeamMember["status"],
     })),
-    careTeams: careTeams.map(({ id, name }) => ({
+    careTeams: careTeams.map(({ id, name, clinic_email: clinicEmail }) => ({
       id,
       name,
+      clinicEmail: clinicEmail ?? "",
       nurses: count(id, "nurse"),
       doctors: count(id, "doctor"),
     })),
@@ -64,6 +65,16 @@ export async function addMember(body: Record<string, unknown>): Promise<TeamData
   }
   const { id } = await createStaffAccount(body, role, team.id);
   await writeAudit(supabase, `Created ${role} account (staff ${id})`);
+  return readTeam(supabase);
+}
+
+/** The email a care team's patients write to. The database checks the admin again and records it. */
+export async function setClinicEmail(id: string, value: unknown): Promise<TeamData> {
+  const { supabase } = await requireClinicAdmin();
+  if (!UUID.test(id)) {
+    throw new AppError(404, "Care team not found.");
+  }
+  unwrap(await supabase.rpc("rpm_set_clinic_email", { p_team_id: id, p_email: parseEmail(value) }));
   return readTeam(supabase);
 }
 

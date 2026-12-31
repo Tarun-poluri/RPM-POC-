@@ -14,9 +14,9 @@ The alert engine is SQL functions run by `pg_cron` inside the database.
 ## Data model
 | Entity | Holds |
 |---|---|
-| care_teams | Team, clinic, phone, demo flag |
-| staff | Staff member: login, role, care team, name, mobile, status (invited, active, deactivated) |
-| patients | Code, care team, doctor, phone, details, simulated flag |
+| care_teams | Team, clinic, clinic email, demo flag (`clinic_phone` unused) |
+| staff | Staff member: login, role, care team, name, email, status (invited, active, deactivated); `mobile` unused |
+| patients | Code, care team, doctor, email (unique, any case), details, simulated flag (`phone` unused) |
 | consents, family_members, health_profiles, medicines, watch_links | As built |
 | onboarding_items | Checklist items the nurse has ticked |
 | checkins | Answers, manual SpO2, filled-in-by-family |
@@ -59,7 +59,7 @@ within 30 minutes. The idle clock starts at sign-in (`rpm_staff_session`).
 
 ## Staff accounts (developer's decisions, replacing the invitations in the phase 7 spec)
 - Nurses and doctors never sign themselves up. A signed-in clinic admin creates them on the Team screen: full name,
-  email, mobile, role, care team, initial password. There is no forced password change yet.
+  email, role, care team, initial password. There is no forced password change yet.
 - `/staff/sign-up` creates clinic admins and platform admins only, and is open (see "Removed protections").
 - The service-role key is read at run time by `src/server/supabase-admin.ts` only, for the admin sign-up, or after the
   caller is checked (a signed-in, non-idle clinic admin). It creates the sign-in with the role in `app_metadata`,
@@ -70,6 +70,33 @@ within 30 minutes. The idle clock starts at sign-in (`rpm_staff_session`).
   sign-in all read the status on each request, so access ends at once.
 - Passwords: 8 to 72 characters with a letter and a number. Never logged or returned. A used email answers 409.
 - Staff creation and deactivation are audited with the staff id, never a name.
+
+## Email only, and patient sign-in (developer's decision)
+- No screen asks for or shows a mobile number, for any role. The 112/108 notice and buttons stay: they are emergency
+  numbers. Old phone columns stay, nullable and unused (migrations `0034`, `0035`; no data was deleted).
+- Patients sign up and in with email and password, with no code. Sign-up works only for an email a nurse or doctor has
+  put on a record that has no email login. The server makes the account with the service-role key, with
+  `app_metadata.role = 'patient'`, which users cannot change. The route guard and `rpm_link_patient` require it, and
+  link by the account's email. A record with a working email login is never taken over.
+- **Risk, accepted for the POC: the email is not verified.** Nothing is sent, so anyone who knows a patient's email can
+  claim the record before the patient does, and see and change it. Before real patients: verify the email (a sent link
+  or code) or give each patient a one-time sign-up code.
+- One email is never both a staff and a patient account: adding a patient, changing their email, creating a staff
+  account and sign-up all check, and Supabase Auth holds one account per email.
+- Logins made with a phone code no longer work. Their records count as having no login: staff add the email, and the
+  patient signs up with it, which replaces the old link.
+- Staff add or correct the email on the patient page while the patient has no email login (`rpm_set_patient_email`,
+  audited). After that nobody changes it in the app. Patients can no longer update `email` directly.
+- The clinic admin keeps one clinic email per care team on the Team screen (`rpm_set_clinic_email`, audited).
+  Patients see it as a mail link.
+- The watch screen no longer asks for a Garmin account email: it used to overwrite the patient's email, which is now
+  their sign-in. The link records the choice only, as before.
+- Every message is email, in test mode. The WhatsApp-then-SMS fallback (BR-39) is removed. This departs from the PRD's
+  WhatsApp and SMS channels and phone-code sign-in.
+- Supabase dashboard: turn off "Allow new users to sign up" (the app's own sign-up uses the admin API) and the Phone
+  provider. A self-made account gets no role, so it reads nothing, but it could reserve a patient's email.
+- After signing out, private pages are sent `Cache-Control: no-store`, are reloaded if the browser restores one from
+  its cache, and sign-out is a full page load, so Back ends on the sign-in page.
 
 ## Escalation and notifications
 - An urgent check-in raises an open Review alert to Urgent instead of opening a second alert; with none open it
@@ -94,16 +121,16 @@ within 30 minutes. The idle clock starts at sign-in (`rpm_staff_session`).
   OQ-18: confirm).
 - **A repeat red-flag check-in on an acknowledged alert** (decision): the alert stays acknowledged with the same
   owner and the same 60-minute clock, the new answers are added to it, and no second alert or escalation starts
-  (BR-16, BR-45). The owner is told at once, in the app and on WhatsApp, SMS and email (test mode), each time. The
+  (BR-16, BR-45). The owner is told at once, in the app and by email (test mode), each time. The
   same applies when an acknowledged Review alert becomes Urgent. If the owner is deactivated, the care team's
   nurses and doctors are told instead. Reason: silence would hide a patient who is still getting worse, and
   reopening would take the alert from its owner.
 - Reminder (BR-53): an Urgent alert still unresolved 60 minutes after the first acknowledgement sends one reminder
   to the current owner only, from the engine tick. Demo teams use 60 minutes too. An alert has one reminder, so a
   later handover does not repeat it.
-- The alert page is `/nurse/alert/[id]` and `/doctor/alert/[id]`; SMS and email links point there. Opening it is
+- The alert page is `/nurse/alert/[id]` and `/doctor/alert/[id]`; email links point there. Opening it is
   audited. It does not refresh by itself.
-- WhatsApp acknowledgement (BR-46, BR-47) is not built: there are no WhatsApp credentials.
+- WhatsApp acknowledgement (BR-46, BR-47) is not built: messages are email only.
 
 ## Limits and starting baseline
 - Only a doctor of the care team changes them, through `rpm_set_patient_limits` and `rpm_set_starting_baseline`
@@ -125,7 +152,7 @@ within 30 minutes. The idle clock starts at sign-in (`rpm_staff_session`).
 - Break-glass (request, approval, log) is not built: before the pilot (FEAT-12 7-10, 17).
 
 ## Integrations
-ROOK, WhatsApp, SMS and email have no credentials. Each sits behind one adapter with a test implementation:
+ROOK and email have no credentials. Each sits behind one adapter with a test implementation:
 messages are recorded in `outbox` and shown as "test mode". ROOK events arrive at a signed webhook; the
 simulator sends the same shape. Nothing claims a message was sent.
 

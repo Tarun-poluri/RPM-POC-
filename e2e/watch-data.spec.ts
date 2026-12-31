@@ -186,7 +186,7 @@ test("BR-13, BR-14: one sync nudge after 12 hours, a task after 24, both ending 
     const [{ code }] = await sql`SELECT code FROM rpm_patients WHERE id = ${id}`;
     expect(await nudges()).toEqual([
       {
-        channel: "whatsapp",
+        channel: "email",
         status: "test_mode",
         body: `RPM: please open the Garmin Connect app to sync your watch. Patient code ${code}.`,
       },

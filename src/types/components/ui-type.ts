@@ -128,16 +128,6 @@ export interface TrendChartProps extends Pick<Trend, "points" | "band" | "descri
 
 export type InlineSelectProps = { options: string[]; invalid?: boolean } & React.SelectHTMLAttributes<HTMLSelectElement>;
 
-export interface PhoneFieldProps {
-  label: string;
-  /** E.164, e.g. "+919000000001", or "" when empty. */
-  value: string;
-  onChange: (value: string) => void;
-  readOnly?: boolean;
-  onBlur?: () => void;
-  hint?: React.ReactNode;
-}
-
 export interface AppSidebarProps {
   product: string;
   badge?: string;

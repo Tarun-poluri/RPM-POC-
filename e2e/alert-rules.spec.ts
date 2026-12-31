@@ -255,7 +255,7 @@ test("a patient with a low SpO2 is warned, told who to call, and reads no alert"
     expect((await sent.json()).data.urgent).toBe(false);
   } finally {
     await withDatabase(async (sql) => {
-      const [{ id }] = await sql`SELECT id FROM rpm_patients WHERE phone = ${PATIENT.mobile.slice(1)}`;
+      const [{ id }] = await sql`SELECT id FROM rpm_patients WHERE email = ${PATIENT.email}`;
       await sql`DELETE FROM rpm_alerts WHERE patient_id = ${id} AND opened_at >= ${start}`;
       await sql`DELETE FROM rpm_checkins WHERE patient_id = ${id} AND created_at >= ${start}`;
     });

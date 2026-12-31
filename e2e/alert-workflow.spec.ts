@@ -160,7 +160,7 @@ const messages = async (sql: Sql, id: string, kind: string) => {
     WHERE patient_id = ${id} AND kind = ${kind} ORDER BY channel`;
   return rows.map((row) => `${row.recipient_staff_id} ${row.channel} ${row.status}`);
 };
-const allChannels = (owner: string) => ["email", "sms", "whatsapp"].map((channel) => `${owner} ${channel} test_mode`);
+const allChannels = (owner: string) => ["email"].map((channel) => `${owner} ${channel} test_mode`);
 
 test("a repeat red-flag check-in tells the owner, and leaves the alert acknowledged", async () => {
   await scenario(async (sql, id) => {

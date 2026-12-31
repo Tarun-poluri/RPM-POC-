@@ -4,7 +4,7 @@ import type { WatchValues } from "./events";
 export const SIM_TEAM = {
   name: "Simulator (demo)",
   clinicName: "Demo Clinic",
-  clinicPhone: "[CLINIC NUMBER]",
+  clinicEmail: "care-team@clinic.example",
   isDemo: true,
 };
 
@@ -19,8 +19,8 @@ export const HISTORY_DAYS = 30;
 export type SimPatient = {
   code: string;
   fullName: string;
-  /** Starts with 0 after the country code, which no real Indian mobile does. */
-  phone: string;
+  /** Invented: `.example` addresses reach nobody. */
+  email: string;
   dateOfBirth: string;
   story: string;
   historyDays: number;
@@ -53,7 +53,7 @@ const usual = (index: number, before: number): Required<WatchValues> => ({
   steps: 3200 + wobble(before + index, 400),
 });
 
-type Story = Partial<Omit<SimPatient, "code" | "fullName" | "phone" | "dateOfBirth" | "values">> & {
+type Story = Partial<Omit<SimPatient, "code" | "fullName" | "email" | "dateOfBirth" | "values">> & {
   change?: (before: number, day: Required<WatchValues>) => WatchValues | null;
 };
 
@@ -86,7 +86,7 @@ export const CAST: SimPatient[] = NAMES.map((fullName, index) => {
   return {
     code: `SIM-${tag}`,
     fullName,
-    phone: `9100000000${tag}`,
+    email: `sim-${tag}@patients.example`,
     dateOfBirth: `${1950 + (index % 15)}-0${(index % 9) + 1}-15`,
     story: "Stable",
     historyDays: HISTORY_DAYS,

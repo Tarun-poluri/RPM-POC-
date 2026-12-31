@@ -45,7 +45,7 @@ export default function Progress({ initialData }: ProgressProps) {
             anything.
           </Notice>
           <Notice tone="warning">
-            Feeling worse? Don&apos;t wait for your readings to change. Call your nurse, or 112/108 in an
+            Feeling worse? Don&apos;t wait for your readings to change. Email your nurse, or call 112/108 in an
             emergency.
           </Notice>
         </div>

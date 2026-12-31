@@ -11,6 +11,7 @@ import type { StaffAlert, StaffCheckin, WatchDay } from "@/types/staff-patient-t
 import { ALERT_LEVELS, ALERT_STATUSES, alertPath, patientSetupPath } from "@/utils/constant";
 import BaselineSection from "./ui/baseline-section";
 import LinkStatus from "./ui/link-status";
+import PatientEmailForm from "./ui/patient-email-form";
 
 const enteredBy = (row: StaffCheckin) => (row.byFamily ? "Filled in by family member" : "Entered by patient");
 
@@ -104,7 +105,7 @@ export default function PatientDetail({ patient, basePath, limitsHref }: Patient
                 Change limits
               </ButtonLink>
             )}
-            <ButtonLink href={`tel:${patient.phone}`}>Call patient</ButtonLink>
+            {patient.email && <ButtonLink href={`mailto:${patient.email}`}>Email patient</ButtonLink>}
           </div>
         }
       />
@@ -150,6 +151,7 @@ export default function PatientDetail({ patient, basePath, limitsHref }: Patient
       <div className="grid items-start gap-[18px] lg:grid-cols-3">
         <Card title="Details">
           <KeyValueList items={patient.details} />
+          {patient.canEditEmail && <PatientEmailForm patientId={patient.id} email={patient.email} />}
         </Card>
         <Card title="Health">
           {patient.health.length ? (

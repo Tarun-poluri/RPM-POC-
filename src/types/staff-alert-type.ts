@@ -11,8 +11,8 @@ export type AlertDetail = Omit<StaffAlert, "owner" | "outcome"> & {
     id: string;
     name: string;
     meta: string;
-    phone: string;
-    family: { label: string; phone: string } | null;
+    email: string;
+    family: { label: string; email: string } | null;
   };
   owner: string | null;
   isMine: boolean;

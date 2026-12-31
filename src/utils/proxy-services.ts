@@ -83,5 +83,8 @@ export function clearAuthCookies(request: NextRequest, response: NextResponse) {
     .forEach(({ name }) => response.cookies.delete(name));
 }
 
+export const isPrivatePage = (pathname: string) =>
+  !pathname.startsWith("/api/") && !(Object.values(PUBLIC_PATH) as string[]).includes(pathname);
+
 export const isSignInPage = (pathname: string) =>
   pathname === PUBLIC_PATH.LOGIN || pathname === PUBLIC_PATH.STAFF_LOGIN;

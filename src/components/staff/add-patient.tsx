@@ -1,6 +1,5 @@
 "use client";
 
-import { isValidPhoneNumber } from "libphonenumber-js";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import SimpleReactValidator from "simple-react-validator";
@@ -9,14 +8,12 @@ import Card from "@/components/ui/card";
 import ChoiceRow from "@/components/ui/choice-row";
 import { SelectField, TextField } from "@/components/ui/form-field";
 import PageHeader from "@/components/ui/page-header";
-import PhoneField from "@/components/ui/phone-field";
 import { addPatient } from "@/store/actions/staff-patient-action";
 import { useAppDispatch } from "@/store/hooks";
 import type { AddPatientProps } from "@/types/components/staff-type";
 import type { NewPatientInput } from "@/types/staff-patient-type";
 import { forError, forSuccess } from "@/utils/common-service";
 import {
-  MOBILE_PATTERN,
   NEW_PATIENT_CODE_PATTERN,
   REMINDER_OPTIONS,
   patientSetupPath,
@@ -46,7 +43,7 @@ export default function AddPatient({ options, basePath }: AddPatientProps) {
         accepted: ":attribute is required",
         max: ":attribute is too long",
         person_name: ":attribute must be at least 2 letters, with no numbers",
-        mobile: ":attribute must be a valid number for the chosen country",
+        email: ":attribute must be a valid email address",
         birth_date: `:attribute must be a real date, for an age of ${AGE.MIN} to ${AGE.MAX}`,
         patient_code: ":attribute must be P- followed by 4 to 6 digits",
       },
@@ -57,12 +54,6 @@ export default function AddPatient({ options, basePath }: AddPatientProps) {
       ),
       validators: {
         person_name: { message: "", rule: (value: string) => /^\p{L}[\p{L}\p{M} .'-]+$/u.test(value.trim()) },
-        // India: 10 digits starting 6 to 9. Other countries: the numbering plan.
-        mobile: {
-          message: "",
-          rule: (value: string) =>
-            value.startsWith("+91") ? MOBILE_PATTERN.test(value.slice(3)) : isValidPhoneNumber(value),
-        },
         birth_date: { message: "", rule: (value: string) => value >= EARLIEST_BIRTH && value <= LATEST_BIRTH },
         patient_code: { message: "", rule: (value: string) => NEW_PATIENT_CODE_PATTERN.test(value.trim()) },
       },
@@ -71,7 +62,7 @@ export default function AddPatient({ options, basePath }: AddPatientProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [form, setForm] = useState<NewPatientInput>({
     name: "",
-    mobile: "",
+    email: "",
     dateOfBirth: "",
     reminderTime: DEFAULT_REMINDER,
     // With one doctor there is nothing to choose.
@@ -117,12 +108,19 @@ export default function AddPatient({ options, basePath }: AddPatientProps) {
             onChange={(event) => set("name", event.target.value)}
             hint={validator.current.message("full name", form.name, "required|person_name|max:100")}
           />
-          <PhoneField
-            label="Mobile number"
-            onBlur={() => validator.current.showMessageFor("mobile number")}
-            value={form.mobile}
-            onChange={(mobile) => set("mobile", mobile)}
-            hint={validator.current.message("mobile number", form.mobile, "required|mobile")}
+          <TextField
+            label="Email"
+            onBlur={() => validator.current.showMessageFor("email")}
+            type="email"
+            autoComplete="off"
+            value={form.email}
+            onChange={(event) => set("email", event.target.value)}
+            hint={
+              <>
+                The patient signs up with it.
+                {validator.current.message("email", form.email.trim(), "required|email|max:100")}
+              </>
+            }
           />
           <TextField
             label="Patient code (optional)"
