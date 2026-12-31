@@ -8,8 +8,7 @@ import {
   STAFF_ALERT_API,
   STAFF_API,
   STAFF_PATIENT_API,
-  TEAM_API,
-} from "../src/utils/constant";
+  TEAM_API, NURSE_PATH } from "../src/utils/constant";
 import { savedStaff, signIn } from "./auth";
 
 /** Every endpoint against every kind of caller. Only refusals and reads are made, so nothing is changed. */
@@ -155,9 +154,10 @@ test("another care team reads nothing of a patient or their alert", async ({ bas
   await Promise.all([nurse.dispose(), other.dispose()]);
 });
 
-test("a wrong address shows the app's own page with 404", async ({ page }) => {
+test("a wrong address sends someone signed in to their own home page", async ({ page }) => {
   await page.context().addCookies(savedStaff("nurse").cookies);
-  const res = await page.goto("/nurse/nothing-here");
-  expect(res!.status()).toBe(404);
-  await expect(page.getByRole("heading", { level: 1, name: "Page not found" })).toBeVisible();
+  for (const path of ["/nurse/nothing-here", "/nurse/alert/2960c33b-bd82-460e-b34e-ca4557101100/nothing"]) {
+    await page.goto(path);
+    await expect(page).toHaveURL(NURSE_PATH.HOME);
+  }
 });
