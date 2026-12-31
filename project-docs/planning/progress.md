@@ -7,7 +7,7 @@
 | 02 SDD + TSD | done | `project-docs/architecture` |
 | 03 DB | per phase | Each phase adds its tables, RLS and seed |
 | 04 phases and specs | done | `phases.md`, `specs/` |
-| 05 implement | in progress | Phases 1-7 |
+| 05 implement | done | Phases 1-7 |
 | 06 QA | not started | |
 | 07 test and build | not started | |
 
@@ -28,9 +28,10 @@ Already built before this run: patient module (sign-up, sign-in, setup, check-in
 - [x] 6 Simulator and platform admin
   - [x] Simulator and scenario tests (feature/simulator)
   - [x] System health and failed messages (feature/system-health)
-- [ ] 7 Clinic admin
+- [x] 7 Clinic admin
   - [x] Team: staff accounts, admin sign-up, deactivation (feature/team)
   - [x] On-call rota and public holidays (feature/on-call)
+  - [x] Audit log view (feature/audit-log)
 
 ## Phase 2 notes
 - The checklist leaves out kit, loan form and day-3 call: FEAT-10 puts them before the pilot.
@@ -139,7 +140,6 @@ Already built before this run: patient module (sign-up, sign-in, setup, check-in
 
 ## Phase 7 notes (team)
 - Developer's decisions replace the invitations: see "Staff accounts" in the SDD. Staff self sign-up was removed.
-- Still to do: access and audit view.
 - Not built: password change or reset, reactivating, adding care teams,
   deactivating an admin.
 - `e2e/team.spec.ts` leaves its accounts as deactivated staff rows with no sign-in (audit records are
@@ -155,6 +155,21 @@ Already built before this run: patient module (sign-up, sign-in, setup, check-in
 - Nobody on call at minute 30 is still open (OQ-07): the step is retried until someone is on the rota.
 - Migrations `0031_light_king_bedlam` and `0032_on_call_admin_access` are applied.
 
+## Phase 7 notes (audit log view)
+- The clinic admin sees the whole log, newest first, 50 to a page, or every entry for one patient code. Colleagues
+  named by id in an entry are shown by name. No migration: the admin-only read policy was already there.
+- It lists staff views and actions. A patient's own check-ins and changes are not written to the audit log.
+- The sample access request and the CSV button are gone. Break-glass is before the pilot, and the screen says so.
+- Phase 7 spec items not built, by earlier decision: invitations and resend (see "Staff accounts" in the SDD).
+
+## Screens with non-real data
+- All patients and readings are invented (BR-90). No screen reads `src/utils/mock-data` for data: the start page
+  takes only its list of roles and links from `start.ts`.
+- Patient Home and Progress: "usual range" is the lowest and highest of earlier days
+  (`src/server/patient/readings.ts`), a display placeholder. It is not the baseline staff see, so they can differ.
+- Patient screens show "[CLINIC NUMBER]" when the care team has no clinic phone.
+- Watch connection, messages and ROOK are test mode (see the phase 5 and 6 notes).
+
 ## Removed at the developer's request (restore before real patients or any public access)
 - [ ] Staff MFA (BR-77): sign-in is email and password only (migration `0019_staff_password_access`).
 - [ ] Protection of admin sign-up: no setup code or attempt limit, so anyone who can reach `/staff/sign-up` can
@@ -162,5 +177,5 @@ Already built before this run: patient module (sign-up, sign-in, setup, check-in
 - Details and how to restore: "Removed protections" in the SDD. `ADMIN_SIGNUP_CODE` is no longer read.
 
 ## Known issues
-- Production build only: "an unattended screen signs itself out after 30 minutes" reaches sign-in without
-  `?session=idle`. It passes on the dev server.
+- None open. The idle sign-out that lost `?session=idle` in the production build is fixed: sign-out now loads the
+  full page (all 163 tests then passed).

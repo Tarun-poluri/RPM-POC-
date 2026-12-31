@@ -1,4 +1,5 @@
 import { Action, configureStore, ThunkAction } from "@reduxjs/toolkit";
+import auditReducer from "./reducers/audit-reducer";
 import notificationReducer from "./reducers/notification-reducer";
 import onCallReducer from "./reducers/on-call-reducer";
 import patientReducer from "./reducers/patient-reducer";
@@ -10,6 +11,7 @@ import todayReducer from "./reducers/today-reducer";
 
 export const store = configureStore({
   reducer: {
+    audit: auditReducer,
     notification: notificationReducer,
     onCall: onCallReducer,
     patient: patientReducer,

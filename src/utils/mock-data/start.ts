@@ -67,12 +67,12 @@ export const ROLE_FLOWS: RoleFlow[] = [
       staffSignIn,
       { label: "Team", href: CA.HOME },
       { label: "On-call and holidays", href: CA.ON_CALL },
-      { label: "Access requests and audit", href: CA.ACCESS },
+      { label: "Access and audit", href: CA.ACCESS },
     ],
   },
   {
     role: "Platform admin",
-    summary: "The dev team. Keeps the system running. Patient codes only, unless the clinic approves time-limited access.",
+    summary: "The dev team. Keeps the system running. Patient codes only. Approved, time-limited access to clinical data comes before the pilot.",
     steps: [
       staffSignIn,
       { label: "System status", href: PA.HOME },

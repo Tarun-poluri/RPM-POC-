@@ -112,6 +112,12 @@ within 30 minutes. The idle clock starts at sign-in (`rpm_staff_session`).
 - The reason is stored in `threshold_changes` or `starting_baselines`, never in the audit log.
 - A starting baseline is used only while the patient's own days give none and never have.
 
+## Audit log view
+- `GET /api/clinic-admin/audit?code=&page=` reads the log with the clinic admin's session, so the admin-only read
+  policy applies. 50 entries a page, newest first; a patient code gives that patient's entries only.
+- Ids in an entry are shown as the colleague's name, and stored keys as words. Reading the log is not audited.
+- Break-glass (request, approval, log) is not built: before the pilot (FEAT-12 7-10, 17).
+
 ## Integrations
 ROOK, WhatsApp, SMS and email have no credentials. Each sits behind one adapter with a test implementation:
 messages are recorded in `outbox` and shown as "test mode". ROOK events arrive at a signed webhook; the
