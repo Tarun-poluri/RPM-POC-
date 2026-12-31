@@ -226,6 +226,8 @@ export const REDIRECT_PARAM = "redirect";
 export const SESSION_ENDED_PARAM = "session";
 /** `SESSION_ENDED_PARAM` value after the 30-minute limit. */
 export const SESSION_IDLE = "idle";
+/** Carries the sign-out message across the full page load, for the sign-in screen to show. */
+export const SIGNED_OUT_NOTICE_KEY = "rpm-signed-out";
 
 export const PATIENT_API = {
   REFRESH: "/api/patient/auth/refresh",

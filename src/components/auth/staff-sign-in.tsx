@@ -10,7 +10,7 @@ import PageHeader from "@/components/ui/page-header";
 import { signInStaff } from "@/store/actions/auth-action";
 import { useAppDispatch } from "@/store/hooks";
 import { forError, forSuccess, forWarning } from "@/utils/common-service";
-import { REDIRECT_PARAM, SESSION_ENDED_PARAM, SESSION_IDLE } from "@/utils/constant";
+import { REDIRECT_PARAM, SESSION_ENDED_PARAM, SESSION_IDLE, SIGNED_OUT_NOTICE_KEY } from "@/utils/constant";
 import { safeRedirect } from "@/utils/safe-redirect";
 
 export default function StaffSignIn() {
@@ -51,6 +51,11 @@ export default function StaffSignIn() {
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get(SESSION_ENDED_PARAM) === SESSION_IDLE) {
       forWarning("You were signed out after 30 minutes without activity.", SESSION_IDLE);
+    }
+    const notice = sessionStorage.getItem(SIGNED_OUT_NOTICE_KEY);
+    if (notice) {
+      sessionStorage.removeItem(SIGNED_OUT_NOTICE_KEY);
+      forSuccess(notice);
     }
   }, []);
 
