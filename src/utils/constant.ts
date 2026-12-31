@@ -112,6 +112,9 @@ export const ADMIN_SIGNUP_ROLES = ["clinic_admin", "platform_admin"] as const;
 /** At least 8 characters with a letter and a number. 72 is the most Auth reads. */
 export const PASSWORD_PATTERN = /^(?=.*\p{L})(?=.*\d).{8,72}$/u;
 
+/** A patient code staff may enter when adding a patient. Stored with an upper-case P. */
+export const NEW_PATIENT_CODE_PATTERN = /^[Pp]-\d{4,6}$/;
+
 /** Patients of the signed-in nurse or doctor's care team. */
 export const STAFF_PATIENT_API = {
   LIST: "/api/staff/patients",

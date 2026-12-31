@@ -3,7 +3,7 @@ import { created, ok, readBody } from "@/server/api-response";
 import { addPatient, listPatients } from "@/server/care/patient-service";
 import { AppError } from "@/server/errors/app-error";
 import { withErrorHandler } from "@/server/errors/error-handler";
-import { MOBILE_PATTERN, REMINDER_OPTIONS } from "@/utils/constant";
+import { MOBILE_PATTERN, NEW_PATIENT_CODE_PATTERN, REMINDER_OPTIONS } from "@/utils/constant";
 
 export const GET = withErrorHandler(async () => ok(await listPatients()));
 
@@ -11,13 +11,14 @@ export const POST = withErrorHandler(async (request) => {
   const body = await readBody(request);
   const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
   const refuse = (message: string) => new AppError(400, message);
-  const [name, mobile, dateOfBirth, reminderTime, doctorId, watchLoan] = [
+  const [name, mobile, dateOfBirth, reminderTime, doctorId, watchLoan, patientCode] = [
     body.name,
     body.mobile,
     body.dateOfBirth,
     body.reminderTime,
     body.doctorId,
     body.watchLoan,
+    body.patientCode,
   ].map(text);
 
   // The same rules and messages as the form.
@@ -36,6 +37,10 @@ export const POST = withErrorHandler(async (request) => {
   const isMobile = mobile.startsWith("+91") ? MOBILE_PATTERN.test(mobile.slice(3)) : isValidPhoneNumber(mobile);
   if (!mobile.startsWith("+") || !isMobile) {
     throw refuse("Mobile number must be a valid number for the chosen country");
+  }
+  // Codes go into messages, so nothing but the code's own shape is taken.
+  if (patientCode && !NEW_PATIENT_CODE_PATTERN.test(patientCode)) {
+    throw refuse("Patient code must be P- followed by 4 to 6 digits");
   }
   if (!dateOfBirth) {
     throw refuse("Date of birth is required");
@@ -68,6 +73,7 @@ export const POST = withErrorHandler(async (request) => {
     doctorId,
     watchLoan,
     hasGarminPhone: true,
+    patientCode: patientCode.toUpperCase(),
   });
   return created(patient, `${patient.code} added. Sign-up link recorded in test mode, not sent.`);
 });
