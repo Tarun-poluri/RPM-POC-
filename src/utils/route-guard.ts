@@ -5,7 +5,6 @@ import {
   PATIENT_AUTH_API_ROOT,
   PLATFORM_ADMIN_API_ROOT,
   PUBLIC_PATH,
-  REDIRECT_PARAM,
   SESSION_ENDED_PARAM,
   STAFF_API_ROOT,
   STAFF_AUTH_API_ROOT,
@@ -34,15 +33,10 @@ const API_ROOTS: { root: string; allows: (role: Role) => boolean }[] = [
   { root: PLATFORM_ADMIN_API_ROOT, allows: (role) => role === "platform_admin" },
 ];
 
-const toPage = (login: string, page: string) => ({
-  type: "redirect" as const,
-  to: `${login}?${REDIRECT_PARAM}=${encodeURIComponent(page)}`,
-});
-
 /**
  * What to do with a request, given who is asking. `role` is null when signed out.
  */
-export function guardRoute({ pathname, search, searchParams }: URL, role: Role | null): GuardAction {
+export function guardRoute({ pathname, searchParams }: URL, role: Role | null): GuardAction {
   if (isUnder(pathname, "/api")) {
     if (isUnder(pathname, PATIENT_AUTH_API_ROOT) || isUnder(pathname, STAFF_AUTH_API_ROOT)) {
       return { type: "allow" };
@@ -66,7 +60,7 @@ export function guardRoute({ pathname, search, searchParams }: URL, role: Role |
   // Every other page needs a session.
   if (!role) {
     const login = isUnder(pathname, ROLE_ROUTES.patient.root) ? PUBLIC_PATH.LOGIN : PUBLIC_PATH.STAFF_LOGIN;
-    return toPage(login, pathname + search);
+    return { type: "redirect", to: login };
   }
   const otherRole = Object.values(ROLE_ROUTES).some(
     ({ root }) => root !== ROLE_ROUTES[role].root && isUnder(pathname, root),

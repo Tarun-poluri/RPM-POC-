@@ -230,11 +230,11 @@ export const STAFF_ROLE_LABELS = {
   platform_admin: "Platform admin",
 };
 
-/** Query values on a sign-in address. */
-export const REDIRECT_PARAM = "redirect";
 export const SESSION_ENDED_PARAM = "session";
 /** `SESSION_ENDED_PARAM` value after the 30-minute limit. */
 export const SESSION_IDLE = "idle";
+/** Tells the sign-in screen, after the full page load, that the 30-minute limit ended the session. */
+export const IDLE_NOTICE_KEY = "rpm-idle";
 /** Carries the sign-out message across the full page load, for the sign-in screen to show. */
 export const SIGNED_OUT_NOTICE_KEY = "rpm-signed-out";
 

@@ -14,9 +14,7 @@ import { signInPatient, signUpPatient } from "@/store/actions/auth-action";
 import { useAppDispatch } from "@/store/hooks";
 import type { PatientAuthScreenProps } from "@/types/components/auth-type";
 import { forError, forSuccess } from "@/utils/common-service";
-import { PASSWORD_PATTERN, REDIRECT_PARAM, SIGNED_OUT_NOTICE_KEY } from "@/utils/constant";
-import { ROLE_ROUTES } from "@/utils/roles";
-import { safeRedirect } from "@/utils/safe-redirect";
+import { PASSWORD_PATTERN, SIGNED_OUT_NOTICE_KEY } from "@/utils/constant";
 
 /** Email and password form shared by patient sign-in and sign-up. */
 export default function PatientAuthScreen({ mode, title, intro, submitLabel, notice, alternate }: PatientAuthScreenProps) {
@@ -52,6 +50,8 @@ export default function PatientAuthScreen({ mode, title, intro, submitLabel, not
   const match = confirmPassword && (confirmPassword === password ? "match" : "differs");
 
   useEffect(() => {
+    // A query left by the server's redirect is not for the reader to see.
+    window.history.replaceState(null, "", window.location.pathname);
     const signedOut = sessionStorage.getItem(SIGNED_OUT_NOTICE_KEY);
     if (signedOut) {
       sessionStorage.removeItem(SIGNED_OUT_NOTICE_KEY);
@@ -70,10 +70,7 @@ export default function PatientAuthScreen({ mode, title, intro, submitLabel, not
           return;
         }
         forSuccess(res.message);
-        // Back to the page they asked for, unless consent or setup still comes first.
-        const asked = new URLSearchParams(window.location.search).get(REDIRECT_PARAM);
-        const back = safeRedirect(asked, ROLE_ROUTES.patient.root);
-        router.replace(res.data.next === ROLE_ROUTES.patient.home && back ? back : res.data.next);
+        router.replace(res.data.next);
       } catch (error) {
         forError((error as Error).message);
       } finally {

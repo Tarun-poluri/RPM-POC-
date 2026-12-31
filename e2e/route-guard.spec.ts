@@ -4,7 +4,6 @@ import { PATIENT, passwordStep, patientPassword, readSession, signIn, signInStaf
 
 test.describe.configure({ mode: "serial" });
 
-const loginFor = (login: string, page: string) => `${login}?redirect=${encodeURIComponent(page)}`;
 
 async function writeSession(context: BrowserContext, change: object) {
   const { cookies, session } = await readSession(context);
@@ -16,7 +15,7 @@ async function writeSession(context: BrowserContext, change: object) {
 
 test("signed out: pages go to the right sign-in and endpoints answer 401", async ({ page, request }) => {
   await page.goto(NURSE_PATH.HOME);
-  await expect(page).toHaveURL(loginFor(PUBLIC_PATH.STAFF_LOGIN, NURSE_PATH.HOME));
+  await expect(page).toHaveURL(PUBLIC_PATH.STAFF_LOGIN);
   const read = await request.get(PATIENT_DATA_API.PROFILE);
   expect(read.status()).toBe(401);
   expect((await read.json()).success).toBe(false);
@@ -65,7 +64,7 @@ test("after signing out, Back ends on the patient sign-in page", async ({ page }
   await expect(page).toHaveURL(PUBLIC_PATH.LOGIN, { timeout: 30_000 });
 
   await page.goBack();
-  await expect(page).toHaveURL(/\/login\?redirect=/);
+  await expect(page).toHaveURL(PUBLIC_PATH.LOGIN);
   await expect(page.getByRole("heading", { level: 1, name: "Sign in" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Sign out" })).toHaveCount(0);
 });
@@ -81,7 +80,7 @@ test("after signing out, Back ends on the staff sign-in page", async ({ page }) 
   await expect(page).toHaveURL(PUBLIC_PATH.STAFF_LOGIN, { timeout: 30_000 });
 
   await page.goBack();
-  await expect(page).toHaveURL(/\/staff\/sign-in\?redirect=/);
+  await expect(page).toHaveURL(PUBLIC_PATH.STAFF_LOGIN);
   await expect(page.getByRole("button", { name: "Sign out" })).toHaveCount(0);
   await expect(page.getByText("Test Form Nurse")).toHaveCount(0);
 });
@@ -110,7 +109,7 @@ test("a staff role cannot open another module or patient data", async ({ page })
   expect((await page.request.get(PATIENT_DATA_API.PROFILE)).status()).toBe(403);
 });
 
-test("staff sign in on the form and return to the page they asked for", async ({ page }) => {
+test("staff sign in on the form and land on their home page, with a clean address", async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto(NURSE_PATH.PATIENTS);
   await page.getByRole("button", { name: "Sign in" }).click();
@@ -118,13 +117,13 @@ test("staff sign in on the form and return to the page they asked for", async ({
   await page.getByLabel("Work email").fill(staffEmail("form"));
   await page.getByLabel("Password", { exact: true }).fill(process.env.SEED_USER_PASSWORD!);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page).toHaveURL(NURSE_PATH.PATIENTS, { timeout: 30_000 });
+  await expect(page).toHaveURL(NURSE_PATH.HOME, { timeout: 30_000 });
   await page.getByRole("button", { name: "Sign out" }).click();
   await page.getByRole("button", { name: "Yes, sign out" }).click();
   await expect(page).toHaveURL(PUBLIC_PATH.STAFF_LOGIN, { timeout: 30_000 });
   await expect(page.getByText("You've signed out.")).toBeVisible();
   await page.goto(NURSE_PATH.HOME);
-  await expect(page).toHaveURL(loginFor(PUBLIC_PATH.STAFF_LOGIN, NURSE_PATH.HOME));
+  await expect(page).toHaveURL(PUBLIC_PATH.STAFF_LOGIN);
 });
 
 test("tokens: renewed when expired, signed out when tampered or dead", async ({ page, context }) => {
@@ -147,7 +146,7 @@ test("tokens: renewed when expired, signed out when tampered or dead", async ({ 
   const forged = `${head}.${body}.${signature.startsWith("A") ? "B" : "A"}${signature.slice(1)}`;
   await writeSession(context, { access_token: forged });
   await page.goto(PATIENT_PATH.PROFILE);
-  await expect(page).toHaveURL(loginFor(PUBLIC_PATH.LOGIN, PATIENT_PATH.PROFILE));
+  await expect(page).toHaveURL(PUBLIC_PATH.LOGIN);
   expect((await context.cookies()).filter((cookie) => cookie.name.includes("-auth-token"))).toEqual([]);
 });
 
