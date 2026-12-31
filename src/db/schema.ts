@@ -676,7 +676,7 @@ export const notifications = table(
   ],
 );
 
-/** Who is on call and when (BR-41). The rota screen comes later; the POC holds one test shift. */
+/** Who is on call and when (BR-41). The clinic admin adds and removes shifts. */
 export const onCallShifts = table(
   "on_call_shifts",
   {
@@ -687,17 +687,31 @@ export const onCallShifts = table(
     startsAt: stamp("starts_at").notNull(),
     endsAt: stamp("ends_at").notNull(),
   },
-  () => [select("on_call_shifts_staff_read", sql`${clinicalTeam} IS NOT NULL OR ${isClinicAdmin}`)],
+  (t) => [
+    check("rpm_on_call_shifts_ends_after_start", sql`${t.endsAt} > ${t.startsAt}`),
+    select("on_call_shifts_staff_read", sql`${clinicalTeam} IS NOT NULL OR ${isClinicAdmin}`),
+    // Only an active nurse or doctor can be put on call.
+    pgPolicy("on_call_shifts_admin_add", {
+      for: "insert",
+      to: "authenticated",
+      withCheck: sql`${isClinicAdmin} AND ${t.staffId} IN (SELECT id FROM rpm_staff WHERE role IN ('nurse', 'doctor') AND status = 'active')`,
+    }),
+    pgPolicy("on_call_shifts_admin_remove", { for: "delete", to: "authenticated", using: isClinicAdmin }),
+  ],
 );
 
-/** Days that are not working days (BR-34). Read by the engine; its screen comes later. */
+/** Days that are not working days (BR-34). Read by the engine; kept by the clinic admin. */
 export const publicHolidays = table(
   "public_holidays",
   {
     day: date("day").primaryKey(),
     name: text("name").notNull(),
   },
-  () => [select("public_holidays_staff_read", sql`${clinicalTeam} IS NOT NULL OR ${isClinicAdmin}`)],
+  () => [
+    select("public_holidays_staff_read", sql`${clinicalTeam} IS NOT NULL OR ${isClinicAdmin}`),
+    pgPolicy("public_holidays_admin_add", { for: "insert", to: "authenticated", withCheck: isClinicAdmin }),
+    pgPolicy("public_holidays_admin_remove", { for: "delete", to: "authenticated", using: isClinicAdmin }),
+  ],
 );
 
 const platformReads = (name: string) => select(name, sql`(SELECT private.staff_role()) = 'platform_admin'`);

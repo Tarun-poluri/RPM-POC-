@@ -91,6 +91,20 @@ export const TEAM_API = {
   LIST: "/api/clinic-admin/team",
   member: (id: string) => `/api/clinic-admin/team/${id}`,
 };
+/** The clinic admin's rota and holiday list. */
+export const ON_CALL_API = {
+  DATA: "/api/clinic-admin/on-call",
+  SHIFTS: "/api/clinic-admin/on-call/shifts",
+  shift: (id: string) => `/api/clinic-admin/on-call/shifts/${id}`,
+  HOLIDAYS: "/api/clinic-admin/on-call/holidays",
+  holiday: (day: string) => `/api/clinic-admin/on-call/holidays/${day}`,
+};
+/** A rota day runs from this India time to the same time next day. */
+export const ON_CALL_DAY_STARTS = "09:00";
+/** How many rota days the screen checks for gaps. */
+export const ON_CALL_DAYS_SHOWN = 14;
+export const ON_CALL_SHIFT_MAX_DAYS = 366;
+export const HOLIDAY_NAME_LIMIT = 60;
 /** The only roles the Team screen creates and deactivates. */
 export const TEAM_ROLES = ["nurse", "doctor"] as const;
 /** The only roles the sign-up page creates. */

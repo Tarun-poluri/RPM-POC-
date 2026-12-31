@@ -160,6 +160,6 @@ simulator sends the same shape. Nothing claims a message was sent.
 | A-05 | OQ-12: every active nurse, then doctor, of the care team is notified; all may acknowledge. |
 | A-06 | OQ-13: Urgent goes to all channels at once; Review is in-app plus WhatsApp. |
 | A-07 | OQ-14: the 11 am rule applies on the next 11 am after the alert opens. Holidays are kept by the clinic admin. |
-| A-08 | OQ-34: on-call shifts run 09:00 to 09:00. Staff accounts are not by invitation: see "Staff accounts". |
+| A-08 | OQ-34: rota days are checked 09:00 to 09:00; a shift can start and end at any time. Staff accounts are not by invitation: see "Staff accounts". |
 | A-09 | OQ-18: no undo of check-ins, acknowledgements or resolutions in the POC. |
 | A-10 | No staff invitations or emails: the clinic admin sets an initial password and passes it on. |

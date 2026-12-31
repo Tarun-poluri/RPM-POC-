@@ -232,7 +232,9 @@ test("staff read their own notices on screen, and mark them read", async ({ page
     expect(await rows("nurse")).toEqual(mine);
     const nurse = dataClient(savedStaff("nurse").cookies);
     expect((await nurse.from("rpm_notifications").delete().eq("patient_id", first.id)).error).not.toBeNull();
-    expect((await nurse.from("rpm_on_call_shifts").delete().eq("staff_id", first.id)).error).not.toBeNull();
+    // Nobody changes a shift. Who may add and remove one is checked in on-call.spec.ts.
+    const change = nurse.from("rpm_on_call_shifts").update({ ends_at: new Date().toISOString() });
+    expect((await change.eq("staff_id", first.id)).error).not.toBeNull();
 
     await signInStaff(page, "nurse");
     expect((await page.request.post(STAFF_API.NOTIFICATIONS_READ, { data: { ids: ["x"] } })).status()).toBe(400);

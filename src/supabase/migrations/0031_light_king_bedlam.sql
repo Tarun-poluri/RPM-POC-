@@ -1,0 +1,5 @@
+ALTER TABLE "rpm_on_call_shifts" ADD CONSTRAINT "rpm_on_call_shifts_ends_after_start" CHECK ("rpm_on_call_shifts"."ends_at" > "rpm_on_call_shifts"."starts_at");--> statement-breakpoint
+CREATE POLICY "on_call_shifts_admin_add" ON "rpm_on_call_shifts" AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK ((SELECT private.staff_role()) = 'clinic_admin' AND "rpm_on_call_shifts"."staff_id" IN (SELECT id FROM rpm_staff WHERE role IN ('nurse', 'doctor') AND status = 'active'));--> statement-breakpoint
+CREATE POLICY "on_call_shifts_admin_remove" ON "rpm_on_call_shifts" AS PERMISSIVE FOR DELETE TO "authenticated" USING ((SELECT private.staff_role()) = 'clinic_admin');--> statement-breakpoint
+CREATE POLICY "public_holidays_admin_add" ON "rpm_public_holidays" AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK ((SELECT private.staff_role()) = 'clinic_admin');--> statement-breakpoint
+CREATE POLICY "public_holidays_admin_remove" ON "rpm_public_holidays" AS PERMISSIVE FOR DELETE TO "authenticated" USING ((SELECT private.staff_role()) = 'clinic_admin');

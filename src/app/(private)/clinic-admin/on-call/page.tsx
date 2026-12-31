@@ -1,6 +1,8 @@
 import OnCall from "@/components/clinic-admin/on-call";
-import { HOLIDAYS, ON_CALL_DOCTORS, SHIFTS } from "@/utils/mock-data/admin";
+import type { OnCallData } from "@/types/on-call-type";
+import { ON_CALL_API } from "@/utils/constant";
+import { staffData } from "@/utils/staff-data";
 
-export default function OnCallPage() {
-  return <OnCall shifts={SHIFTS} doctors={ON_CALL_DOCTORS} holidays={HOLIDAYS} />;
+export default async function OnCallPage() {
+  return <OnCall initialData={await staffData<OnCallData>(ON_CALL_API.DATA)} />;
 }
