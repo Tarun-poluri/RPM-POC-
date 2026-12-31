@@ -34,6 +34,8 @@ export type NewPatientInput = {
   doctorId: string;
   watchLoan: string;
   hasGarminPhone: boolean;
+  /** Blank takes the next automatic code. */
+  patientCode: string;
 };
 
 export type CreatedPatient = { id: string; code: string };

@@ -245,7 +245,7 @@ export async function getNewPatientOptions(): Promise<NewPatientOptions> {
   };
 }
 
-/** The database assigns the code, records the sign-up link and writes the audit row in one step. */
+/** The database assigns the code unless staff gave one, records the sign-up link and writes the audit row in one step. */
 export async function addPatient(input: NewPatientInput): Promise<CreatedPatient> {
   const { supabase } = await requireClinician();
   const id = careData(
@@ -256,6 +256,7 @@ export async function addPatient(input: NewPatientInput): Promise<CreatedPatient
       p_reminder_time: input.reminderTime,
       p_doctor_id: input.doctorId,
       p_watch_loan: input.watchLoan || null,
+      p_patient_code: input.patientCode || null,
     }),
   ) as string;
   const { code } = careData(await supabase.from("rpm_patients").select("code").eq("id", id).single())!;

@@ -15,7 +15,13 @@ import { useAppDispatch } from "@/store/hooks";
 import type { AddPatientProps } from "@/types/components/staff-type";
 import type { NewPatientInput } from "@/types/staff-patient-type";
 import { forError, forSuccess } from "@/utils/common-service";
-import { MOBILE_PATTERN, REMINDER_OPTIONS, patientSetupPath, AGE } from "@/utils/constant";
+import {
+  MOBILE_PATTERN,
+  NEW_PATIENT_CODE_PATTERN,
+  REMINDER_OPTIONS,
+  patientSetupPath,
+  AGE,
+} from "@/utils/constant";
 
 const DEFAULT_REMINDER = "09:00";
 
@@ -42,6 +48,7 @@ export default function AddPatient({ options, basePath }: AddPatientProps) {
         person_name: ":attribute must be at least 2 letters, with no numbers",
         mobile: ":attribute must be a valid number for the chosen country",
         birth_date: `:attribute must be a real date, for an age of ${AGE.MIN} to ${AGE.MAX}`,
+        patient_code: ":attribute must be P- followed by 4 to 6 digits",
       },
       element: (text: string) => (
         <span role="alert" className="mt-1.5 block text-sm font-medium text-urgent-dark">
@@ -57,6 +64,7 @@ export default function AddPatient({ options, basePath }: AddPatientProps) {
             value.startsWith("+91") ? MOBILE_PATTERN.test(value.slice(3)) : isValidPhoneNumber(value),
         },
         birth_date: { message: "", rule: (value: string) => value >= EARLIEST_BIRTH && value <= LATEST_BIRTH },
+        patient_code: { message: "", rule: (value: string) => NEW_PATIENT_CODE_PATTERN.test(value.trim()) },
       },
     }),
   );
@@ -70,6 +78,7 @@ export default function AddPatient({ options, basePath }: AddPatientProps) {
     doctorId: options.doctors.length === 1 ? options.doctors[0].id : "",
     watchLoan: "",
     hasGarminPhone: false,
+    patientCode: "",
   });
   const set = <Key extends keyof NewPatientInput>(key: Key, value: NewPatientInput[Key]) =>
     setForm({ ...form, [key]: value });
@@ -114,6 +123,18 @@ export default function AddPatient({ options, basePath }: AddPatientProps) {
             value={form.mobile}
             onChange={(mobile) => set("mobile", mobile)}
             hint={validator.current.message("mobile number", form.mobile, "required|mobile")}
+          />
+          <TextField
+            label="Patient code (optional)"
+            onBlur={() => validator.current.showMessageFor("patient code")}
+            value={form.patientCode}
+            onChange={(event) => set("patientCode", event.target.value)}
+            hint={
+              <>
+                Leave blank to have one assigned.
+                {validator.current.message("patient code", form.patientCode, "patient_code")}
+              </>
+            }
           />
           <div className="grid gap-3 sm:grid-cols-2">
             <TextField

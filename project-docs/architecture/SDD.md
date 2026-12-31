@@ -112,6 +112,12 @@ within 30 minutes. The idle clock starts at sign-in (`rpm_staff_session`).
 - The reason is stored in `threshold_changes` or `starting_baselines`, never in the audit log.
 - A starting baseline is used only while the patient's own days give none and never have.
 
+## Patient codes
+- FEAT-10 1 now allows a staff-entered code (developer's decision). The nurse or doctor adding a patient may type
+  one, `P-` and 4 to 6 digits, stored upper case. Left blank, `rpm_add_patient` takes the next free number as before.
+- The shape is checked by the form, the endpoint (400) and the function, because codes go into messages and free
+  text must not. A code in use by any care team answers 409 "This patient code is already in use".
+
 ## Audit log view
 - `GET /api/clinic-admin/audit?code=&page=` reads the log with the clinic admin's session, so the admin-only read
   policy applies. 50 entries a page, newest first; a patient code gives that patient's entries only.
