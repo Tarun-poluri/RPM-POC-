@@ -114,6 +114,8 @@ test("the clinic admin keeps the holiday list", async ({ page }) => {
 });
 
 test("the server checks what is sent, and only a clinic admin may send it", async ({ baseURL, request: anonymous }) => {
+  // About thirty calls to the remote database: over 30 s when the machine is busy.
+  test.setTimeout(90_000);
   const { id } = await testDoctor();
   const shift = { staffId: id, startsAt: "2032-01-01T09:00", endsAt: "2032-01-02T09:00" };
   const holiday = { day: HOLIDAY, name: HOLIDAY_NAME };

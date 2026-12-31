@@ -70,6 +70,7 @@ test("patient completes setup, checks in and manages the watch", async ({ page }
 
   await page.goto(PATIENT_PATH.CHECKIN);
   await page.getByRole("button", { name: "Disconnect Garmin" }).click();
+  await page.getByRole("button", { name: "Yes, disconnect" }).click();
   await expect(page.getByText("Garmin watch not connected")).toBeVisible();
   await page.getByLabel("Same as usual").check();
   for (const no of await page.getByLabel("No", { exact: true }).all()) {

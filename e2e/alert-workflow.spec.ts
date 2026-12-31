@@ -248,7 +248,14 @@ test("the nurse acknowledges and resolves on the alert page; the doctor sees the
   await page.goto(alertPath(NURSE_PATH.PATIENTS, alert.id));
   await page.getByLabel("Called patient, no action needed").check();
   await page.getByLabel("Note (optional)").fill("Settled after resting.");
+  // There is no reopening, so it asks first. Cancelling leaves the alert open.
   await page.getByRole("button", { name: "Resolve alert" }).click();
+  const popup = page.getByRole("dialog", { name: "Resolve this alert?" });
+  await popup.getByRole("button", { name: "Cancel" }).click();
+  await expect(popup).toBeHidden();
+  await expect(page.getByText("Note: Settled after resting.")).toHaveCount(0);
+  await page.getByRole("button", { name: "Resolve alert" }).click();
+  await popup.getByRole("button", { name: "Yes, resolve" }).click();
   await expect(page.getByText("Note: Settled after resting.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Resolve alert" })).toHaveCount(0);
   expect(errors).toEqual([]);

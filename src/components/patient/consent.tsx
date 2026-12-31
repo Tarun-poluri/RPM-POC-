@@ -124,7 +124,7 @@ export default function Consent({ initialData, readOnly = false }: ConsentProps)
           </ButtonLink>
         ) : (
           <Button size="lg" className="lg:w-auto! lg:min-w-[260px] lg:self-end" onClick={agree} disabled={isLoading}>
-            Agree and continue
+            {isLoading ? "Please wait…" : "Agree and continue"}
           </Button>
         ))}
     </PatientPage>

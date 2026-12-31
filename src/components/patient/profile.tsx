@@ -63,7 +63,11 @@ export default function Profile({ initialData }: ProfileProps) {
             <ProfileRow
               href={PATIENT_PATH.DETAILS}
               title="Your details"
-              detail={[profile.dateOfBirth && formatDay(profile.dateOfBirth), profile.city, profile.phone]
+              detail={[
+                profile.dateOfBirth && `${formatDay(profile.dateOfBirth)} ${profile.dateOfBirth.slice(0, 4)}`,
+                profile.city,
+                profile.phone,
+              ]
                 .filter(Boolean)
                 .join(" · ")}
             />

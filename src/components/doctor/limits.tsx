@@ -123,7 +123,7 @@ export default function Limits({ initialData }: LimitsProps) {
         aria-label={`${row.measure} ${label}`}
         inputMode="numeric"
         value={draft[key]}
-        onChange={(event) => set(row.rule, { [key]: event.target.value })}
+        onChange={(event) => set(row.rule, { [key]: event.target.value.replace(/\D/g, "") })}
         onBlur={() => validator.current.showMessageFor(field)}
         className="w-20! text-center"
       />

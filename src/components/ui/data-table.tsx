@@ -9,6 +9,9 @@ export default function DataTable<Row>({
   minWidth,
 }: DataTableProps<Row>) {
   return (
+    <>
+    {/* On a phone the later columns, often the action, are off to the side. */}
+    <p className="sticky left-0 w-fit px-3.5 py-2 text-[13px] text-muted sm:hidden">Swipe sideways to see more.</p>
     <table className="w-full border-separate border-spacing-0 text-[15px]" style={{ minWidth }}>
       <thead>
         <tr>
@@ -39,5 +42,6 @@ export default function DataTable<Row>({
         ))}
       </tbody>
     </table>
+    </>
   );
 }

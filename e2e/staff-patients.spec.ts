@@ -138,7 +138,14 @@ test("the checklist follows the patient's steps, and finishes only when all are 
       VALUES (${added.id}, 'worse', false, false, false, 94, true)`;
   });
   await expect(page.getByText("11 of 11 done")).toBeVisible({ timeout: 20_000 });
+  // It can't be undone, so it asks first.
   await finish.click();
+  const popup = page.getByRole("dialog", { name: "Finish setup?" });
+  await popup.getByRole("button", { name: "Cancel" }).click();
+  await expect(popup).toBeHidden();
+  await expect(page.getByText("Setup is finished.")).toHaveCount(0);
+  await finish.click();
+  await popup.getByRole("button", { name: "Yes, finish" }).click();
   await expect(page.getByText("Setup is finished.")).toBeVisible();
   const locked = await page.request.put(STAFF_PATIENT_API.onboarding(added.id), {
     data: { item: "habits", done: false },

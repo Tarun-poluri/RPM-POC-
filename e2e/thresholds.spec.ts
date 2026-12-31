@@ -91,7 +91,8 @@ test("a doctor changes limits and enters a starting baseline; a nurse cannot", a
 
     const save = page.getByRole("button", { name: "Save limits" });
     await page.getByLabel("Resting heart rate setting", { exact: true }).selectOption("Custom");
-    await page.getByLabel("Resting heart rate limit", { exact: true }).fill("500");
+    // Number fields take digits only.
+    await page.getByLabel("Resting heart rate limit", { exact: true }).fill("5a0b0");
     await save.click();
     await expect(page.getByText("Resting heart rate limit must be a whole number from 50 to 180")).toBeVisible();
     await expect(page.getByText("Reason is required")).toBeVisible();

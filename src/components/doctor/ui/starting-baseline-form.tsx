@@ -95,7 +95,7 @@ export default function StartingBaselineForm({ patientId, starting }: StartingBa
               label={chosen ? `Starting value (${chosen.unit})` : "Starting value"}
               inputMode="numeric"
               value={form.value}
-              onChange={(event) => set("value", event.target.value)}
+              onChange={(event) => set("value", event.target.value.replace(/\D/g, ""))}
               onBlur={() => validator.current.showMessageFor("starting value")}
               hint={validator.current.message(
                 "starting value",

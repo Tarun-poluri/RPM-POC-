@@ -5,6 +5,7 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import Card from "@/components/ui/card";
 import Chip from "@/components/ui/chip";
 import ChoiceRow from "@/components/ui/choice-row";
+import ConfirmDialog from "@/components/ui/confirm-dialog";
 import KeyValueList from "@/components/ui/key-value-list";
 import Notice from "@/components/ui/notice";
 import PageHeader from "@/components/ui/page-header";
@@ -22,6 +23,7 @@ export default function PatientSetup({ initialData, basePath }: PatientSetupProp
   const dispatch = useAppDispatch();
   const stored = useAppSelector((state) => state.staffPatient.onboarding);
   const [isLoading, setIsLoading] = useState(false);
+  const [isAsking, setIsAsking] = useState(false);
   const { id, onboarding: initial } = initialData;
   const onboarding = newest(stored?.patientId === id ? stored : null, initial);
   const items = [...onboarding.phone, ...onboarding.nurse];
@@ -70,6 +72,7 @@ export default function PatientSetup({ initialData, basePath }: PatientSetupProp
       forError((error as Error).message);
     } finally {
       setIsLoading(false);
+      setIsAsking(false);
     }
   };
 
@@ -137,7 +140,7 @@ export default function PatientSetup({ initialData, basePath }: PatientSetupProp
             ))}
           </div>
           <div className="mt-3.5 flex flex-wrap items-center gap-3">
-            <Button onClick={finish} disabled={isLoading || isFinished || done < items.length}>
+            <Button onClick={() => setIsAsking(true)} disabled={isLoading || isFinished || done < items.length}>
               Finish setup
             </Button>
             <span className="text-sm text-muted">
@@ -146,6 +149,15 @@ export default function PatientSetup({ initialData, basePath }: PatientSetupProp
           </div>
         </Card>
       </div>
+      <ConfirmDialog
+        open={isAsking}
+        title="Finish setup?"
+        message={`Monitoring starts for ${initialData.name} and the checklist can't be changed again.`}
+        confirmLabel="Yes, finish"
+        isLoading={isLoading}
+        onConfirm={finish}
+        onCancel={() => setIsAsking(false)}
+      />
     </>
   );
 }

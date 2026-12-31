@@ -123,6 +123,8 @@ test("the clinic admin adds a nurse, who signs in with the password", async ({ p
   await submit.click();
   const row = page.getByRole("row").filter({ hasText: madeEmail("nurse") });
   await expect(row).toContainText("Active");
+  // The message no longer promises a login code: that step was removed.
+  await expect(page.getByText("Account created.", { exact: true })).toBeVisible();
   await expect(page.getByLabel("Full name")).toHaveValue("");
   // Fields that were left before saving show no leftover messages.
   await expect(page.getByRole("main").getByRole("alert")).toHaveCount(0);

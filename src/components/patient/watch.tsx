@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import SimpleReactValidator from "simple-react-validator";
 import { Button } from "@/components/ui/button";
 import Card from "@/components/ui/card";
+import ConfirmDialog from "@/components/ui/confirm-dialog";
 import { TextField } from "@/components/ui/form-field";
 import Notice from "@/components/ui/notice";
 import StatusIcon from "@/components/ui/status-icon";
@@ -48,6 +49,7 @@ export default function Watch({ initialData, isSetup = true }: WatchProps) {
     }),
   );
   const [isLoading, setIsLoading] = useState(false);
+  const [isAsking, setIsAsking] = useState(false);
   const [email, setEmail] = useState(profile.email);
   const { linked } = profile.watch;
 
@@ -64,6 +66,7 @@ export default function Watch({ initialData, isSetup = true }: WatchProps) {
         forError((error as Error).message);
       } finally {
         setIsLoading(false);
+        setIsAsking(false);
       }
     } else {
       validator.current.showMessages();
@@ -123,8 +126,8 @@ export default function Watch({ initialData, isSetup = true }: WatchProps) {
               </>
             }
           />
-          <Button variant="ghost" size="lg" onClick={toggle} disabled={isLoading}>
-            {linked ? "Disconnect Garmin" : "Connect Garmin"}
+          <Button variant="ghost" size="lg" onClick={linked ? () => setIsAsking(true) : toggle} disabled={isLoading}>
+            {isLoading ? "Please wait…" : linked ? "Disconnect Garmin" : "Connect Garmin"}
           </Button>
         </Card>
         <div className="flex flex-col gap-5">
@@ -147,6 +150,15 @@ export default function Watch({ initialData, isSetup = true }: WatchProps) {
       <Button size="lg" className="lg:w-auto! lg:min-w-[260px] lg:self-end" onClick={next} disabled={isLoading}>
         {isSetup ? "Finish setup" : "Go to check-in"}
       </Button>
+      <ConfirmDialog
+        open={isAsking}
+        title="Disconnect Garmin?"
+        message="Your care team stops getting new watch readings until you connect again."
+        confirmLabel="Yes, disconnect"
+        isLoading={isLoading}
+        onConfirm={toggle}
+        onCancel={() => setIsAsking(false)}
+      />
     </PatientPage>
   );
 }
