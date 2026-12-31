@@ -9,7 +9,7 @@ import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { setHome } from "@/store/reducers/patient-reducer";
 import { newest } from "@/utils/newest";
 import type { ReadingStatus } from "@/types/patient-type";
-import { EMERGENCY_NUMBERS, PATIENT_PATH } from "@/utils/constant";
+import { EMERGENCY_NUMBERS, NO_DATA, PATIENT_PATH } from "@/utils/constant";
 import PatientPage from "./ui/patient-page";
 import WatchCard from "./ui/watch-card";
 import type { HomeProps } from "@/types/components/patient-type";
@@ -17,7 +17,7 @@ import type { HomeProps } from "@/types/components/patient-type";
 const READINGS: Record<ReadingStatus, { label: string; tone: "ok" | "review" | "gap" }> = {
   within: { label: "Within your usual range", tone: "ok" },
   outside: { label: "Different from usual", tone: "review" },
-  unknown: { label: "Not enough data yet", tone: "gap" },
+  unknown: { label: NO_DATA, tone: "gap" },
 };
 
 export default function Home({ initialData }: HomeProps) {
@@ -54,11 +54,11 @@ export default function Home({ initialData }: HomeProps) {
             <ul className="mt-2 divide-y divide-line-soft">
               <li className="flex justify-between gap-3 py-3.5">
                 <span>Check-ins</span>
-                <b>{home.checkinDays} of 7 days</b>
+                <b>{home.checkinDays ? `${home.checkinDays} of 7 days` : NO_DATA}</b>
               </li>
               <li className="flex justify-between gap-3 py-3.5">
                 <span>Watch worn at night</span>
-                <b>{home.nightsWorn} of 7 nights</b>
+                <b>{home.nightsWorn === null ? NO_DATA : `${home.nightsWorn} of 7 nights`}</b>
               </li>
               <li className="flex items-center justify-between gap-3 py-3.5">
                 <span>Your readings</span>

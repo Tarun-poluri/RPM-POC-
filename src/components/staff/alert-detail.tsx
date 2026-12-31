@@ -11,7 +11,7 @@ import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { setAlert } from "@/store/reducers/staff-alert-reducer";
 import type { AlertDetailProps } from "@/types/components/staff-type";
 import { forError, forSuccess } from "@/utils/common-service";
-import { ALERT_LEVELS, ALERT_STATUSES, patientPath } from "@/utils/constant";
+import { ALERT_LEVELS, ALERT_STATUSES, NO_DATA, patientPath } from "@/utils/constant";
 import { newest } from "@/utils/newest";
 import AlertLayout from "./ui/alert-layout";
 import HandoverForm from "./ui/handover-form";
@@ -87,7 +87,7 @@ export default function AlertDetail({ initialData, basePath }: AlertDetailProps)
       </Card>
       {alert.status === "acknowledged" && alert.isMine && (
         <Card title="Resolve">
-          <ResolveForm alertId={alert.id} />
+          <ResolveForm alertId={alert.id} outcomes={alert.outcomes} />
         </Card>
       )}
       {alert.status === "acknowledged" && !alert.isMine && (
@@ -148,7 +148,7 @@ export default function AlertDetail({ initialData, basePath }: AlertDetailProps)
         {alert.earlier.length ? (
           <KeyValueList items={alert.earlier} />
         ) : (
-          <p className="mt-2 text-muted">No earlier check-ins or alerts.</p>
+          <p className="mt-2 text-muted">{NO_DATA}</p>
         )}
       </Card>
     </AlertLayout>

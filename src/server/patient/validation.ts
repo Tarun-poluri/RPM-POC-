@@ -1,18 +1,10 @@
 import "server-only";
+import { activeValues, readLookups } from "@/server/clinic/lookups";
 import { AppError } from "@/server/errors/app-error";
+import { requirePatient } from "@/server/patient/context";
+import type { Lookups } from "@/types/clinic-type";
 import type { CheckinInput, DetailsInput, HealthAnswers } from "@/types/patient-type";
-import {
-  BREATHING_OPTIONS,
-  BREATHLESSNESS_OPTIONS,
-  CONDITION_OPTIONS,
-  GENDER_OPTIONS,
-  AGE,
-  LIMITS,
-  SPO2,
-  OXYGEN_OPTIONS,
-  REMINDER_OPTIONS,
-  SMOKING_OPTIONS,
-} from "@/utils/constant";
+import { AGE, LIMITS, SPO2 } from "@/utils/constant";
 import { isEmail } from "@/server/patient/auth-validation";
 
 type Body = Record<string, unknown>;
@@ -57,19 +49,24 @@ function flag(value: unknown, label: string): boolean {
   return value;
 }
 
-const values = <T extends string>(options: readonly { value: T }[]) => options.map((option) => option.value);
+/** The choices a patient's answers are checked against. Only a signed-in patient reaches them. */
+export async function patientChoices() {
+  const { supabase } = await requirePatient();
+  return readLookups(supabase);
+}
 
-export const parseReminder = (body: Body) => oneOf(body.reminderTime, values(REMINDER_OPTIONS), "reminder time");
+export const parseReminder = (body: Body, choices: Lookups) =>
+  oneOf(body.reminderTime, activeValues(choices.reminder_time), "reminder time");
 
-export function parseDetails(body: Body): DetailsInput {
+export function parseDetails(body: Body, choices: Lookups): DetailsInput {
   const dateOfBirth = text(body.dateOfBirth, "date of birth", 10, isBirthDate);
   const family = body.family as Body | null | undefined;
   return {
     name: text(body.name, "name", LIMITS.NAME, isName),
     dateOfBirth,
-    gender: oneOf(body.gender, values(GENDER_OPTIONS), "gender"),
+    gender: oneOf(body.gender, activeValues(choices.gender), "gender"),
     city: text(body.city, "city or town", LIMITS.CITY, isName),
-    reminderTime: parseReminder(body),
+    reminderTime: parseReminder(body, choices),
     family: family
       ? {
           name: text(family.name, "family member's name", LIMITS.NAME, isName),
@@ -80,10 +77,10 @@ export function parseDetails(body: Body): DetailsInput {
   };
 }
 
-export function parseHealth(body: Body): HealthAnswers {
+export function parseHealth(body: Body, choices: Lookups): HealthAnswers {
   const { breathlessness } = body;
   // A number only: null or "" would otherwise be stored as the first answer.
-  if (typeof breathlessness !== "number" || !Number.isInteger(breathlessness) || !(breathlessness in BREATHLESSNESS_OPTIONS)) {
+  if (typeof breathlessness !== "number" || !activeValues(choices.breathlessness).includes(String(breathlessness))) {
     throw invalid("Choose when you get breathless.");
   }
   if (!Array.isArray(body.conditions) || !body.conditions.length) {
@@ -91,9 +88,9 @@ export function parseHealth(body: Body): HealthAnswers {
   }
   return {
     breathlessness,
-    conditions: body.conditions.map((item) => oneOf(item, CONDITION_OPTIONS, "conditions")),
-    oxygen: oneOf(body.oxygen, values(OXYGEN_OPTIONS), "oxygen answer"),
-    smoking: oneOf(body.smoking, values(SMOKING_OPTIONS), "smoking answer"),
+    conditions: body.conditions.map((item) => oneOf(item, activeValues(choices.condition), "conditions")),
+    oxygen: oneOf(body.oxygen, activeValues(choices.oxygen), "oxygen answer"),
+    smoking: oneOf(body.smoking, activeValues(choices.smoking), "smoking answer"),
   };
 }
 
@@ -106,7 +103,7 @@ export function parseWatch(body: Body) {
   return { linked: flag(body.linked, "watch") };
 }
 
-export function parseCheckin(body: Body): CheckinInput {
+export function parseCheckin(body: Body, choices: Lookups): CheckinInput {
   const spo2 = body.spo2 === null || body.spo2 === undefined ? null : Number(body.spo2);
   // A typing check only, not a clinical limit (OQ-17).
   if (spo2 !== null && !(Number.isInteger(spo2) && spo2 >= SPO2.MIN && spo2 <= SPO2.MAX)) {
@@ -116,7 +113,11 @@ export function parseCheckin(body: Body): CheckinInput {
     throw invalid("The note is too long.");
   }
   return {
-    breathing: oneOf(body.breathing, values(BREATHING_OPTIONS), "breathing answer"),
+    breathing: oneOf(
+      body.breathing,
+      activeValues(choices.breathing) as CheckinInput["breathing"][],
+      "breathing answer",
+    ),
     phlegmChanged: flag(body.phlegmChanged, "phlegm"),
     inhalerMore: flag(body.inhalerMore, "inhaler"),
     fever: flag(body.fever, "fever"),

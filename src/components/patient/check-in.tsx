@@ -13,9 +13,8 @@ import { sendCheckin } from "@/store/actions/patient-action";
 import { useAppDispatch } from "@/store/hooks";
 import type { CheckinInput } from "@/types/patient-type";
 import { forError, forSuccess } from "@/utils/common-service";
-import { BREATHING_OPTIONS, PATIENT_PATH, LIMITS, SPO2 } from "@/utils/constant";
+import { PATIENT_PATH, LIMITS, SPO2 } from "@/utils/constant";
 import { formatDay } from "@/utils/format";
-import { THRESHOLDS } from "@/utils/thresholds";
 import FieldGroup from "./ui/field-group";
 import PatientPage from "./ui/patient-page";
 import WatchCard from "./ui/watch-card";
@@ -53,7 +52,7 @@ export default function CheckIn({ initialData }: CheckInProps) {
   const [spo2, setSpo2] = useState("");
   const [byFamily, setByFamily] = useState(false);
   const [note, setNote] = useState<string | null>(null);
-  const isRedFlag = THRESHOLDS.redFlags.breathing.some((value) => value === breathing);
+  const isRedFlag = initialData.redFlags.includes(breathing);
   const isCriticalSpo2 = Number(spo2) >= SPO2.MIN && Number(spo2) < initialData.criticalSpo2;
   const warning = <b>This is a warning sign. When you send, we&apos;ll show you who to call now.</b>;
   const today = formatDay(new Date(initialData.fetchedAt).toISOString());
@@ -101,15 +100,15 @@ export default function CheckIn({ initialData }: CheckInProps) {
         <Card className="lg:col-span-2">
           <form className="flex flex-col gap-[26px]" onSubmit={send} noValidate>
             <FieldGroup legend="1. How is your breathing compared with usual?">
-              {BREATHING_OPTIONS.map((option) => (
+              {initialData.options.breathing.map((option) => (
                 <OptionCard
                   key={option.value}
                   type="radio"
                   name="breathing"
                   label={option.label}
-                  danger={option.value === "much_worse"}
+                  danger={initialData.redFlags.includes(option.value)}
                   checked={breathing === option.value}
-                  onChange={() => setBreathing(option.value)}
+                  onChange={() => setBreathing(option.value as CheckinInput["breathing"])}
                 />
               ))}
               {validator.current.message("breathing answer", breathing, "required")}

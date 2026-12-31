@@ -1,6 +1,7 @@
 import "server-only";
+import { labelOf, readLookups } from "@/server/clinic/lookups";
 import type { CheckinInput, CheckinSummary } from "@/types/patient-type";
-import { BREATHING_OPTIONS } from "@/utils/constant";
+import { NO_DATA } from "@/utils/constant";
 import { requirePatient, unwrap } from "./context";
 
 export async function createCheckin(input: CheckinInput) {
@@ -36,10 +37,11 @@ export async function getLatestCheckin(): Promise<CheckinSummary> {
       .limit(1)
       .maybeSingle(),
   );
+  const { breathing } = await readLookups(supabase);
   const yesNo = (value: boolean) => (value ? "Yes" : "No");
   const answers = row
     ? [
-        { label: "Breathing", value: BREATHING_OPTIONS.find((item) => item.value === row.breathing)!.label },
+        { label: "Breathing", value: labelOf(breathing, row.breathing, NO_DATA) },
         { label: "Phlegm changed", value: yesNo(row.phlegm_changed) },
         { label: "Rescue inhaler more", value: yesNo(row.inhaler_more) },
         { label: "Fever", value: yesNo(row.fever) },

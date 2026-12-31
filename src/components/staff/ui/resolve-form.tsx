@@ -10,10 +10,10 @@ import { resolveAlert } from "@/store/actions/staff-alert-action";
 import { useAppDispatch } from "@/store/hooks";
 import type { ResolveFormProps } from "@/types/components/staff-type";
 import { forError, forSuccess } from "@/utils/common-service";
-import { ALERT_OUTCOMES, LIMITS } from "@/utils/constant";
+import { LIMITS } from "@/utils/constant";
 
 /** One outcome and an optional note. Only the owner sees this. */
-export default function ResolveForm({ alertId }: ResolveFormProps) {
+export default function ResolveForm({ alertId, outcomes }: ResolveFormProps) {
   const dispatch = useAppDispatch();
   const [, forceUpdate] = useState(0);
   const validator = useRef(
@@ -35,7 +35,7 @@ export default function ResolveForm({ alertId }: ResolveFormProps) {
   const [isLoading, setIsLoading] = useState(false);
 
   const [isAsking, setIsAsking] = useState(false);
-  const chosen = ALERT_OUTCOMES.find((item) => item.value === outcome)?.label ?? "";
+  const chosen = outcomes.find((item) => item.value === outcome)?.label ?? "";
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -67,7 +67,7 @@ export default function ResolveForm({ alertId }: ResolveFormProps) {
     <form className="flex flex-col gap-2.5" onSubmit={submit} noValidate>
       <fieldset>
         <legend className="sr-only">Outcome</legend>
-        {ALERT_OUTCOMES.map((item) => (
+        {outcomes.map((item) => (
           <ChoiceRow
             key={item.value}
             type="radio"

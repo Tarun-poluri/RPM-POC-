@@ -1,7 +1,8 @@
 import "server-only";
+import { readSettings } from "@/server/clinic/settings";
 import { unwrap, type PatientContext } from "@/server/patient/context";
 import { dayKey, daysAgo, formatDate } from "@/server/patient/dates";
-import { NOTIFICATION_CHECKIN_DAYS, NOTIFICATION_LIST_LIMIT, PATIENT_PATH, SYNC_NUDGE_HOURS } from "@/utils/constant";
+import { NOTIFICATION_CHECKIN_DAYS, NOTIFICATION_LIST_LIMIT, PATIENT_PATH } from "@/utils/constant";
 import type { Draft } from "./notification-service";
 
 const HOUR_MS = 3_600_000;
@@ -53,7 +54,7 @@ async function watchNotice({ supabase, patient }: PatientContext): Promise<Draft
   const dayEnd = lastDay ? Date.parse(`${lastDay.day}T00:00:00+05:30`) + 24 * HOUR_MS : 0;
   const synced = link.last_synced_at ? Date.parse(link.last_synced_at) : dayEnd;
   const since = Math.max(synced, link.linked_at ? Date.parse(link.linked_at) : 0);
-  const due = since + SYNC_NUDGE_HOURS * HOUR_MS;
+  const due = since + (await readSettings(supabase)).syncNudgeHours * HOUR_MS;
   if (!since || due > Date.now()) {
     return null;
   }

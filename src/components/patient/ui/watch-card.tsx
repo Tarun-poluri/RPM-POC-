@@ -7,7 +7,7 @@ import ConfirmDialog from "@/components/ui/confirm-dialog";
 import { setWatchLink } from "@/store/actions/patient-action";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { forError, forSuccess } from "@/utils/common-service";
-import { PATIENT_PATH } from "@/utils/constant";
+import { NO_DATA, PATIENT_PATH } from "@/utils/constant";
 import { formatDay } from "@/utils/format";
 import WatchIcon from "./watch-icon";
 import type { WatchCardProps } from "@/types/components/patient-type";
@@ -45,7 +45,7 @@ export default function WatchCard({ watch, fetchedAt }: WatchCardProps) {
         </p>
         <p className="mt-0.5 text-sm text-muted">
           {!linked && "Your care team can't get new watch readings."}
-          {linked && (lastReadingDay ? `Latest reading: ${formatDay(lastReadingDay)}` : "No readings yet.")}
+          {linked && (lastReadingDay ? `Latest reading: ${formatDay(lastReadingDay)}` : NO_DATA)}
         </p>
       </div>
       {linked ? (

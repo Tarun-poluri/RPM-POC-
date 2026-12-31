@@ -12,7 +12,7 @@ export type OnCallPerson = { name: string; roleLabel: string; until: string };
 /** A current or coming shift. An inactive person's shift covers nothing. */
 export type OnCallShift = { id: string; name: string; from: string; to: string; isActive: boolean; isNow: boolean };
 
-/** One rota day, 09:00 to 09:00. `gaps` is empty when someone is on call throughout. */
+/** One rota day, from the clinic's start time to the same time next day. `gaps` is empty when someone is on call throughout. */
 export type OnCallDay = { day: string; label: string; isToday: boolean; people: string[]; gaps: string[] };
 
 export type Holiday = { day: string; label: string; name: string };
@@ -20,6 +20,12 @@ export type Holiday = { day: string; label: string; name: string };
 export type OnCallData = {
   onCallNow: OnCallPerson[];
   days: OnCallDay[];
+  /** HH:MM in India. */
+  dayStarts: string;
+  /** "Monday to Friday, 9:00 to 18:00". */
+  workingHours: string;
+  urgentSteps: { time: string; who: string }[];
+  reviewDoctorAt: { time: string; words: string };
   shifts: OnCallShift[];
   holidays: Holiday[];
   staff: OnCallStaff[];

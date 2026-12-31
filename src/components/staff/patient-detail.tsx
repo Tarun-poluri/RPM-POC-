@@ -8,7 +8,7 @@ import PageHeader from "@/components/ui/page-header";
 import type { PatientDetailProps } from "@/types/components/staff-type";
 import type { Column } from "@/types/components/ui-type";
 import type { StaffAlert, StaffCheckin, WatchDay } from "@/types/staff-patient-type";
-import { ALERT_LEVELS, ALERT_STATUSES, alertPath, patientSetupPath } from "@/utils/constant";
+import { ALERT_LEVELS, ALERT_STATUSES, NO_DATA, alertPath, patientSetupPath } from "@/utils/constant";
 import BaselineSection from "./ui/baseline-section";
 import LinkStatus from "./ui/link-status";
 import PatientEmailForm from "./ui/patient-email-form";
@@ -81,7 +81,7 @@ const WATCH_COLUMNS: Column<WatchDay>[] = [
   { header: "Steps", width: "14%", render: (row) => row.steps },
 ];
 
-const Empty = ({ text }: { text: string }) => <p className="px-5 pb-4 text-muted">{text}</p>;
+const Empty = () => <p className="px-5 pb-4 text-muted">{NO_DATA}</p>;
 
 export default function PatientDetail({ patient, basePath, limitsHref }: PatientDetailProps) {
   const spo2 = patient.checkins.filter((row) => row.spo2 !== null);
@@ -111,14 +111,14 @@ export default function PatientDetail({ patient, basePath, limitsHref }: Patient
       />
       <div className="flex flex-wrap items-center gap-3 text-[15px]">
         <LinkStatus isLinked={patient.isLinked} />
-        <span className="text-muted">Last watch data: {patient.lastWatchData ?? "none yet"}</span>
+        <span className="text-muted">Last watch data: {patient.lastWatchData ?? NO_DATA}</span>
         <span className="text-muted">{patient.limits}</span>
       </div>
       <Card title="Alerts" flush>
         {patient.alerts.length ? (
           <DataTable columns={alertColumns(basePath)} rows={patient.alerts} rowKey={(row) => row.id} minWidth={720} />
         ) : (
-          <Empty text="No alerts." />
+          <Empty />
         )}
       </Card>
       {patient.tasks.length > 0 && (
@@ -131,21 +131,21 @@ export default function PatientDetail({ patient, basePath, limitsHref }: Patient
         {patient.checkins.length ? (
           <DataTable columns={CHECKIN_COLUMNS} rows={patient.checkins} rowKey={(row) => row.id} minWidth={720} />
         ) : (
-          <Empty text="No check-ins yet." />
+          <Empty />
         )}
       </Card>
       <Card title="SpO2 from their own oximeter" flush>
         {spo2.length ? (
           <DataTable columns={SPO2_COLUMNS} rows={spo2} rowKey={(row) => row.id} minWidth={420} />
         ) : (
-          <Empty text="No readings entered." />
+          <Empty />
         )}
       </Card>
       <Card title="Watch values" flush>
         {patient.watchDays.length ? (
           <DataTable columns={WATCH_COLUMNS} rows={patient.watchDays} rowKey={(row) => row.day} minWidth={720} />
         ) : (
-          <Empty text="No watch data yet." />
+          <Empty />
         )}
       </Card>
       <div className="grid items-start gap-[18px] lg:grid-cols-3">
@@ -157,14 +157,14 @@ export default function PatientDetail({ patient, basePath, limitsHref }: Patient
           {patient.health.length ? (
             <KeyValueList items={patient.health} />
           ) : (
-            <p className="mt-2 text-muted">Not answered yet.</p>
+            <p className="mt-2 text-muted">{NO_DATA}</p>
           )}
         </Card>
         <Card title="Medicines">
           {patient.medicines.length ? (
             <KeyValueList items={patient.medicines} />
           ) : (
-            <p className="mt-2 text-muted">None recorded.</p>
+            <p className="mt-2 text-muted">{NO_DATA}</p>
           )}
         </Card>
       </div>

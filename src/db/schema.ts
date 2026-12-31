@@ -640,7 +640,12 @@ export const baselines = table(
       .references(() => thresholdVersions.version),
     computedAt: stamp("computed_at").notNull().defaultNow(),
   },
-  (t) => [primaryKey({ columns: [t.patientId, t.measure] }), teamReads("baselines", t.patientId)],
+  (t) => [
+    primaryKey({ columns: [t.patientId, t.measure] }),
+    teamReads("baselines", t.patientId),
+    // Patient screens show the same usual range that staff see (BR-100).
+    readOwn("baselines_read_own", own(t.patientId)),
+  ],
 );
 
 /** Days a nurse or doctor left out of the baseline (BR-27). Written only through `rpm_exclude_baseline_days`. */
@@ -783,4 +788,64 @@ export const scenarioResults = table(
     failure: text("failure"),
   },
   (t) => [primaryKey({ columns: [t.runId, t.scenario] }), platformReads("scenario_results_platform_read")],
+);
+
+/**
+ * The clinic's fixed settings: one row, which the engine and the screens both read. Changed by migration only;
+ * no user can write it.
+ */
+export const clinicSettings = table(
+  "clinic_settings",
+  {
+    id: boolean("id").primaryKey().default(true),
+    /** ISO weekdays: 1 is Monday. */
+    workingDays: smallint("working_days").array().notNull(),
+    workingStarts: time("working_starts").notNull(),
+    workingEnds: time("working_ends").notNull(),
+    /** A Review alert still open at this time on a working day goes to the doctor (BR-36). */
+    reviewDoctorAt: time("review_doctor_at").notNull(),
+    urgentDoctorMinutes: integer("urgent_doctor_minutes").notNull(),
+    urgentOnCallMinutes: integer("urgent_on_call_minutes").notNull(),
+    /** The short steps of demo teams (BR-43). */
+    demoUrgentDoctorMinutes: integer("demo_urgent_doctor_minutes").notNull(),
+    demoUrgentOnCallMinutes: integer("demo_urgent_on_call_minutes").notNull(),
+    urgentReminderMinutes: integer("urgent_reminder_minutes").notNull(),
+    syncNudgeHours: integer("sync_nudge_hours").notNull(),
+    onCallDayStarts: time("on_call_day_starts").notNull(),
+    /** The pilot's targets (PRD 1.4). */
+    ackTargetMinutes: integer("ack_target_minutes").notNull(),
+    ackTargetPercent: integer("ack_target_percent").notNull(),
+    falseAlarmTargetPercent: integer("false_alarm_target_percent").notNull(),
+  },
+  (t) => [
+    check("rpm_clinic_settings_one_row", sql`${t.id}`),
+    check(
+      "rpm_clinic_settings_days",
+      sql`cardinality(${t.workingDays}) > 0 AND ${t.workingDays} <@ ARRAY[1,2,3,4,5,6,7]::smallint[]`,
+    ),
+    check("rpm_clinic_settings_hours", sql`${t.workingEnds} > ${t.workingStarts}`),
+    check(
+      "rpm_clinic_settings_steps",
+      sql`${t.urgentDoctorMinutes} > 0 AND ${t.urgentOnCallMinutes} > ${t.urgentDoctorMinutes} AND ${t.demoUrgentDoctorMinutes} > 0 AND ${t.demoUrgentOnCallMinutes} > ${t.demoUrgentDoctorMinutes}`,
+    ),
+    select("clinic_settings_read", sql`true`),
+  ],
+);
+
+/** The choices the clinic offers, by list. `value` is what records store. Changed by migration only. */
+export const lookupOptions = table(
+  "lookup_options",
+  {
+    list: text("list").notNull(),
+    value: text("value").notNull(),
+    label: text("label").notNull(),
+    note: text("note").notNull().default(""),
+    sortOrder: smallint("sort_order").notNull(),
+    /** An inactive choice is not offered or accepted, but still names old records. */
+    isActive: boolean("is_active").notNull().default(true),
+    /** Cannot be chosen together with another of its list. */
+    isExclusive: boolean("is_exclusive").notNull().default(false),
+    isDefault: boolean("is_default").notNull().default(false),
+  },
+  (t) => [primaryKey({ columns: [t.list, t.value] }), select("lookup_options_read", sql`true`)],
 );

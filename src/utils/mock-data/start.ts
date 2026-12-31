@@ -52,7 +52,7 @@ export const ROLE_FLOWS: RoleFlow[] = [
   },
   {
     role: "Doctor",
-    summary: "Steps in when an Urgent alert is not acknowledged in 10 minutes, a Review alert is still open at 11 am, or a nurse hands one over.",
+    summary: "Steps in when an Urgent alert is not acknowledged in time, a Review alert is still open later in the day, or a nurse hands one over.",
     steps: [
       staffSignIn,
       { label: "Needs you", href: DR.HOME },

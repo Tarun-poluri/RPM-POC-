@@ -3,6 +3,7 @@ import Chip from "@/components/ui/chip";
 import DataTable from "@/components/ui/data-table";
 import PageHeader from "@/components/ui/page-header";
 import type { TestsProps } from "@/types/components/platform-admin-type";
+import { NO_DATA } from "@/utils/constant";
 import type { Column } from "@/types/components/ui-type";
 import type { ScenarioResult } from "@/types/system-type";
 
@@ -58,7 +59,7 @@ export default function Tests({ data: { run } }: TestsProps) {
             minWidth={720}
           />
         ) : (
-          <p className="px-5 py-4 text-muted">No run has been stored yet.</p>
+          <p className="px-5 py-4 text-muted">{NO_DATA}</p>
         )}
       </Card>
       <p className="text-[13px] text-muted">

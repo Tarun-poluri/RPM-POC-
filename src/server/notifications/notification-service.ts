@@ -1,5 +1,6 @@
 import "server-only";
 import { careData, formatWhen } from "@/server/care/context";
+import { readCareRules, readSettings, stepText, taskText } from "@/server/clinic/settings";
 import { AppError } from "@/server/errors/app-error";
 import { requirePatient, unwrap } from "@/server/patient/context";
 import { requireClinician, requirePlatformAdmin, requireStaff } from "@/server/staff/context";
@@ -12,10 +13,8 @@ import {
   MESSAGE_CHANNELS,
   NOTIFICATION_LIST_LIMIT,
   NOTIFICATION_READ_LIMIT,
-  NOTIFICATION_STEPS,
   NURSE_PATH,
   PLATFORM_ADMIN_PATH,
-  TASK_KINDS,
   alertPath,
   patientPath,
 } from "@/utils/constant";
@@ -64,6 +63,7 @@ type TaskRow = {
 async function clinicianNotices(): Promise<Pick<Feed, "supabase" | "derived" | "alerts" | "unreadAlerts">> {
   const { supabase, member } = await requireClinician();
   const patients = member.role === "doctor" ? DOCTOR_PATH.PATIENTS : NURSE_PATH.PATIENTS;
+  const [settings, rules] = await Promise.all([readSettings(supabase), readCareRules(supabase)]);
   const [newest, unread, tasks] = await Promise.all([
     supabase
       .from("rpm_notifications")
@@ -84,7 +84,7 @@ async function clinicianNotices(): Promise<Pick<Feed, "supabase" | "derived" | "
     alerts: (careData(newest) as unknown as AlertNoticeRow[]).map((row) => ({
       id: `${ALERT_PREFIX}${row.id}`,
       tone: row.rpm_alerts?.level ?? (row.step.startsWith("urgent") ? "urgent" : "review"),
-      text: `${NOTIFICATION_STEPS[row.step] ?? "Alert"}: ${row.patient_code}`,
+      text: `${stepText(row.step, settings)}: ${row.patient_code}`,
       time: Date.parse(row.created_at),
       href: row.rpm_patients ? alertPath(patients, row.alert_id) : null,
       isRead: row.read_at !== null,
@@ -93,7 +93,7 @@ async function clinicianNotices(): Promise<Pick<Feed, "supabase" | "derived" | "
     derived: (careData(tasks) as unknown as TaskRow[]).map((row) => ({
       id: `task:${row.id}`,
       tone: "info",
-      text: `${TASK_KINDS[row.kind] ?? "Task"}: ${row.rpm_patients?.code ?? "a patient"}`,
+      text: `${taskText(row.kind, rules)}: ${row.rpm_patients?.code ?? "a patient"}`,
       time: Date.parse(row.created_at),
       href: patientPath(patients, row.patient_id),
     })),

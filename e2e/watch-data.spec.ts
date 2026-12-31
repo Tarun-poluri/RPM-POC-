@@ -142,7 +142,7 @@ test("BR-04: a revoked link shows as Not linked on the dashboard", async ({ page
   await expect(page.getByRole("region", { name: "Watch not linked" }).getByText(patient.code)).toBeVisible();
   await page.goto(patientPath(NURSE_PATH.PATIENTS, patient.id));
   await expect(page.getByText("Not linked", { exact: true })).toBeVisible();
-  await expect(page.getByText("Last watch data: none yet")).toBeVisible();
+  await expect(page.getByText("Last watch data: No data found")).toBeVisible();
 });
 
 test("no signed-in or anonymous client can reach the events or the write function", async () => {

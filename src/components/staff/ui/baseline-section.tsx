@@ -6,7 +6,6 @@ import KeyValueList from "@/components/ui/key-value-list";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { setBaseline } from "@/store/reducers/staff-patient-reducer";
 import type { BaselineSectionProps } from "@/types/components/staff-type";
-import { BASELINE } from "@/utils/constant";
 import { newest } from "@/utils/newest";
 import BaselineExclusionForm from "./baseline-exclusion-form";
 import BaselineStatus from "./baseline-status";
@@ -23,11 +22,13 @@ export default function BaselineSection({ initialData }: BaselineSectionProps) {
   }, [dispatch, baseline]);
 
   return (
-    <Card title="Baseline" aside={<BaselineStatus validDays={baseline.validDays} isActive={baseline.isActive} />}>
+    <Card title="Baseline" aside={
+        <BaselineStatus validDays={baseline.validDays} windowDays={baseline.windowDays} isActive={baseline.isActive} />
+      }>
       <MeasureGrid measures={baseline.measures} />
       <p className="mt-4 text-[13px] text-muted">
         The shaded band is the usual range. Its rule is a placeholder, not signed off by a clinician. A baseline needs
-        {BASELINE.WINDOW} days of history and {BASELINE.MIN_DAYS} usable days.
+        {" "}{baseline.windowDays} days of history and {baseline.minDays} usable days.
       </p>
       {baseline.excluded.length > 0 && (
         <>

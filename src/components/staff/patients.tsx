@@ -11,7 +11,7 @@ import PageHeader from "@/components/ui/page-header";
 import type { PatientsProps } from "@/types/components/staff-type";
 import type { Column } from "@/types/components/ui-type";
 import type { PatientListItem } from "@/types/staff-patient-type";
-import { BASELINE, patientPath, patientSetupPath } from "@/utils/constant";
+import { NO_DATA, patientPath, patientSetupPath } from "@/utils/constant";
 import BaselineStatus from "./ui/baseline-status";
 import LinkStatus from "./ui/link-status";
 
@@ -53,14 +53,16 @@ export default function Patients({ list, basePath, addPatientHref }: PatientsPro
       width: "18%",
       render: (row) => (
         <>
-          {row.lastCheckin ?? "None yet"}
+          {row.lastCheckin ?? NO_DATA}
           {row.checkinNote && <span className="block text-[13px] text-muted">{row.checkinNote}</span>}
         </>
       ),
     },
-    { header: "Last watch data", width: "15%", render: (row) => row.lastWatchData ?? "No data yet" },
+    { header: "Last watch data", width: "15%", render: (row) => row.lastWatchData ?? NO_DATA },
     { header: "Watch link", width: "13%", render: (row) => <LinkStatus isLinked={row.isLinked} /> },
-    { header: "Baseline", width: "18%", render: (row) => <BaselineStatus validDays={row.validDays} isActive={row.isBaselineActive} /> },
+    { header: "Baseline", width: "18%", render: (row) => (
+      <BaselineStatus validDays={row.validDays} windowDays={list.windowDays} isActive={row.isBaselineActive} />
+    ) },
     {
       header: "Action",
       width: "14%",
@@ -106,16 +108,12 @@ export default function Patients({ list, basePath, addPatientHref }: PatientsPro
       </div>
       <Card flush>
         <DataTable columns={columns} rows={rows} rowKey={(row) => row.id} minWidth={900} />
-        {!rows.length && (
-          <p className="px-5 py-4 text-muted">
-            {list.patients.length ? "No patients match." : "No patients in your care team yet."}
-          </p>
-        )}
+        {!rows.length && <p className="px-5 py-4 text-muted">{NO_DATA}</p>}
       </Card>
       <p className="text-[13px] text-muted">Watch links are in test mode: no Garmin account is connected.</p>
       <p className="text-[13px] text-muted">
-        Showing {rows.length} of {list.patients.length} · a baseline needs 14 days of history and {BASELINE.MIN_DAYS} days of watch data out of{" "}
-        {BASELINE.WINDOW}
+        Showing {rows.length} of {list.patients.length} · a baseline needs {list.windowDays} days of history and {list.minDays} days of watch data out of{" "}
+        {list.windowDays}
       </p>
     </>
   );

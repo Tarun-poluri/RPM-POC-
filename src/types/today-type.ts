@@ -43,6 +43,7 @@ export type TodayMetrics = {
   urgentDue: number;
   urgentInTime: number;
   rules: { rule: string; label: string; resolved: number; falseAlarms: number }[];
+  targets: { ackMinutes: number; ackPercent: number; falseAlarmPercent: number };
 };
 
 export type TodayData = {
@@ -50,6 +51,8 @@ export type TodayData = {
   updatedAt: string;
   date: string;
   teamName: string;
+  /** "working hours 9:00–18:00, Monday to Friday". */
+  workingHours: string;
   /** Sorted by level, then those nobody has acknowledged, then the oldest. */
   alerts: TodayAlert[];
   tasks: TodayTask[];

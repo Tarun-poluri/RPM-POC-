@@ -32,6 +32,7 @@ The alert engine is SQL functions run by `pg_cron` inside the database.
 | audit_log | Append-only: who, what, patient code, when |
 | heartbeats, scenario_runs | Engine ticks; scenario results with rule versions |
 | engine_alarms | Missed heartbeats, one row per gap |
+| clinic_settings, lookup_options | The clinic's working hours and timings (one row); the choices the forms offer. See "Data from the database" |
 
 ## Roles and permissions
 | Role | Reads | Writes |
@@ -105,7 +106,8 @@ within 30 minutes. The idle clock starts at sign-in (`rpm_staff_session`).
   a row lock on the alert, for `open` alerts only. Each step taken is one `notified` row in `alert_events`.
 - Messages go through `private.send_message`, which records them in `outbox` as test mode. In-app notices are in
   `notifications`; each staff member reads their own (see "Notifications").
-- Demo teams use 1 and 3 minutes for the doctor and on-call steps; no setting can give a real team these.
+- Demo teams use shorter doctor and on-call steps (1 and 3 minutes; real teams 10 and 30), from separate columns
+  of `clinic_settings`. The engine picks the columns by the team's demo flag (BR-43).
 
 ## Notifications
 - Every role has a bell with the unread count in the sidebar (and in the top bar during patient setup). It opens the
@@ -168,6 +170,27 @@ within 30 minutes. The idle clock starts at sign-in (`rpm_staff_session`).
   policy applies. 50 entries a page, newest first; a patient code gives that patient's entries only.
 - Ids in an entry are shown as the colleague's name, and stored keys as words. Reading the log is not audited.
 - Break-glass (request, approval, log) is not built: before the pilot (FEAT-12 7-10, 17).
+
+## Data from the database
+- Readings, baselines, usual ranges, charts, tables and figures come from stored rows only. With none, screens say
+  "No data found" (`NO_DATA`); nothing is made up or filled with zeroes. A count of real rows may be 0.
+- A patient's usual range is their stored baseline (`rpm_baselines`, own rows readable since `0038`), the same
+  one staff see. It is no longer worked out from recent readings on the patient screens. Before a baseline
+  exists (10 of 14 days) the readings show with "Usual range: No data found".
+- `rpm_clinic_settings` (one row) holds working days and hours, the Review hand-on time, escalation and reminder
+  minutes, the watch sync nudge, the rota day's start and the response targets. The engine reads it through
+  `private.clinic_settings()`; screens through `src/server/clinic/settings.ts`.
+- `rpm_lookup_options` holds reminder times, genders, breathlessness, conditions, oxygen, smoking, breathing
+  answers, alert outcomes and nurse checklist items. Endpoints check answers against the same rows. An inactive row
+  is not offered or accepted but still names old records. The checklist functions read it too.
+- Both tables: every signed-in user reads, nobody writes. A change is a migration (`0038`, `0039` seeded the values
+  that were in code, so nothing changed in value). There is no screen to edit them.
+- Alert thresholds stay in `threshold_versions`. Baseline window and minimum days, data-gap hours, missed check-in
+  days and red-flag answers on screens are now read from the newest version.
+- Adding a new gender, breathing answer or alert outcome also needs the database type or check constraint
+  widened; new checklist items, reminder times and conditions need only a row.
+- Still in code: labels, headings and instructions; rule, step and status names; watch measurements and the
+  allowed ranges of the limit forms; field lengths, ages and SpO2 bounds; 112/108; the 30-minute idle limit.
 
 ## Integrations
 ROOK and email have no credentials. Each sits behind one adapter with a test implementation:

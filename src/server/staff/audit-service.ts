@@ -1,5 +1,6 @@
 import "server-only";
 import { AppError } from "@/server/errors/app-error";
+import { readLookups } from "@/server/clinic/lookups";
 import { unwrap } from "@/server/patient/context";
 import { requireClinicAdmin } from "@/server/staff/context";
 import type { AuditData } from "@/types/audit-type";
@@ -7,7 +8,6 @@ import {
   AUDIT_PAGE_SIZE,
   BASELINE_MEASURES,
   LIMIT_RULES,
-  NURSE_CHECKLIST_ITEMS,
   PATIENT_CODE_PATTERN,
   STAFF_ROLE_LABELS,
 } from "@/utils/constant";
@@ -17,13 +17,11 @@ const PAGE = /^[1-9]\d{0,5}$/;
 const STAFF_ID = /staff ([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/gi;
 const TIMESTAMP = /\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})/g;
 
-/** The stored keys an action may carry, as words. */
-const WORDS = new Map<string, string>([
+/** The stored keys an action may carry, as words. Checklist items are added from their lookup list. */
+const WORDS = [
   ...LIMIT_RULES.map((item) => [item.rule, item.measure] as const),
   ...BASELINE_MEASURES.map((item) => [item.key, item.label] as const),
-  ...NURSE_CHECKLIST_ITEMS.map((item) => [item.key, item.label] as const),
-]);
-const KEY = new RegExp(`\\b(${[...WORDS.keys()].join("|")})\\b`, "g");
+];
 
 const moment = (value: string) =>
   new Intl.DateTimeFormat("en-GB", {
@@ -79,11 +77,16 @@ export async function getAudit(rawCode: string | null, rawPage: string | null): 
         full_name: string;
       }[])
     : [];
+  const words = new Map<string, string>([
+    ...WORDS,
+    ...(await readLookups(supabase)).checklist_item.map((item) => [item.value, item.label] as const),
+  ]);
+  const key = new RegExp(`\\b(${[...words.keys()].join("|")})\\b`, "g");
   const describe = (action: string) =>
     action
       .replace(STAFF_ID, (match, id) => staff.find((item) => item.id === id)?.full_name ?? match)
       .replace(TIMESTAMP, moment)
-      .replace(KEY, (key) => WORDS.get(key)!);
+      .replace(key, (found) => words.get(found)!);
 
   return {
     code,

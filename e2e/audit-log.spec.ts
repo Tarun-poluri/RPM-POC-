@@ -86,7 +86,8 @@ test("the clinic admin searches the log on the screen", async ({ page }) => {
 
   await page.getByLabel("Patient code").fill("P-999999");
   await search.click();
-  await expect(page.getByText("No entries for P-999999.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Audit log · P-999999" })).toBeVisible();
+  await expect(page.getByText("No data found")).toBeVisible();
 
   await page.getByRole("button", { name: "Show all" }).click();
   await expect(page.getByRole("heading", { name: "Audit log · all activity" })).toBeVisible();

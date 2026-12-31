@@ -1,16 +1,18 @@
 import "server-only";
 import { AppError } from "@/server/errors/app-error";
+import { activeValues, labelOf, readLookups } from "@/server/clinic/lookups";
+import { readSettings } from "@/server/clinic/settings";
 import { writeAudit } from "@/server/staff/audit";
 import { requireClinician } from "@/server/staff/context";
+import type { Lookups } from "@/types/clinic-type";
 import type { AlertDetail, AlertHistoryItem } from "@/types/staff-alert-type";
 import {
   ALERT_LEVELS,
   ALERT_LIST_LIMIT,
-  ALERT_OUTCOMES,
   ALERT_RULES,
   ALERT_STATUSES,
-  BREATHING_OPTIONS,
   LIMITS,
+  NO_DATA,
   STAFF_ROLE_LABELS,
 } from "@/utils/constant";
 import { toAlert, type AlertRow } from "./alerts";
@@ -29,6 +31,7 @@ type EventDetails = {
   to?: string;
   owner?: string;
   outcome?: string;
+  minutes?: number;
 };
 type EventRow = { id: string; kind: string; level: AlertRow["level"]; details: EventDetails; created_at: string };
 
@@ -54,10 +57,13 @@ const STEP_TARGETS: Record<string, string> = {
   review_doctor: "the doctors",
 };
 
-const outcomeLabel = (value: string | null | undefined) =>
-  ALERT_OUTCOMES.find((item) => item.value === value)?.label ?? "No outcome recorded";
+const outcomeLabel = (lookups: Lookups, value: string | null | undefined) =>
+  labelOf(lookups.alert_outcome, value, "No outcome recorded");
 
-function historyText({ kind, level, details }: EventRow): string {
+/** The words the history needs from the clinic's tables. */
+type Words = { lookups: Lookups; reminderMinutes: number };
+
+function historyText({ kind, level, details }: EventRow, { lookups, reminderMinutes }: Words): string {
   const texts: Record<string, string> = {
     opened: `Opened as ${ALERT_LEVELS[level]}.`,
     updated: "New readings added.",
@@ -66,21 +72,21 @@ function historyText({ kind, level, details }: EventRow): string {
     acknowledged: `Acknowledged by ${details.by}. Escalation stopped.`,
     handed_over: `${details.by} handed it to ${details.to}.`,
     owner_told: `${details.owner} told of the new check-in: in the app; messages in test mode, not sent.`,
-    reminded: `Reminder to ${details.owner}: still open after 60 minutes. Messages in test mode, not sent.`,
-    resolved: `Resolved by ${details.by}: ${outcomeLabel(details.outcome)}.`,
+    reminded: `Reminder to ${details.owner}: still open after ${details.minutes ?? reminderMinutes} minutes. Messages in test mode, not sent.`,
+    resolved: `Resolved by ${details.by}: ${outcomeLabel(lookups, details.outcome)}.`,
   };
   return texts[kind] ?? kind;
 }
 
 const DONE_KINDS = ["acknowledged", "handed_over", "resolved"];
 
-const toHistory = (events: EventRow[]): AlertHistoryItem[] =>
+const toHistory = (events: EventRow[], words: Words): AlertHistoryItem[] =>
   [...events]
     .sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at) || rank(a.kind) - rank(b.kind))
     .map((event) => ({
       id: event.id,
       time: formatWhen(event.created_at),
-      text: historyText(event),
+      text: historyText(event, words),
       tone: DONE_KINDS.includes(event.kind) ? "ok" : event.level,
     }));
 
@@ -114,6 +120,7 @@ export async function getAlert(rawId: string): Promise<AlertDetail> {
     throw new AppError(404, NOT_FOUND);
   }
 
+  const [lookups, settings] = await Promise.all([readLookups(supabase), readSettings(supabase)]);
   const [patientResult, checkins, others, colleagues, baseline] = await Promise.all([
     supabase
       .from("rpm_patients")
@@ -150,7 +157,7 @@ export async function getAlert(rawId: string): Promise<AlertDetail> {
   const age = ageOn(patient.date_of_birth);
   const isMine = row.owner_id === member.id;
   const isOwnerInactive = !!row.owner && row.owner.status !== "active";
-  const summary = toAlert({ ...row, owner: row.owner });
+  const summary = toAlert({ ...row, owner: row.owner }, lookups);
 
   return {
     ...summary,
@@ -173,9 +180,10 @@ export async function getAlert(rawId: string): Promise<AlertDetail> {
       ? Math.floor((Date.parse(row.acknowledged_at) - Date.parse(row.opened_at)) / 60_000)
       : null,
     resolution: row.resolved_at
-      ? { outcome: outcomeLabel(row.outcome), note: row.resolve_note ?? "", at: formatWhen(row.resolved_at) }
+      ? { outcome: outcomeLabel(lookups, row.outcome), note: row.resolve_note ?? "", at: formatWhen(row.resolved_at) }
       : null,
-    history: toHistory(row.rpm_alert_events),
+    history: toHistory(row.rpm_alert_events, { lookups, reminderMinutes: settings.urgentReminderMinutes }),
+    outcomes: lookups.alert_outcome.filter((option) => option.isActive),
     colleagues: careData(colleagues)!
       .filter((person) => person.id !== row.owner_id)
       .map((person) => ({
@@ -187,13 +195,13 @@ export async function getAlert(rawId: string): Promise<AlertDetail> {
     earlier: [
       ...careData(checkins)!.map((item) => ({
         label: `${formatWhen(item.created_at)} check-in`,
-        value: `Breathing: ${BREATHING_OPTIONS.find((option) => option.value === item.breathing)?.label} · phlegm changed: ${item.phlegm_changed ? "yes" : "no"}`,
+        value: `Breathing: ${labelOf(lookups.breathing, item.breathing, NO_DATA)} · phlegm changed: ${item.phlegm_changed ? "yes" : "no"}`,
       })),
       ...careData(others)!.map((item) => ({
         label: `${formatWhen(item.opened_at)} · ${ALERT_LEVELS[item.level as AlertRow["level"]]} alert`,
         value:
           item.status === "resolved"
-            ? `${ALERT_RULES[item.rule] ?? item.rule}. Resolved: ${outcomeLabel(item.outcome)}`
+            ? `${ALERT_RULES[item.rule] ?? item.rule}. Resolved: ${outcomeLabel(lookups, item.outcome)}`
             : `${ALERT_RULES[item.rule] ?? item.rule}. ${ALERT_STATUSES[item.status as keyof typeof ALERT_STATUSES]}`,
       })),
     ],
@@ -224,14 +232,14 @@ export async function handOverAlert(rawId: string, staffId: unknown): Promise<Al
 /** Only the owner resolves, with one outcome and an optional note (BR-51). */
 export async function resolveAlert(rawId: string, outcome: unknown, note: unknown): Promise<AlertDetail> {
   const id = alertId(rawId);
-  if (!ALERT_OUTCOMES.some((item) => item.value === outcome)) {
+  const { supabase } = await requireClinician();
+  if (!activeValues((await readLookups(supabase)).alert_outcome).includes(outcome as string)) {
     throw new AppError(400, "Choose what happened.");
   }
   const text = note ?? "";
   if (typeof text !== "string" || text.trim().length > LIMITS.NOTE) {
     throw new AppError(400, `Keep the note to ${LIMITS.NOTE} characters.`);
   }
-  const { supabase } = await requireClinician();
   careData(
     await supabase.rpc("rpm_resolve_alert", { p_alert_id: id, p_outcome: outcome, p_note: text.trim() }),
   );

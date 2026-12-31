@@ -1,6 +1,6 @@
 import TrendChart from "@/components/ui/trend-chart";
 import type { MeasureGridProps } from "@/types/components/staff-type";
-import { BASELINE } from "@/utils/constant";
+import { NO_DATA } from "@/utils/constant";
 
 /** Each watch measurement over its usual range. */
 export default function MeasureGrid({ measures }: MeasureGridProps) {
@@ -12,10 +12,10 @@ export default function MeasureGrid({ measures }: MeasureGridProps) {
           {measure.chart ? (
             <TrendChart {...measure.chart} />
           ) : (
-            <p className="text-muted">No watch data in the last 14 days.</p>
+            <p className="text-muted">{NO_DATA}</p>
           )}
           <p className="text-sm text-muted">
-            {measure.usual || `No usual range yet: ${measure.validDays} of ${BASELINE.WINDOW} days with data`}
+            {measure.usual || `Usual range: ${NO_DATA} · ${measure.validDays} of ${measure.windowDays} days with data`}
           </p>
           {measure.frozenSince && (
             <p className="text-sm text-muted">Held since {measure.frozenSince} while an alert is open.</p>

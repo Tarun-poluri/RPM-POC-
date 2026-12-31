@@ -9,7 +9,7 @@ import { saveStartingBaseline } from "@/store/actions/staff-patient-action";
 import { useAppDispatch } from "@/store/hooks";
 import type { StartingBaselineFormProps } from "@/types/components/doctor-type";
 import { forError, forSuccess } from "@/utils/common-service";
-import { LIMIT_REASON_MAX } from "@/utils/constant";
+import { LIMIT_REASON_MAX, NO_DATA } from "@/utils/constant";
 import { WHOLE_BETWEEN } from "@/utils/validator-rules";
 
 const CHOOSE = "Choose one";
@@ -77,7 +77,7 @@ export default function StartingBaselineForm({ patientId, starting }: StartingBa
             ? "Their own baseline is in use"
             : item.current
               ? `Starting value ${item.current}`
-              : "No baseline yet",
+              : NO_DATA,
         }))}
       />
       {open.length > 0 && (
