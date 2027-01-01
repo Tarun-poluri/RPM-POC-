@@ -40,7 +40,8 @@ async function rookFetch<T>(path: string, body?: unknown): Promise<T> {
 
 /** The link and QR code that tie the ROOK App on the patient's phone to their patient code. */
 async function bindRookApp(userId: string) {
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "";
+  // The patient's phone opens this, so it is the public address. The app calls itself on NEXT_PUBLIC_APP_URL.
+  const appUrl = process.env.ROOK_PUBLIC_URL || (process.env.NEXT_PUBLIC_APP_URL ?? "");
   const notice = new URL(PATIENT_PATH.CONSENT_NOTICE, appUrl).toString();
   return rookFetch<{ qr_code?: string; universal_link?: string }>("/api/v1/extraction_app/binding/", {
     user_id: userId,
