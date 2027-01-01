@@ -1,3 +1,4 @@
+import { readToday } from "../src/server/watch/rook-today";
 import { expect, test, type APIRequestContext } from "@playwright/test";
 import { createHmac, randomUUID } from "node:crypto";
 import { NURSE_PATH, ROOK_HASH_HEADER, ROOK_SIGNATURE_HEADER, WEBHOOK_API, patientPath } from "../src/utils/constant";
@@ -245,5 +246,29 @@ test("BR-13, BR-14: one sync nudge after 12 hours, a task after 24, both ending 
     await sql`UPDATE rpm_watch_links SET linked = false WHERE patient_id = ${id}`;
     await tick(sql, id);
     expect(await gaps()).toHaveLength(0);
+  });
+});
+
+test("today's card takes the newest reading and leaves what wasn't measured empty", () => {
+  const beat = (time: string, bpm: number | null) => ({
+    metadata: { datetime_string: time },
+    heart_rate: { hr_avg_bpm_int: bpm },
+  });
+  const heartRate = {
+    body_health: {
+      events: {
+        heart_rate_event: [
+          beat("2027-01-01T14:00:00+05:30", 85),
+          beat("2027-01-01T13:00:00+05:30", 91),
+          beat("2027-01-01T15:00:00+05:30", null),
+        ],
+      },
+    },
+  };
+  expect(readToday({ heartRate, oxygen: {}, physical: null, sleep: {} })).toEqual({
+    heartRate: { value: 85, at: "2027-01-01T14:00:00+05:30" },
+    spo2: null,
+    steps: null,
+    sleepMinutes: null,
   });
 });

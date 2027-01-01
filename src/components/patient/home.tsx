@@ -12,6 +12,7 @@ import type { ReadingStatus } from "@/types/patient-type";
 import { EMERGENCY_NUMBERS, NO_DATA, PATIENT_PATH } from "@/utils/constant";
 import PatientPage from "./ui/patient-page";
 import WatchCard from "./ui/watch-card";
+import WatchToday from "./ui/watch-today";
 import type { HomeProps } from "@/types/components/patient-type";
 
 const READINGS: Record<ReadingStatus, { label: string; tone: "ok" | "review" | "gap" }> = {
@@ -69,6 +70,7 @@ export default function Home({ initialData }: HomeProps) {
         </div>
         <div className="flex flex-col gap-5">
           <WatchCard watch={home.watch} fetchedAt={home.fetchedAt} />
+          {home.watch.linked && home.watch.live && <WatchToday />}
           <Card title="Need help?" className="flex flex-col gap-3">
             <p className="leading-normal">
               Your care team reviews your check-ins and readings. <b>No alert does not mean you are well.</b>{" "}
