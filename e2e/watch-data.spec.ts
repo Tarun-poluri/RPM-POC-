@@ -258,7 +258,16 @@ test("today's card takes the newest reading and leaves what wasn't measured empt
     body_health: {
       events: {
         heart_rate_event: [
-          beat("2027-01-01T14:00:00+05:30", 85),
+          {
+            ...beat("2027-01-01T14:00:00+05:30", 86),
+            heart_rate: {
+              hr_avg_bpm_int: 86,
+              hr_granular_data_array: [
+                { hr_bpm_int: 85, datetime_string: "2027-01-01T14:30:00+05:30" },
+                { hr_bpm_int: 87, datetime_string: "2027-01-01T14:00:00+05:30" },
+              ],
+            },
+          },
           beat("2027-01-01T13:00:00+05:30", 91),
           beat("2027-01-01T15:00:00+05:30", null),
         ],
@@ -266,7 +275,7 @@ test("today's card takes the newest reading and leaves what wasn't measured empt
     },
   };
   expect(readToday({ heartRate, oxygen: {}, physical: null, sleep: {} })).toEqual({
-    heartRate: { value: 85, at: "2027-01-01T14:00:00+05:30" },
+    heartRate: { value: 85, at: "2027-01-01T14:30:00+05:30" },
     spo2: null,
     steps: null,
     sleepMinutes: null,
