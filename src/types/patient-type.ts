@@ -10,6 +10,16 @@ export interface Watch {
   linked: boolean;
   /** Latest day with a watch reading, as YYYY-MM-DD. */
   lastReadingDay: string | null;
+  /** False while ROOK is not set up: connecting only records the choice. */
+  live: boolean;
+}
+
+/** The ways to tie a watch to the patient. Each is null when ROOK didn't offer it. */
+export interface WatchConnection {
+  appLink: string | null;
+  /** A `data:` image of the same link, for a screen the phone can scan. */
+  qrCode: string | null;
+  garminUrl: string | null;
 }
 
 export interface FamilyMember {

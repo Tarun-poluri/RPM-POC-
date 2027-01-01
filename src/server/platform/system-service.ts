@@ -1,4 +1,5 @@
 import "server-only";
+import { isRookConfigured } from "@/server/watch/rook-api";
 import { careData, formatWhen } from "@/server/care/context";
 import { AppError } from "@/server/errors/app-error";
 import { requirePlatformAdmin } from "@/server/staff/context";
@@ -72,11 +73,15 @@ function queue({ queued, oldestQueuedAt }: Snapshot): ServiceStatus {
 
 function watchData({ linkedWatches, recentlySynced, lastEventAt }: Snapshot): ServiceStatus {
   const last = lastEventAt ? `last event received ${since(lastEventAt)} ago` : "no event received yet";
+  const synced = `${recentlySynced} of ${linkedWatches} linked watches sent data in the last 24 h.`;
+  const isLive = isRookConfigured() && !!process.env.ROOK_SIGNING_KEY;
   return {
-    name: "Garmin data (ROOK)",
-    state: "test",
-    status: "Test mode",
-    detail: `No ROOK account: only signed test events arrive, ${last}. ${recentlySynced} of ${linkedWatches} linked watches sent data in the last 24 h.`,
+    name: "Fitness watch data (ROOK)",
+    state: isLive ? "ok" : "test",
+    status: isLive ? "Set up" : "Test mode",
+    detail: isLive
+      ? `ROOK keys are set, ${last}. ${synced}`
+      : `ROOK is not set up: only signed test events arrive, ${last}. ${synced}`,
   };
 }
 

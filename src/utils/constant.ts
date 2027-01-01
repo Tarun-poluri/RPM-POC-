@@ -229,8 +229,13 @@ export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 /** Called by the watch data provider, with no session. It checks a signature instead (BR-01). */
 export const WEBHOOK_API = { ROOK: "/api/webhooks/rook" };
 export const ROOK_SIGNATURE_HEADER = "x-rook-signature";
-/** Largest webhook body read, in characters. */
-export const ROOK_MAX_BODY = 100_000;
+/** The name shown to the patient inside the ROOK App. */
+export const APP_NAME = "RPM";
+/** ROOK's own signature header. */
+export const ROOK_HASH_HEADER = "x-rook-hash";
+export const ROOK_SANDBOX_URL = "https://api.rook-connect.review";
+/** Largest webhook body read, in characters: ROOK sends up to 16 MB. */
+export const ROOK_MAX_BODY = 16_000_000;
 /** How far ahead of our clock an event may be dated. */
 export const ROOK_CLOCK_SKEW_MS = 10 * 60 * 1000;
 /** The watch values an event may carry. The bounds only reject impossible numbers; they are not clinical limits. */

@@ -76,7 +76,7 @@ export default function Consent({ initialData, readOnly = false }: ConsentProps)
           <ul className="list-disc pl-5 leading-relaxed">
             <li>Your details and health history</li>
             <li>Your daily check-in answers</li>
-            <li>Readings from your Garmin watch: heart rate, overnight SpO2, sleep and breathing rate</li>
+            <li>Readings from your fitness watch: heart rate, overnight SpO2, sleep and breathing rate</li>
           </ul>
           <p>Your care team reviews them between clinic visits.</p>
         </Card>

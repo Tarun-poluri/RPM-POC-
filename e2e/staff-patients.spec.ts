@@ -42,7 +42,7 @@ test("adding a patient: the same checks on the form and the server, then a code"
     "Full name is required",
     "Email is required",
     "Date of birth is required",
-    "Garmin connect check is required",
+    "Watch app check is required",
   ]) {
     await expect(page.getByText(text)).toBeVisible();
   }

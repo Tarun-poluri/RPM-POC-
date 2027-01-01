@@ -161,7 +161,7 @@ test("the added patient signs up with that email, and gives consent themselves f
   await page.getByRole("button", { name: "Continue" }).click();
 
   await expect(page).toHaveURL(PATIENT_PATH.WATCH, { timeout: 30_000 });
-  await page.getByRole("button", { name: "Connect Garmin", exact: true }).click();
+  await page.getByRole("button", { name: "Connect fitness watch", exact: true }).click();
   await expect(page.getByText("Watch linked.")).toBeVisible();
   await page.getByRole("button", { name: "Finish setup" }).click();
   await expect(page).toHaveURL(PATIENT_PATH.HOME, { timeout: 30_000 });

@@ -55,7 +55,7 @@ test("patient completes setup, checks in and manages the watch", async ({ page }
   await expect(page.getByText("Your health answers are saved.")).toBeVisible();
 
   await page.goto(PATIENT_PATH.WATCH);
-  const connect = page.getByRole("button", { name: "Connect Garmin", exact: true });
+  const connect = page.getByRole("button", { name: "Connect fitness watch", exact: true });
   if (await connect.isVisible()) {
     await connect.click();
   }
@@ -65,9 +65,9 @@ test("patient completes setup, checks in and manages the watch", async ({ page }
   await expect(page).toHaveURL(PATIENT_PATH.HOME, { timeout: 30_000 });
 
   await page.goto(PATIENT_PATH.CHECKIN);
-  await page.getByRole("button", { name: "Disconnect Garmin" }).click();
+  await page.getByRole("button", { name: "Disconnect watch" }).click();
   await page.getByRole("button", { name: "Yes, disconnect" }).click();
-  await expect(page.getByText("Garmin watch not connected")).toBeVisible();
+  await expect(page.getByText("Fitness watch not connected")).toBeVisible();
   await page.getByLabel("Same as usual").check();
   for (const no of await page.getByLabel("No", { exact: true }).all()) {
     await no.check();
@@ -79,5 +79,5 @@ test("patient completes setup, checks in and manages the watch", async ({ page }
   // Saved to the database, so it survives a reload.
   await page.goto(PATIENT_PATH.HOME);
   await expect(page.getByText("Done", { exact: true })).toBeVisible();
-  await expect(page.getByText("Garmin watch not connected")).toBeVisible();
+  await expect(page.getByText("Fitness watch not connected")).toBeVisible();
 });

@@ -58,7 +58,7 @@ async function watchNotice({ supabase, patient }: PatientContext): Promise<Draft
   if (!since || due > Date.now()) {
     return null;
   }
-  return note(`sync:${since}`, "Open the Garmin Connect app to sync your watch.", due, PATIENT_PATH.HOME);
+  return note(`sync:${since}`, "Open your fitness watch app to sync your watch.", due, PATIENT_PATH.HOME);
 }
 
 /** A patient's own events. Plain words only: nothing here says how they are doing. */

@@ -59,7 +59,7 @@ export const POST = withErrorHandler(async (request) => {
     throw refuse("Watch on loan is too long");
   }
   if (body.hasGarminPhone !== true) {
-    throw refuse("Garmin Connect check is required");
+    throw refuse("Watch app check is required");
   }
 
   const patient = await addPatient({

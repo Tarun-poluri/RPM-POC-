@@ -2,6 +2,7 @@ import "server-only";
 import type { DetailsInput, HealthAnswers } from "@/types/patient-type";
 import { NOTICE_VERSION } from "@/utils/constant";
 import { AppError } from "@/server/errors/app-error";
+import { isRookConfigured, revokeRook, rookConnection } from "@/server/watch/rook-api";
 import { requirePatient, unwrap } from "./context";
 
 export async function giveConsent() {
@@ -60,10 +61,28 @@ export async function addMedicine(name: string, schedule: string) {
   unwrap(await supabase.from("rpm_medicines").insert({ patient_id: patient.id, name, schedule }));
 }
 
-/** Records the link status only (test mode): there is no ROOK account to authorise a real link with. */
+/** Data is taken only while linked, so disconnecting stops it even if ROOK can't be reached (BR-103). */
 export async function setWatchLink(linked: boolean) {
-  const { supabase } = await requirePatient();
+  const { supabase, patient } = await requirePatient();
   unwrap(await supabase.rpc("rpm_set_watch_link", { p_linked: linked }));
+  if (!linked && isRookConfigured()) {
+    await revokeRook(patient.code).catch(() => undefined);
+  }
+}
+
+/** ROOK knows the patient by their patient code only. */
+export async function getWatchConnection() {
+  const { supabase, patient } = await requirePatient();
+  if (!isRookConfigured()) {
+    throw new AppError(409, "The watch service is not set up yet.");
+  }
+  const link = unwrap(
+    await supabase.from("rpm_watch_links").select("linked").eq("patient_id", patient.id).maybeSingle(),
+  );
+  if (!link?.linked) {
+    throw new AppError(409, "Connect your fitness watch first.");
+  }
+  return rookConnection(patient.code);
 }
 
 export async function completeSetup() {

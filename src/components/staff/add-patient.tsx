@@ -176,11 +176,11 @@ export default function AddPatient({ options, basePath }: AddPatientProps) {
           <div>
             <ChoiceRow
               type="checkbox"
-              label="I've checked that the patient's phone runs Garmin Connect"
+              label="I've checked that the patient's phone runs the fitness watch's app"
               checked={form.hasGarminPhone}
               onChange={(event) => set("hasGarminPhone", event.target.checked)}
             />
-            {validator.current.message("garmin connect check", form.hasGarminPhone, "accepted")}
+            {validator.current.message("watch app check", form.hasGarminPhone, "accepted")}
           </div>
           <div className="flex flex-wrap gap-2.5">
             <Button type="submit" disabled={isLoading}>
