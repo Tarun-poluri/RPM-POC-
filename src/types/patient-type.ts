@@ -14,6 +14,20 @@ export interface Watch {
   live: boolean;
 }
 
+/** One value and when the watch measured it. */
+export interface WatchReading {
+  value: number;
+  at: string;
+}
+
+/** Today's values as the watch's health app last sent them. Null where there are none. */
+export interface WatchToday {
+  heartRate: WatchReading | null;
+  spo2: WatchReading | null;
+  steps: number | null;
+  sleepMinutes: number | null;
+}
+
 /** The ways to tie a watch to the patient. Each is null when ROOK didn't offer it. */
 export interface WatchConnection {
   appLink: string | null;

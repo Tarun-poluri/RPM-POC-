@@ -1,5 +1,5 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
-import type { CheckinSummary, PatientHome, PatientProfile, PatientProgress, WatchConnection } from "@/types/patient-type";
+import type { CheckinSummary, PatientHome, PatientProfile, PatientProgress, WatchConnection, WatchToday } from "@/types/patient-type";
 
 interface PatientState {
   profile: PatientProfile | null;
@@ -7,6 +7,7 @@ interface PatientState {
   progress: PatientProgress | null;
   latestCheckin: CheckinSummary | null;
   watchConnection: WatchConnection | null;
+  watchToday: WatchToday | null;
 }
 
 const initialState: PatientState = {
@@ -15,6 +16,7 @@ const initialState: PatientState = {
   progress: null,
   latestCheckin: null,
   watchConnection: null,
+  watchToday: null,
 };
 
 export const patientSlice = createSlice({
@@ -36,10 +38,13 @@ export const patientSlice = createSlice({
     setWatchConnection: (state, action: PayloadAction<WatchConnection>) => {
       state.watchConnection = action.payload;
     },
+    setWatchToday: (state, action: PayloadAction<WatchToday>) => {
+      state.watchToday = action.payload;
+    },
     clearPatient: () => initialState,
   },
 });
 
-export const { setProfile, setHome, setProgress, setLatestCheckin, setWatchConnection, clearPatient } = patientSlice.actions;
+export const { setProfile, setHome, setProgress, setLatestCheckin, setWatchConnection, setWatchToday, clearPatient } = patientSlice.actions;
 
 export default patientSlice.reducer;

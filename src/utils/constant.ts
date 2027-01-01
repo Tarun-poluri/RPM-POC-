@@ -231,6 +231,8 @@ export const WEBHOOK_API = { ROOK: "/api/webhooks/rook" };
 export const ROOK_SIGNATURE_HEADER = "x-rook-signature";
 /** The name shown to the patient inside the ROOK App. */
 export const APP_NAME = "RPM";
+/** How often the patient's Home asks for newer watch readings. */
+export const WATCH_REFRESH_MS = 60_000;
 /** ROOK's own signature header. */
 export const ROOK_HASH_HEADER = "x-rook-hash";
 export const ROOK_SANDBOX_URL = "https://api.rook-connect.review";
@@ -255,6 +257,7 @@ export const PATIENT_DATA_API = {
   HEALTH: "/api/patient/health",
   MEDICINES: "/api/patient/medicines",
   WATCH: "/api/patient/watch",
+  WATCH_TODAY: "/api/patient/watch/today",
   SETUP: "/api/patient/setup",
   HOME: "/api/patient/home",
   PROGRESS: "/api/patient/progress",

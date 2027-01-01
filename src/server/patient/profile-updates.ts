@@ -2,7 +2,8 @@ import "server-only";
 import type { DetailsInput, HealthAnswers } from "@/types/patient-type";
 import { NOTICE_VERSION } from "@/utils/constant";
 import { AppError } from "@/server/errors/app-error";
-import { isRookConfigured, revokeRook, rookConnection } from "@/server/watch/rook-api";
+import { isRookConfigured, revokeRook, rookConnection, rookDay } from "@/server/watch/rook-api";
+import { readToday } from "@/server/watch/rook-today";
 import { requirePatient, unwrap } from "./context";
 
 export async function giveConsent() {
@@ -70,8 +71,8 @@ export async function setWatchLink(linked: boolean) {
   }
 }
 
-/** ROOK knows the patient by their random record id only: it refuses the hyphen in a patient code. */
-export async function getWatchConnection() {
+/** The signed-in patient's record id, once ROOK is set up and their watch is linked. */
+async function linkedPatient() {
   const { supabase, patient } = await requirePatient();
   if (!isRookConfigured()) {
     throw new AppError(409, "The watch service is not set up yet.");
@@ -82,7 +83,19 @@ export async function getWatchConnection() {
   if (!link?.linked) {
     throw new AppError(409, "Connect your fitness watch first.");
   }
-  return rookConnection(patient.id);
+  return patient.id as string;
+}
+
+export async function getWatchToday() {
+  const id = await linkedPatient();
+  // The day in India, as YYYY-MM-DD.
+  const date = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
+  return readToday(await rookDay(id, date));
+}
+
+/** ROOK knows the patient by their random record id only: it refuses the hyphen in a patient code. */
+export async function getWatchConnection() {
+  return rookConnection(await linkedPatient());
 }
 
 export async function completeSetup() {

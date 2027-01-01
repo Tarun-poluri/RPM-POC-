@@ -7,3 +7,6 @@ export const formatDuration = (minutes: number) => {
   const whole = Math.round(minutes);
   return `${Math.floor(whole / 60)} h ${String(whole % 60).padStart(2, "0")} m`;
 };
+
+export const formatTime = (value: string) =>
+  new Date(value).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
