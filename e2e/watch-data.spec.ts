@@ -274,10 +274,29 @@ test("today's card takes the newest reading and leaves what wasn't measured empt
       },
     },
   };
-  expect(readToday({ heartRate, oxygen: {}, physical: null, sleep: {} })).toEqual({
+  const yesterday = {
+    physical_health: {
+      summary: {
+        physical_summary: {
+          distance: { steps_int: 10221, traveled_distance_meters_float: 8536 },
+          calories: { calories_net_active_kcal_float: 658 },
+        },
+      },
+    },
+  };
+  const sleep = {
+    sleep_health: {
+      summary: {
+        sleep_summary: { duration: { sleep_duration_seconds_int: 19080, time_in_bed_seconds_int: 20280 } },
+      },
+    },
+  };
+  expect(readToday({ heartRate, oxygen: {}, physical: null, sleep, yesterday })).toEqual({
     heartRate: { value: 85, at: "2027-01-01T14:30:00+05:30" },
+    heartRange: null,
     spo2: null,
-    steps: null,
-    sleepMinutes: null,
+    sleep: { asleep: 318, inBed: 338, deep: null, light: null, rem: null },
+    today: { steps: null, distanceKm: null, activeCalories: null },
+    yesterday: { steps: 10221, distanceKm: 8.5, activeCalories: 658 },
   });
 });

@@ -71,23 +71,25 @@ export async function revokeRook(userId: string) {
   await rookFetch(`/api/v1/user_id/${encodeURIComponent(userId)}/data_sources/revoke_auth`, {});
 }
 
-/** What ROOK has for one day. A kind it can't answer for is left empty; all failing is an error. */
-export async function rookDay(userId: string, date: string) {
-  const query = `?user_id=${encodeURIComponent(userId)}&date=${date}`;
-  const paths = [
-    "body_health/events/heart_rate",
-    "body_health/events/oxygenation",
-    "physical_health/summary",
-    "sleep_health/summary",
-  ];
-  const results = await Promise.allSettled(
-    paths.map((path) => rookFetch<unknown>(`/v2/processed_data/${path}${query}`)),
-  );
+/**
+ * What ROOK has for a day, and the activity total of the day before. A kind it can't answer for is left
+ * empty; all failing is an error.
+ */
+export async function rookDay(userId: string, date: string, dayBefore: string) {
+  const get = (path: string, day: string) =>
+    rookFetch<unknown>(`/v2/processed_data/${path}?user_id=${encodeURIComponent(userId)}&date=${day}`);
+  const results = await Promise.allSettled([
+    get("body_health/events/heart_rate", date),
+    get("body_health/events/oxygenation", date),
+    get("physical_health/summary", date),
+    get("sleep_health/summary", date),
+    get("physical_health/summary", dayBefore),
+  ]);
   if (results.every((result) => result.status === "rejected")) {
     throw new AppError(502, "The watch service didn't answer. Please try again.");
   }
-  const [heartRate, oxygen, physical, sleep] = results.map((result) =>
+  const [heartRate, oxygen, physical, sleep, yesterday] = results.map((result) =>
     result.status === "fulfilled" ? result.value : null,
   );
-  return { heartRate, oxygen, physical, sleep };
+  return { heartRate, oxygen, physical, sleep, yesterday };
 }
