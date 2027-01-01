@@ -381,7 +381,7 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     key: "revoked_link",
-    name: "A revoked Garmin link shows Not linked",
+    name: "A revoked watch link shows Not linked",
     requirements: ["BR-04", "BR-103"],
     rules: [],
     summary: "The link is off, later data is ignored, and there is no data-gap task.",

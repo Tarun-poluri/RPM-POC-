@@ -11,6 +11,7 @@ import { completeSetup, setWatchLink } from "@/store/actions/patient-action";
 import { forError, forSuccess } from "@/utils/common-service";
 import { PATIENT_PATH } from "@/utils/constant";
 import PatientPage from "./ui/patient-page";
+import WatchConnect from "./ui/watch-connect";
 import StepProgress from "./ui/step-progress";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { setProfile } from "@/store/reducers/patient-reducer";
@@ -18,9 +19,9 @@ import { newest } from "@/utils/newest";
 import type { WatchProps } from "@/types/components/patient-type";
 
 const STEPS = [
-  "Check your watch is paired with the Garmin Connect app on your phone.",
-  "Tap Connect Garmin and sign in to your Garmin account.",
-  "Approve sharing. You can stop it any time in your Garmin account.",
+  "Pair your watch with its own app on your phone, for example NoiseFit, boAt Crest, Da Fit or Garmin Connect.",
+  "Android: in that app, turn on sharing with Health Connect. Garmin watches can skip this.",
+  "Tap Connect fitness watch here, then follow the connection code. You can disconnect at any time.",
 ];
 
 export default function Watch({ initialData, isSetup = true }: WatchProps) {
@@ -33,7 +34,7 @@ export default function Watch({ initialData, isSetup = true }: WatchProps) {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const [isAsking, setIsAsking] = useState(false);
-  const { linked } = profile.watch;
+  const { linked, live } = profile.watch;
 
   const toggle = async () => {
     setIsLoading(true);
@@ -74,7 +75,7 @@ export default function Watch({ initialData, isSetup = true }: WatchProps) {
     <PatientPage>
       {isSetup && <StepProgress step={4} total={4} label="Link your watch" />}
       <div>
-        <h1 className="text-[34px] font-bold leading-[1.1]">Link your Garmin watch</h1>
+        <h1 className="text-[34px] font-bold leading-[1.1]">Link your fitness watch</h1>
         <p className="mt-2 text-[17px] text-muted">Your nurse can do this with you.</p>
       </div>
       <div className="grid items-start gap-5 lg:grid-cols-2">
@@ -90,18 +91,21 @@ export default function Watch({ initialData, isSetup = true }: WatchProps) {
             ))}
           </ol>
           <Button variant="ghost" size="lg" onClick={linked ? () => setIsAsking(true) : toggle} disabled={isLoading}>
-            {isLoading ? "Please wait…" : linked ? "Disconnect Garmin" : "Connect Garmin"}
+            {isLoading ? "Please wait…" : linked ? "Disconnect watch" : "Connect fitness watch"}
           </Button>
         </Card>
         <div className="flex flex-col gap-5">
-          <Notice tone="info">
-            <b>Test mode.</b> No Garmin account is connected yet. Only your choice is recorded.
-          </Notice>
+          {!live && (
+            <Notice tone="info">
+              <b>Test mode.</b> No watch account is connected yet. Only your choice is recorded.
+            </Notice>
+          )}
           {linked && (
             <Notice tone="success" role="status" icon={<StatusIcon status="success" size={26} />}>
               <b>Watch linked.</b>
             </Notice>
           )}
+          {linked && live && <WatchConnect />}
           <Card title="What happens next">
             <ul className="mt-2.5 list-disc pl-5 leading-relaxed">
               <li>Check in once a day. It takes under a minute.</li>
@@ -115,7 +119,7 @@ export default function Watch({ initialData, isSetup = true }: WatchProps) {
       </Button>
       <ConfirmDialog
         open={isAsking}
-        title="Disconnect Garmin?"
+        title="Disconnect fitness watch?"
         message="Your care team stops getting new watch readings until you connect again."
         confirmLabel="Yes, disconnect"
         isLoading={isLoading}

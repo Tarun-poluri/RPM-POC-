@@ -1,6 +1,6 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
 import { createHmac, randomUUID } from "node:crypto";
-import { NURSE_PATH, ROOK_SIGNATURE_HEADER, WEBHOOK_API, patientPath } from "../src/utils/constant";
+import { NURSE_PATH, ROOK_HASH_HEADER, ROOK_SIGNATURE_HEADER, WEBHOOK_API, patientPath } from "../src/utils/constant";
 import { adminClient, anonClient, dataClient, savedStaff, signInStaff, withDatabase } from "./auth";
 import { addPatient, dayBefore, scenario, type Sql } from "./scenario";
 
@@ -110,6 +110,49 @@ test("BR-05: another brand gives steps only", async ({ request }) => {
   ]);
 });
 
+/** A sleep summary in ROOK's shape, as a Noise watch would reach it through Health Connect. */
+const rookSleep = (code: string, endsAt: string) => ({
+  data_structure: "sleep_summary",
+  client_uuid: process.env.ROOK_CLIENT_UUID ?? "e2e-client",
+  user_id: code,
+  document_version: 1,
+  sleep_health: {
+    summary: {
+      sleep_summary: {
+        duration: { sleep_duration_seconds_int: 20160 },
+        heart_rate: { hr_resting_bpm_int: 56, hr_granular_data_array: [{ value: 60 }] },
+        breathing: { breaths_avg_per_min_int: 15, saturation_avg_percentage_int: 98 },
+        metadata: { datetime_string: endsAt, sources_of_data_array: ["Health Connect - Third Party"] },
+      },
+    },
+  },
+});
+
+test("a ROOK document is checked by its own signature, and another brand's sleep is kept but not used", async ({
+  request,
+}) => {
+  test.skip(!process.env.ROOK_SIGNING_KEY, "Needs ROOK_SIGNING_KEY for both the app and the tests.");
+  const patient = await newPatient(true);
+  const endsAt = `${dayBefore(1)}T06:30:00.000000+05:30`;
+  const document = rookSleep(patient.code, endsAt);
+  const hash = createHmac("sha256", process.env.ROOK_SIGNING_KEY!)
+    .update(`${document.client_uuid}${patient.code}${endsAt}`)
+    .digest("hex");
+  const post = (value: string) =>
+    request.post(WEBHOOK_API.ROOK, { headers: { [ROOK_HASH_HEADER]: value }, data: document });
+
+  expect((await post("0".repeat(64))).status()).toBe(401);
+  expect((await (await post(hash)).json()).data.result).toBe("stored");
+  expect((await (await post(hash)).json()).data.result).toBe("duplicate");
+  // Steps only for now (BR-05): the sleep values are stored with the message, not as readings.
+  expect(await days(patient.id)).toHaveLength(0);
+  const [row] = await withDatabase(
+    (sql) => sql`SELECT payload::text AS payload FROM rpm_inbound_events WHERE patient_id = ${patient.id}`,
+  );
+  expect(row.payload).toContain("saturation_avg_percentage_int");
+  expect(row.payload).not.toContain("granular");
+});
+
 test("BR-103: nothing is taken for a watch that is not linked, or an unknown patient", async ({ request }) => {
   const patient = await newPatient(false);
   const event = summary(patient.code, 1, { resting_hr: 70 });
@@ -188,7 +231,7 @@ test("BR-13, BR-14: one sync nudge after 12 hours, a task after 24, both ending 
       {
         channel: "email",
         status: "test_mode",
-        body: `RPM: please open the Garmin Connect app to sync your watch. Patient code ${code}.`,
+        body: `RPM: please open your fitness watch app to sync your watch. Patient code ${code}.`,
       },
     ]);
     expect(await gaps()).toHaveLength(0);

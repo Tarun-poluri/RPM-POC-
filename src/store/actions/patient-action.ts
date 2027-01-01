@@ -1,6 +1,6 @@
 "use client";
 
-import type { CheckinInput, DetailsInput, HealthAnswers, PatientProfile } from "@/types/patient-type";
+import type { CheckinInput, DetailsInput, HealthAnswers, PatientProfile, WatchConnection } from "@/types/patient-type";
 import { apiFailure } from "@/utils/api-failure";
 import { PATIENT_DATA_API } from "@/utils/constant";
 import * as patientReducer from "../reducers/patient-reducer";
@@ -72,6 +72,18 @@ export const setWatchLink = (linked: boolean) => async (dispatch: AppDispatch) =
     const res = await API.put<PatientProfile>(PATIENT_DATA_API.WATCH, { linked });
     if (res.data.data) {
       dispatch(patientReducer.setProfile(res.data.data));
+    }
+    return res.data;
+  } catch (error) {
+    return apiFailure(error);
+  }
+};
+
+export const getWatchConnection = () => async (dispatch: AppDispatch) => {
+  try {
+    const res = await API.post<WatchConnection>(PATIENT_DATA_API.WATCH);
+    if (res.data.data) {
+      dispatch(patientReducer.setWatchConnection(res.data.data));
     }
     return res.data;
   } catch (error) {

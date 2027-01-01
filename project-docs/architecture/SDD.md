@@ -243,3 +243,17 @@ simulator sends the same shape. Nothing claims a message was sent.
 | A-08 | OQ-34: rota days are checked 09:00 to 09:00; a shift can start and end at any time. Staff accounts are not by invitation: see "Staff accounts". |
 | A-09 | OQ-18: no undo of check-ins, acknowledgements or resolutions in the POC. |
 | A-10 | No staff invitations or emails: the clinic admin sets an initial password and passes it on. |
+
+## Fitness watches through ROOK (supersedes the "no ROOK account" notes above)
+
+- Any fitness watch may be connected. Screens say "fitness watch"; stored keys such as `garmin_phone` are unchanged.
+- With `ROOK_CLIENT_UUID` and `ROOK_SECRET_KEY` set, connect offers the ROOK App (watch app → Health Connect →
+  ROOK App) and Garmin's own sign-in; disconnect calls ROOK's `revoke_auth`. ROOK's user id is the patient code.
+- The webhook takes ROOK documents (`X-ROOK-HASH`, `ROOK_SIGNING_KEY`) and still takes the simulator's events.
+- ROOK's hash covers client id, user id and time, **not the body**: the webhook address must be HTTPS.
+- `sleep_summary` and `physical_summary` are read; other documents are acknowledged and dropped.
+- BR-05 is unchanged: only Garmin feeds heart rate, SpO2, breathing and sleep. Other brands feed steps. Their
+  whole summary is stored, and `npm run watch:report -- <patient code>` lists what arrived, for the brand test.
+- Differs from the PRD, which keeps the ROOK App out unless a brand passes the test. It is free in the sandbox
+  only; in production it is a paid add-on.
+- Not verified against a live ROOK account: field names come from ROOK's public sample datasets and docs.

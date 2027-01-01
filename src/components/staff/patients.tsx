@@ -134,7 +134,7 @@ export default function Patients({ list, basePath, addPatientHref }: PatientsPro
           setPage(1);
         }}
       />
-      <p className="text-[13px] text-muted">Watch links are in test mode: no Garmin account is connected.</p>
+      <p className="text-[13px] text-muted">Watch data arrives only after the patient connects a fitness watch.</p>
       <p className="text-[13px] text-muted">
         Showing {pageRows.length} of {list.patients.length} · a baseline needs {list.windowDays} days of history and {list.minDays} days of watch data out of{" "}
         {list.windowDays}

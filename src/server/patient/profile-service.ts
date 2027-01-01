@@ -1,6 +1,7 @@
 import "server-only";
 import { active, readLookups } from "@/server/clinic/lookups";
 import type { PatientProfile, Watch } from "@/types/patient-type";
+import { isRookConfigured } from "@/server/watch/rook-api";
 import { requirePatient, unwrap, type PatientContext } from "./context";
 
 export async function getWatch({ supabase, patient }: PatientContext): Promise<Watch> {
@@ -16,7 +17,7 @@ export async function getWatch({ supabase, patient }: PatientContext): Promise<W
       .limit(1)
       .maybeSingle(),
   );
-  return { linked: link?.linked ?? false, lastReadingDay: reading?.day ?? null };
+  return { linked: link?.linked ?? false, lastReadingDay: reading?.day ?? null, live: isRookConfigured() };
 }
 
 export async function getProfile(): Promise<PatientProfile> {

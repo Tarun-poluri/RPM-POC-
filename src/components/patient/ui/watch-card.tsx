@@ -12,10 +12,10 @@ import { formatDay } from "@/utils/format";
 import WatchIcon from "./watch-icon";
 import type { WatchCardProps } from "@/types/components/patient-type";
 
-/** Garmin watch status with connect or disconnect, shown on Home, Check-in and Profile. */
+/** Fitness watch status with connect or disconnect, shown on Home, Check-in and Profile. */
 export default function WatchCard({ watch, fetchedAt }: WatchCardProps) {
   const saved = useAppSelector((state) => state.patient.profile);
-  const { linked, lastReadingDay } = saved && saved.fetchedAt > fetchedAt ? saved.watch : watch;
+  const { linked, lastReadingDay, live } = saved && saved.fetchedAt > fetchedAt ? saved.watch : watch;
   const dispatch = useAppDispatch();
   const [isLoading, setIsLoading] = useState(false);
   const [isAsking, setIsAsking] = useState(false);
@@ -41,13 +41,19 @@ export default function WatchCard({ watch, fetchedAt }: WatchCardProps) {
       {linked && <WatchIcon />}
       <div className="min-w-0 flex-1" role="status">
         <p className="text-[17px] font-semibold">
-          {linked ? "Garmin watch connected (test mode)" : "Garmin watch not connected"}
+          {!linked && "Fitness watch not connected"}
+          {linked && (live ? "Fitness watch connected" : "Fitness watch connected (test mode)")}
         </p>
         <p className="mt-0.5 text-sm text-muted">
           {!linked && "Your care team can't get new watch readings."}
           {linked && (lastReadingDay ? `Latest reading: ${formatDay(lastReadingDay)}` : NO_DATA)}
         </p>
       </div>
+      {linked && live && (
+        <ButtonLink href={PATIENT_PATH.LINK_WATCH} size="sm">
+          Connection code
+        </ButtonLink>
+      )}
       {linked ? (
         <Button
           variant="ghost"
@@ -55,16 +61,16 @@ export default function WatchCard({ watch, fetchedAt }: WatchCardProps) {
           disabled={isLoading}
           onClick={() => setIsAsking(true)}
         >
-          Disconnect Garmin
+          Disconnect watch
         </Button>
       ) : (
         <ButtonLink href={PATIENT_PATH.LINK_WATCH} size="sm">
-          Connect Garmin
+          Connect fitness watch
         </ButtonLink>
       )}
       <ConfirmDialog
         open={isAsking}
-        title="Disconnect Garmin?"
+        title="Disconnect fitness watch?"
         message="Your care team stops getting new watch readings until you connect again."
         confirmLabel="Yes, disconnect"
         isLoading={isLoading}

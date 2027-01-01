@@ -68,7 +68,7 @@ test("the status screen lists a failed message by code only, and retries it", as
 
   await page.goto(PLATFORM_ADMIN_PATH.HOME);
   const services = [
-    "Garmin data (ROOK)",
+    "Fitness watch data (ROOK)",
     "Alert engine",
     "Email",
     "Message queue",
@@ -78,7 +78,7 @@ test("the status screen lists a failed message by code only, and retries it", as
     await expect(page.getByRole("region", { name })).toBeVisible();
   }
   await expect(page.getByRole("region", { name: "Alert engine" })).toContainText("Working");
-  await expect(page.getByRole("region", { name: "Garmin data (ROOK)" })).toContainText("Test mode");
+  await expect(page.getByRole("region", { name: "Fitness watch data (ROOK)" })).toContainText("Test mode");
   await expect(page.getByRole("region", { name: "Email" })).toContainText("nothing is sent");
   await expect(page.getByRole("region", { name: "Email" })).toContainText("failed");
   await expect(page.getByRole("main")).not.toContainText(/WhatsApp|SMS/);

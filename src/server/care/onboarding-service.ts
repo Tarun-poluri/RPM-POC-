@@ -51,7 +51,7 @@ async function readOnboarding(supabase: Client, patient: Awaited<ReturnType<type
         new Set(kinds.map((row) => row.kind)).size === 2,
       ),
       step("details", "Details and health filled in", !!patient.city && !!patient.gender && !!careData(health)),
-      step("watch_linked", "Garmin linked", !!(careData(link) as { linked?: boolean } | null)?.linked),
+      step("watch_linked", "Fitness watch linked", !!(careData(link) as { linked?: boolean } | null)?.linked),
       step(
         "first_data",
         "First watch data arrived",
