@@ -16,6 +16,7 @@ import { ROOK_CLOCK_SKEW_MS, ROOK_MAX_BODY, WATCH_VALUES } from "@/utils/constan
 export type WatchEventResult = "stored" | "revoked" | "duplicate" | "ignored";
 
 const TYPES = ["daily_summary", "connection_revoked"];
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ISO_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
 
 /** With no secret set, nothing is genuine. */
@@ -105,6 +106,18 @@ async function store(event: WatchEventInput) {
   return data as WatchEventResult;
 }
 
+/** The database function knows patients by code; ROOK knows them by record id. */
+async function patientCode(userId: string) {
+  if (!UUID.test(userId)) {
+    return userId;
+  }
+  const { data, error } = await createAdminClient().from("rpm_patients").select("code").eq("id", userId).maybeSingle();
+  if (error) {
+    throw new Error(`Watch event not stored (${error.code}).`);
+  }
+  return (data?.code as string | undefined) ?? userId;
+}
+
 /**
  * ROOK signs the client id, user id and time, not the whole body. So the address must be HTTPS, and the
  * client id must be ours.
@@ -138,7 +151,7 @@ export async function receiveRookDocument(body: string, hash: string): Promise<W
   if (!isText(event.p_user, 100) || !isText(event.p_event_id, 200) || !ISO_TIME.test(event.p_recorded_at)) {
     throw invalid();
   }
-  return store(event);
+  return store({ ...event, p_user: await patientCode(event.p_user) });
 }
 
 /** Checks the signature, then stores the event once through one database function. */

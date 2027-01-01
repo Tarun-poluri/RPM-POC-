@@ -134,9 +134,10 @@ test("a ROOK document is checked by its own signature, and another brand's sleep
   test.skip(!process.env.ROOK_SIGNING_KEY, "Needs ROOK_SIGNING_KEY for both the app and the tests.");
   const patient = await newPatient(true);
   const endsAt = `${dayBefore(1)}T06:30:00.000000+05:30`;
-  const document = rookSleep(patient.code, endsAt);
+  // As ROOK sends it: the user id is the patient's record id.
+  const document = rookSleep(patient.id, endsAt);
   const hash = createHmac("sha256", process.env.ROOK_SIGNING_KEY!)
-    .update(`${document.client_uuid}${patient.code}${endsAt}`)
+    .update(`${document.client_uuid}${patient.id}${endsAt}`)
     .digest("hex");
   const post = (value: string) =>
     request.post(WEBHOOK_API.ROOK, { headers: { [ROOK_HASH_HEADER]: value }, data: document });

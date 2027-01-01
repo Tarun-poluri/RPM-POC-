@@ -248,7 +248,8 @@ simulator sends the same shape. Nothing claims a message was sent.
 
 - Any fitness watch may be connected. Screens say "fitness watch"; stored keys such as `garmin_phone` are unchanged.
 - With `ROOK_CLIENT_UUID` and `ROOK_SECRET_KEY` set, connect offers the ROOK App (watch app → Health Connect →
-  ROOK App) and Garmin's own sign-in; disconnect calls ROOK's `revoke_auth`. ROOK's user id is the patient code.
+  ROOK App) and Garmin's own sign-in; disconnect calls ROOK's `revoke_auth`. ROOK's user id is the patient's record id (ROOK
+  refuses the hyphen in a patient code).
 - The webhook takes ROOK documents (`X-ROOK-HASH`, `ROOK_SIGNING_KEY`) and still takes the simulator's events.
 - ROOK's hash covers client id, user id and time, **not the body**: the webhook address must be HTTPS.
 - `sleep_summary` and `physical_summary` are read; other documents are acknowledged and dropped.
