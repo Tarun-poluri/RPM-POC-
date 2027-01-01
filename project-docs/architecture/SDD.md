@@ -253,7 +253,7 @@ simulator sends the same shape. Nothing claims a message was sent.
 - The webhook takes ROOK documents (`X-ROOK-HASH`, `ROOK_SIGNING_KEY`) and still takes the simulator's events.
 - ROOK's hash covers client id, user id and time, **not the body**: the webhook address must be HTTPS.
 - `sleep_summary` and `physical_summary` are read; other documents are acknowledged and dropped.
-- The patient's Home shows "From your watch today", asked from ROOK every minute. It is display only: nothing
+- The patient's Home shows "From your watch" (today, last night's sleep and yesterday's activity total), asked from ROOK every minute. It is display only: nothing
   is stored, and no alert rule or baseline reads it. This goes further than BR-05's "activity trends only".
 - BR-05 is unchanged: only Garmin feeds heart rate, SpO2, breathing and sleep. Other brands feed steps. Their
   whole summary is stored, and `npm run watch:report -- <patient code>` lists what arrived, for the brand test.

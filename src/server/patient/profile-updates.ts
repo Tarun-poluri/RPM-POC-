@@ -88,9 +88,10 @@ async function linkedPatient() {
 
 export async function getWatchToday() {
   const id = await linkedPatient();
-  // The day in India, as YYYY-MM-DD.
-  const date = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
-  return readToday(await rookDay(id, date));
+  // Days in India, as YYYY-MM-DD.
+  const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" });
+  const now = Date.now();
+  return readToday(await rookDay(id, day.format(now), day.format(now - 86_400_000)));
 }
 
 /** ROOK knows the patient by their random record id only: it refuses the hyphen in a patient code. */

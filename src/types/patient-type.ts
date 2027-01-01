@@ -20,12 +20,22 @@ export interface WatchReading {
   at: string;
 }
 
-/** Today's values as the watch's health app last sent them. Null where there are none. */
+/** One day's activity total. ROOK usually has it only once the day is over. */
+export interface WatchActivity {
+  steps: number | null;
+  distanceKm: number | null;
+  activeCalories: number | null;
+}
+
+/** What the watch's health app last sent. Null where there is nothing. */
 export interface WatchToday {
   heartRate: WatchReading | null;
+  /** The lowest and highest heart rate so far today. */
+  heartRange: { min: number; max: number } | null;
   spo2: WatchReading | null;
-  steps: number | null;
-  sleepMinutes: number | null;
+  sleep: { asleep: number; inBed: number | null; deep: number | null; light: number | null; rem: number | null } | null;
+  today: WatchActivity;
+  yesterday: WatchActivity;
 }
 
 /** The ways to tie a watch to the patient. Each is null when ROOK didn't offer it. */

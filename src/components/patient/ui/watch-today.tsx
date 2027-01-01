@@ -8,12 +8,39 @@ import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { forError } from "@/utils/common-service";
 import { NO_DATA, WATCH_REFRESH_MS } from "@/utils/constant";
 import { formatTime } from "@/utils/format";
-import type { WatchReading } from "@/types/patient-type";
+import type { WatchActivity, WatchReading, WatchToday as Readings } from "@/types/patient-type";
 
 const reading = (value: WatchReading | null, unit: string) =>
   value ? `${value.value} ${unit} at ${formatTime(value.at)}` : NO_DATA;
 
-/** Today's values from the watch's health app, asked for again every minute. Display only. */
+const duration = (minutes: number) => `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
+
+const number = (value: number | null | undefined, unit = "") =>
+  value ? `${value.toLocaleString("en-IN")}${unit}` : NO_DATA;
+
+const activityRows = (activity: WatchActivity | undefined) => [
+  ["Steps", number(activity?.steps)],
+  ["Distance", number(activity?.distanceKm, " km")],
+  ["Active calories", number(activity?.activeCalories, " kcal")],
+];
+
+function sleepRows(sleep: Readings["sleep"] | undefined) {
+  if (!sleep) {
+    return [["Sleep", NO_DATA]];
+  }
+  const parts = [
+    ["Time in bed", sleep.inBed],
+    ["Deep sleep", sleep.deep],
+    ["Light sleep", sleep.light],
+    ["REM sleep", sleep.rem],
+  ] as const;
+  return [
+    ["Asleep", duration(sleep.asleep)],
+    ...parts.flatMap(([label, value]) => (value ? [[label, duration(value)]] : [])),
+  ];
+}
+
+/** What the watch's health app has sent, asked for again every minute. Display only. */
 export default function WatchToday() {
   const today = useAppSelector((state) => state.patient.watchToday);
   const dispatch = useAppDispatch();
@@ -48,25 +75,38 @@ export default function WatchToday() {
     setIsLoading(false);
   };
 
-  const rows = [
-    ["Heart rate", reading(today?.heartRate ?? null, "bpm")],
-    ["SpO2", reading(today?.spo2 ?? null, "%")],
-    ["Steps", today?.steps ? today.steps.toLocaleString("en-IN") : NO_DATA],
-    ["Sleep", today?.sleepMinutes ? `${Math.floor(today.sleepMinutes / 60)} h ${today.sleepMinutes % 60} min` : NO_DATA],
+  const range = today?.heartRange;
+  const groups = [
+    {
+      title: "Today",
+      rows: [
+        ["Heart rate", reading(today?.heartRate ?? null, "bpm")],
+        ["Lowest and highest", range ? `${range.min} to ${range.max} bpm` : NO_DATA],
+        ["SpO2", reading(today?.spo2 ?? null, "%")],
+        ...activityRows(today?.today),
+      ],
+    },
+    { title: "Last night", rows: sleepRows(today?.sleep) },
+    { title: "Yesterday", rows: activityRows(today?.yesterday) },
   ];
 
   return (
-    <Card title="From your watch today">
-      <ul className="mt-2 divide-y divide-line-soft">
-        {rows.map(([label, value]) => (
-          <li key={label} className="flex justify-between gap-3 py-3">
-            <span>{label}</span>
-            <b className="text-right">{value}</b>
-          </li>
-        ))}
-      </ul>
+    <Card title="From your watch">
+      {groups.map((group) => (
+        <section key={group.title} className="mt-3">
+          <h3 className="text-sm font-semibold text-muted">{group.title}</h3>
+          <ul className="divide-y divide-line-soft">
+            {group.rows.map(([label, value]) => (
+              <li key={label} className="flex justify-between gap-3 py-2.5">
+                <span>{label}</span>
+                <b className="text-right">{value}</b>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
       <p className="my-3 text-sm text-muted">
-        Open your watch app and ROOK App on your phone to send newer readings. Your watch is not a medical device.
+        Readings can be an hour or more behind your phone, and a day&apos;s step total usually arrives the next day. Your watch is not a medical device.
       </p>
       <Button variant="ghost" size="sm" onClick={refresh} disabled={isLoading}>
         {isLoading ? "Please wait…" : "Refresh"}
