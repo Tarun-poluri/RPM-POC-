@@ -66,11 +66,11 @@ export async function setWatchLink(linked: boolean) {
   const { supabase, patient } = await requirePatient();
   unwrap(await supabase.rpc("rpm_set_watch_link", { p_linked: linked }));
   if (!linked && isRookConfigured()) {
-    await revokeRook(patient.code).catch(() => undefined);
+    await revokeRook(patient.id).catch(() => undefined);
   }
 }
 
-/** ROOK knows the patient by their patient code only. */
+/** ROOK knows the patient by their random record id only: it refuses the hyphen in a patient code. */
 export async function getWatchConnection() {
   const { supabase, patient } = await requirePatient();
   if (!isRookConfigured()) {
@@ -82,7 +82,7 @@ export async function getWatchConnection() {
   if (!link?.linked) {
     throw new AppError(409, "Connect your fitness watch first.");
   }
-  return rookConnection(patient.code);
+  return rookConnection(patient.id);
 }
 
 export async function completeSetup() {
